@@ -2,6 +2,9 @@
 
 	* gnatsweb.pl: A bit of cleanup, based on suggestions from Dirk
 	  Bergstrom:
+	- (init_fieldinfo): Add 'separators' and 'default_sep' hash
+	  elements for multienum fields.
+	- (parse_multienum, unparse_multienum): Use them.
 	- (multiselect_menu): New subroutine.  Returns a
 	  multiselect menu.
 	- (edit, sendpr): Use it.

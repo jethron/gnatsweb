@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.79 2001/11/19 22:12:12 yngves Exp $
+# $Id: gnatsweb.pl,v 1.80 2001/11/19 22:43:32 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.79 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.80 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -632,6 +632,13 @@ sub init_fieldinfo
     if ($fielddata{$field}{'fieldflags'} =~ /readonly/)
     {
       $fielddata{$field}{'flags'} |= $READONLY;
+    }
+    if ($fielddata{$field}{'fieldtype'} eq 'multienum')
+    {
+      my @response = client_cmd("ftypinfo $field separators");
+      $response[0] =~ /'(.*)'/;
+      $fielddata{$field}{'separators'} = $1;
+      $fielddata{$field}{'default_sep'} = substr($1, 0, 1);
     }
     my @values = client_cmd ("fvld $field");
     $fielddata{$field}{'values'} = [@values];
@@ -3143,14 +3150,9 @@ sub unparse_multienum
   my @values = @{$_[0]};
   my $field = $_[1];
   my $valstring;
-  
-  # Get the first character from the field separators string.
-  my @response = client_cmd("ftypinfo $field separators");
-  $response[0] =~ /'(.*)'/;
-  my $separator = substr $1, 0, 1;
-  
+
   # Prepare the string of separated values.
-  $valstring = join($separator, @values);
+  $valstring = join($fielddata{$field}{'default_sep'}, @values);
 
   return $valstring;
 }
@@ -3164,13 +3166,8 @@ sub parse_multienum
   my $valstring = $_[0];
   my $field = $_[1];
   
-  # Get the field separators string.
-  my @response = client_cmd("ftypinfo $field separators");
-  $response[0] =~ /'(.*)'/;
-  my $separators = $1;
-  
   # Split and return array ref.
-  my @values = split /[$separators]/, $valstring;
+  my @values = split /[$fielddata{$field}{'separators'}]/, $valstring;
   return \@values;
 }
 
