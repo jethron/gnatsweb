@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.120 2003/01/08 13:04:17 yngves Exp $
+# $Id: gnatsweb.pl,v 1.121 2003/04/29 19:25:35 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.4';
-my $REVISION = (split(/ /, '$Revision: 1.120 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.121 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1357,9 +1357,9 @@ sub get_mailto_link
   my $body    = $q->escape(get_viewpr_url($pr));
 
   # Netscape Navigator up to and including 4.x should get the URL in
-  # the body encoded only once
+  # the body encoded only once -- and so should Opera
   unless ( ($ENV{'HTTP_USER_AGENT'} =~ "Mozilla\/(.)(.*)") && ($1 < 5)
-           && ($2 !~ "compatible") )
+           && ($2 !~ "compatible") || $ENV{'HTTP_USER_AGENT'} =~ "Opera\/" )
   {
     $body = $q->escape($body);
   }
@@ -1577,12 +1577,19 @@ sub edit
     if (fieldinfo ($_, 'fieldtype') eq 'enum')
     {
       my $default = $fields{$_};
+	  my $found = 0;
       # Check whether field value is a known enumeration value.
-      if (!(grep /^$default$/, @$values))
-      {
-	push(@$values, 'unknown') if (!grep /^unknown$/, @$values);
-	$default = 'unknown';
-      }
+	  foreach(@$values)
+	  {
+		next if ($_ ne $default);
+	    $found = 1;
+		last;
+	  }
+	  unless ($found)
+	  {
+		push(@$values, 'unknown');
+		$default = 'unknown';
+	  }
       print popup_or_scrolling_menu($_, $values, $default),
             "</td>\n</tr>\n";
     }

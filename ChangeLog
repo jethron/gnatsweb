@@ -1,3 +1,13 @@
+2003-04-29  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl (edit): Rewrite check for whether field value is a
+	known enumeration value -- use foreach instead of grep.  Fixes PR
+	474.
+
+	* gnatsweb.pl (get_mailto_link): Opera needs the URL in the
+	mailto: link message body encoded only once (sigh, another special
+	case).
+
 2003-01-08  Yngve Svendsen <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl (get_mailto_link): Correct negation of binding
