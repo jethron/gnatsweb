@@ -1,3 +1,8 @@
+2001-08-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (login_page): Prevent the word "Password" from being
+	  printed twice.
+
 2001-08-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: ($VERSION): Change to 3.97 -- we're nearly

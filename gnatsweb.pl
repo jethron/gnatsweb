@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.26 2001/08/08 11:53:24 yngves Exp $
+# $Id: gnatsweb.pl,v 1.27 2001/08/12 21:54:23 yngves Exp $
 #
 use strict;
 
@@ -173,8 +173,8 @@ use Socket;
 use IO::Handle;
  
 # Version number + RCS revision number
-my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.26 $ '))[1];
+my $VERSION = '3.97';
+my $REVISION = (split(/ /, '$Revision: 1.27 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -3591,8 +3591,7 @@ sub login_page
 	  # just so other parts of the program don't get confused
 	  print qq*<input type="hidden" name="password" value="not_applicable">*;
       } else {
-	  print "<tr><td>Password:<td>",
-	    "<tr>\n<td>Password:</td>\n<td>",
+	    print "<tr>\n<td>Password:</td>\n<td>",
 	    $q->password_field(-name=>'password',
 			       -value=>$db_prefs{'password'}
 			       -size=>20),
