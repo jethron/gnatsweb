@@ -1,3 +1,22 @@
+2001-07-26  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (display_query_results): Use cellspacing 0 and
+	  cellpadding 1. Makes table a tad more readable.
+
+	* gnatsweb.pl (page_start_html): Redesign the banner. Different
+	typeface, different size. This is done so that we no longer need
+	to keep separate styles based on browser and platform - things
+	will look fairly similar across the board.
+	- Also, we now print user and access level info in the banner
+	itself, along with the database name.
+	- (page_heading): Stop printing user and access level info in the
+	heading (it now appears in the banner). We now print the page
+	heading inside a simple <H1>, instead of in a table. This makes
+	for cleaner HTML and less space between heading and page content.
+	- Remove the third parameter in calls to page_heading. This used
+	to control whether to print user and access info in the page
+	heading.
+
 2001-07-18  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (view, edit): Removed the check for non-digit

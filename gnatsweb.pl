@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.20 2001/07/18 08:32:25 yngves Exp $
+# $Id: gnatsweb.pl,v 1.21 2001/07/25 22:34:01 yngves Exp $
 #
 use strict;
 
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.20 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.21 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -885,7 +885,7 @@ sub sendpr
 {
   my $page = 'Create PR';
   page_start_html($page);
-  page_heading($page, 'Create Problem Report', 1);
+  page_heading($page, 'Create Problem Report');
 
   print $q->start_multipart_form(-name=>'editPrForm'), "\n",
         hidden_db(),
@@ -1205,7 +1205,7 @@ sub view
       return;
   }
 
-  page_heading($page, "View Problem Report: $pr", 1);
+  page_heading($page, "View Problem Report: $pr");
 
   print $q->start_form(),
     hidden_db(),
@@ -1315,7 +1315,7 @@ sub edit
 
   my(%fields) = readpr($pr);
 
-  page_heading($page, "Edit Problem Report: $pr", 1);
+  page_heading($page, "Edit Problem Report: $pr");
 
   # Trim Responsible for compatibility. XXX ??? !!! FIXME
   $fields{$RESPONSIBLE_FIELD} = trim_responsible($fields{$RESPONSIBLE_FIELD});
@@ -1617,7 +1617,7 @@ sub query_page
 {
   my $page = 'Query PR';
   page_start_html($page);
-  page_heading($page, 'Query Problem Reports', 1);
+  page_heading($page, 'Query Problem Reports');
   print_stored_queries();
   print $q->start_form(),
           hidden_db(),
@@ -1693,7 +1693,7 @@ sub advanced_query_page
 {
   my $page = 'Advanced Query';
   page_start_html($page);
-  page_heading($page, 'Query Problem Reports', 1);
+  page_heading($page, 'Query Problem Reports');
   print_stored_queries();
   print $q->start_form(),
 	hidden_debug(),
@@ -1981,7 +1981,7 @@ sub submitquery
   my $heading = 'Query Results';
   $heading .= ": $queryname" if $queryname;
   page_start_html($page);
-  page_heading($page, $heading, 1);
+  page_heading($page, $heading);
   my $debug = 0;
 
   my @fielddisplaylist = $q->param('columns');
@@ -2160,7 +2160,7 @@ sub display_query_results
         $q->start_form(),
 	hidden_debug(),
         $q->hidden(name=>'cmd', -value=>'view', -override=>1),
-        "<table border=1><tr>\n";
+        "<table border=1 cellspacing=0 cellpadding=1><tr>\n";
 
   # Note that $sortby is the normal uppercased name of the field, and not
   # a "parameterized" version.
@@ -2635,7 +2635,7 @@ sub main_page
 {
   my $page = 'Main';
   page_start_html($page);
-  page_heading($page, 'Main Page', 1);
+  page_heading($page, 'Main Page');
 
   print '<table>';
 
@@ -2773,50 +2773,45 @@ sub page_start_html
         if defined($site_stylesheet);
   print $q->start_html(@args);
 
-  # Add the page banner.  This banner is a string slammed to the right
-  # of a 100% width table.  The data is a link back to the main page.
+  # Add the page banner. The $site_banner_text is linked back to the
+  # main page.
   #
   # Note that the banner uses inline style, rather than a GIF; this
   # makes installation easier by eliminating the need to install GIFs
   # into a separate directory.  At least for Apache, you can't serve
   # GIFs out of your CGI directory.
   #
-  # Danger!  Don't use double quotes inside $style; that will confuse
-  # Netscape 4.5.  Use single quotes if needed.  Don't use multi-line
-  # comments; they confuse Netscape 4.5.
-  my $browser = $ENV{'HTTP_USER_AGENT'};
-  my $style;
-  if ($browser =~ /Mozilla.*X11/)
-  {
-    # Netscape Unix
-    # monospace/36pt works well.
-    $style = "color: $site_banner_foreground; "
-      . "font-family: monospace; "
-      . "font-size: 36pt; "
-      . "text-decoration: none; ";
-  }
-  else
-  {
-    # monospace/28pt/bold works well in NS/Win95 (uses 'Courier New').
-    $style = "color: $site_banner_foreground; "
-      . "font-family: 'Courier New', monospace; "
-      . "font-size: 28pt; "
-      . "font-weight: 600; "
-      . "text-decoration: none; ";
-  }
+  my ($style, $banner_textcolor, $banner_fontfamily, $banner_fontsize1);
+  my ($banner_fontsize2, $banner_fontweight, $banner_textdecor);
+
+  $banner_textcolor = "color: $site_banner_foreground; ";
+  $banner_fontfamily = "font-family: 'Verdana', 'Arial', 'Helvetica', 'sans'; ";
+  $banner_fontsize1 = "font-size: 14pt; ";
+  $banner_fontsize2 = "font-size: 8pt; ";
+  $banner_fontweight = "font-weight: light; ";
+  $banner_textdecor = "text-decoration: none; ";
+
   my($row, $banner);
   my $url = "$script_name";
   $url .= "?database=$global_prefs{'database'}"
         if defined($global_prefs{'database'});
-  $row = $q->Tr($q->td({-align=>'left'}, 
-			     $q->span({-style=>$style},
-				      $global_prefs{'database'})),
-		$q->td({-align=>'right'},
-                       $q->a({-style=>$style, -href=>$url},
-                             ' ', $site_banner_text, ' ')));
+  $row = "<TR>\n<TD ALIGN=\"LEFT\" BGCOLOR=\"$site_banner_background\">\n";
+  $row .= "<FONT STYLE=\"$banner_textcolor $banner_fontfamily $banner_fontweight
+           $banner_textdecor $banner_fontsize1\">$global_prefs{'database'}&nbsp;&nbsp;</FONT>"
+                 if $global_prefs{'database'};
+  $row .= "<FONT STYLE=\"$banner_textcolor $banner_fontfamily $banner_fontweight
+           $banner_textdecor $banner_fontsize2\">User: $db_prefs{'user'}&nbsp;&nbsp;</FONT>"
+                 if $db_prefs{'user'};
+  $row .= "<FONT STYLE=\"$banner_textcolor $banner_fontfamily $banner_fontweight
+           $banner_textdecor $banner_fontsize2\">Access: $access_level</FONT>"
+                 if $access_level;
+  $row .= "\n</TD>\n<TD ALIGN=\"RIGHT\" BGCOLOR=\"$site_banner_background\">
+           <A HREF=\"$url\" STYLE=\"$banner_textcolor $banner_fontfamily
+           $banner_fontweight $banner_textdecor $banner_fontsize1\">
+           $site_banner_text</A></TD>\n</TR>\n";
 
   $banner = $q->table({-bgcolor=>$site_banner_background, -width=>'100%',
-                       -border=>0, -cellpadding=>0, -cellspacing=>0},$row);
+                       -border=>0, -cellpadding=>2, -cellspacing=>0}, $row);
   print $banner;
 
   # debugging
@@ -2840,7 +2835,7 @@ sub page_start_html
 #
 sub page_heading
 {
-  my($title, $heading, $display_user_info) = @_;
+  my($title, $heading) = @_;
 
   # Protect against multiple calls.
   return if $page_heading_done;
@@ -2853,25 +2848,7 @@ sub page_heading
     print $html;
     return;
   }
-
-  my $leftcol = $heading ? $heading : '&nbsp;';
-  my $rightcol;
-
-  if ($db_prefs{'user'} && defined($display_user_info))
-  {
-    $rightcol= "<tt><small>User: $db_prefs{'user'}<br>" .
-               "Database: $global_prefs{'database'}<br>" .
-               "Access: $access_level</small></tt>";
-  }
-  else
-  {
-    $rightcol = '&nbsp;';
-  }
-
-  print $q->table({-width=>'100%'}, $q->Tr($q->td({-nowrap=>'1'}, $q->h1({-style=>'font-weight: normal'}, $leftcol)),
-                         # this column serves as empty expandable filler
-                         $q->td({-width=>'100%'}, '&nbsp;'),
-                         $q->td({-nowrap=>'1'}, $rightcol)));
+  print $q->h1({-style=>'font-weight: normal'}, $heading);
 }
 
 # page_footer -
