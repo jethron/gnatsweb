@@ -1,5 +1,7 @@
 2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* INSTALL: Polish
+
 	* gnatsweb.pl (advanced_query_page): Use cellspacing=0.
 
 	* gnatsweb.pl (formstart): Workaround for an exceedingly dumb
