@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.40 2001/09/07 01:58:07 krid Exp $
+# $Id: gnatsweb.pl,v 1.41 2001/09/07 02:02:52 krid Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.40 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.41 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2856,34 +2856,35 @@ EOF
   $url .= "?database=$global_prefs{'database'}"
         if defined($global_prefs{'database'});
 
-  $row = qq(<TR>\n<TD><TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3" WIDTH="100%">);
-  $row .= qq(<TR BGCOLOR="$site_banner_background">\n<TD ALIGN="LEFT">);
-  $row .= qq(<SPAN STYLE="$bannerstyle $banner_fontsize1">$global_prefs{'database'}&nbsp;&nbsp;</SPAN>)
+  $row = qq(<tr>\n<td><table border="0" cellspacing="0" cellpadding="3" width="100%">);
+  $row .= qq(<tr bgcolor="$site_banner_background">\n<td align="left">);
+  $row .= qq(<span style="$bannerstyle $banner_fontsize1">$global_prefs{'database'}&nbsp;&nbsp;</span>)
                  if $global_prefs{'database'};
-  $row .= qq(<SPAN STYLE="$bannerstyle $banner_fontsize2">User: $db_prefs{'user'}&nbsp;&nbsp;</SPAN>)
+  $row .= qq(<span style="$bannerstyle $banner_fontsize2">User: $db_prefs{'user'}&nbsp;&nbsp;</span>)
                  if $db_prefs{'user'};
-  $row .= qq(<SPAN STYLE="$bannerstyle $banner_fontsize2">Access: $access_level</SPAN>)
+  $row .= qq(<span style="$bannerstyle $banner_fontsize2">Access: $access_level</span>)
                  if $access_level;
-  $row .= qq(\n</TD>\n<TD ALIGN="RIGHT">
-           <A HREF="$url" STYLE="$bannerstyle $banner_fontsize1">$site_banner_text</A>
-           </TD>\n</TR>\n</TABLE></TD></TR>\n);
+  $row .= qq(\n</td>\n<td align="right">
+           <a href="$url" style="$bannerstyle $banner_fontsize1">$site_banner_text</a>
+           </td>\n</tr>\n</table></td></tr>\n);
 
-  $row2 = qq(<TR>\n<TD COLSPAN="2">);
-  $row2 .= qq(<TABLE BORDER="1" CELLSPACING="0" BGCOLOR="$site_button_background" CELLPADDING="3">);
-  $row2 .= qq(<TR>\n);
-  $row2 .= qq(<TD><A HREF="$url" STYLE="$buttonstyle">MAIN PAGE</A></TD>);
-  $row2 .= qq(<TD><A HREF="$url&cmd=create" STYLE="$buttonstyle">CREATE</A></TD>)
+  $row2 = qq(<tr>\n<td colspan="2">);
+  $row2 .= qq(<table border="1" cellspacing="0" bgcolor="$site_button_background" cellpadding="3">);
+  $row2 .= qq(<tr>\n);
+  $row2 .= qq(<td><a href="$url" style="$buttonstyle">MAIN PAGE</A></TD>);
+  $row2 .= qq(<td><a href="$url&cmd=create" style="$buttonstyle">CREATE</a></td>)
         if can_create();
-  $row2 .= qq(<TD><A HREF="$url&cmd=query" STYLE="$buttonstyle">QUERY</A></TD>);
-  $row2 .= qq(<TD><A HREF="$url&cmd=advanced%20query" STYLE="$buttonstyle">ADV. QUERY</A></TD>);
-  $row2 .= qq(<TD><A HREF="$url&cmd=logout" STYLE="$buttonstyle">LOG OUT</A></TD>);
-  $row2 .= qq(<TD><A HREF="$url&cmd=help" STYLE="$buttonstyle">HELP</A></TD>);
-  $row2 .= qq(</TR>\n);
-  $row2 .= qq(</TABLE>\n</TD>\n</TR>);
+  $row2 .= qq(<td><a href="$url&cmd=query" style="$buttonstyle">QUERY</a></td>);
+  $row2 .= qq(<td><a href="$url&cmd=advanced%20query" style="$buttonstyle">ADV. QUERY</a></td>);
+  $row2 .= qq(<td><a href="$url&cmd=logout" style="$buttonstyle">LOG OUT</a></td>)
+        unless ($site_gnatsweb_server_auth);
+  $row2 .= qq(<td><a href="$url&cmd=help" style="$buttonstyle">HELP</a></td>);
+  $row2 .= qq(</tr>\n);
+  $row2 .= qq(</table>\n</td>\n</tr>);
 
-  $banner = qq(<TABLE WIDTH="100%" BORDER="0" CELLPADDING="0" CELLSPACING="0">$row);
-  $banner .= qq($row2) unless $no_button_bar;
-  $banner .= qq(</TABLE>);
+  $banner = qq(<table width="100%" border="0" cellpadding="0" cellspacing="0">$row);
+  $banner .= qq($row2) unless ($no_button_bar || $title eq 'Main');
+  $banner .= qq(</table>);
 
   print $banner;
 

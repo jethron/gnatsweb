@@ -1,5 +1,10 @@
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl (page_start_html): Don't show logout button if
+	$site_gnatsweb_server_auth is set.  Don't show button bar on main
+	page.  Changed all the html tags to lowercase, for
+	standards-compliance.
+
 	* gnatsweb.pl (datemenu, edit): Removed datemenu(), and the one
 	(unreachable) reference to it.  It was unused, and probably
 	justifiably so, given the robust date parsing abilities in gnatsd.
