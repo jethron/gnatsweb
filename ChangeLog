@@ -1,3 +1,9 @@
+2002-02-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (submitquery): Use exact matching when querying on
+	  enum or multienum type fields.  Should be the behaviour that
+	  most people would expect.  Fixes PR 322.
+
 2001-12-18  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
 
 	* gnatsweb.pl (page_start_html): Do not mix classic HTML color

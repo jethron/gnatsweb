@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.88 2002/01/06 16:45:04 gerald Exp $
+# $Id: gnatsweb.pl,v 1.89 2002/02/09 22:29:52 yngves Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.88 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.89 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2232,7 +2232,16 @@ sub submitquery
         {
           if ($sval ne 'any' && $sval ne '')
           {
-            $subexp = appendexpr ($subexp, '|', "$ucfield~\"$sval\"");
+            # Most (?) people expect queries on enums to be of the
+            # exact, not the substring type.
+            if (fieldinfo($field, 'fieldtype') =~ "enum|multienum")
+            {
+              $subexp = appendexpr ($subexp, '|', "$ucfield==\"$sval\"");
+            }
+            else
+            {
+              $subexp = appendexpr ($subexp, '|', "$ucfield~\"$sval\"");
+            }
           }
         }
         $expr = appendexpr ($expr, '&', $subexp);
