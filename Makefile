@@ -1,11 +1,12 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.6 2001/09/09 16:25:39 yngves Exp $
+# $Id: Makefile,v 1.7 2001/09/11 00:06:55 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
-		gnatsweb-site.pl
-OTHER_FILES =	ChangeLog INSTALL Makefile README TODO \
-		test.pl gnatsweb.html gnatsweb-site-sente.pl
+		gnatsweb-site.pl gnatsweb.html
+OTHER_FILES =	ChangeLog CUSTOMIZE CUSTOMIZE.cb CUSTOMIZE.vars \
+		INSTALL Makefile README TODO test.pl \
+		gnatsweb-site-example.pl 
 INSTALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
 TARBALL_ALL =   $(INSTALL_CGI) $(OTHER_FILES)
 PERL =		perl
@@ -22,15 +23,33 @@ test:
 	$(PERL) test.pl
 
 install:
-	if [ -z "$(CGI_DIR)" ]; then \
-		echo 'The CGI_DIR macro is required:'; \
+	@set -e; \
+	if test -z "$(CGI_DIR)"; then \
+		echo 'The CGI_DIR option is required:'; \
 		echo ''; \
 		echo '    make install CGI_DIR=/usr/local/apache/cgi-bin'; \
 		echo ''; \
 		exit 1; \
 	else \
-		tar -cf - $(INSTALL_CGI) \
-			| (cd $(CGI_DIR); tar xvf -); \
+		if test -f "$(CGI_DIR)/gnatsweb.pl"; then \
+			mv $(CGI_DIR)/gnatsweb.pl $(CGI_DIR)/gnatsweb.pl.old; \
+			echo "Preserved old gnatsweb.pl as gnatsweb.pl.old"; \
+		fi; \
+		cp gnatsweb.pl $(CGI_DIR); \
+		echo "Copied gnatsweb.pl to $(CGI_DIR)"; \
+		if test -f "$(CGI_DIR)/gnatsweb-site.pl"; then \
+			echo "The $(CGI_DIR)/gnatsweb-site.pl file exists."; \
+			echo "We will not overwrite it."; \
+		else \
+			cp gnatsweb-site.pl $(CGI_DIR); \
+			echo "Copied gnatsweb-site.pl to $(CGI_DIR)"; \
+		fi; \
+		if test -f "$(CGI_DIR)/gnatsweb.html"; then \
+			mv $(CGI_DIR)/gnatsweb.html $(CGI_DIR)/gnatsweb.html.old; \
+			echo "Preserved old gnatsweb.html as gnatsweb.html.old"; \
+		fi; \
+		cp gnatsweb.html $(CGI_DIR); \
+		echo "Copied gnatsweb.html to $(CGI_DIR)"; \
 	fi
 
 #-----------------------------------------------------------------------------
@@ -54,7 +73,6 @@ tarball: no-debug-statements
 	mkdir gnatsweb-$(VERSION)
 	tar -cvf - $(TARBALL_ALL) \
 		| (cd gnatsweb-$(VERSION); tar xf -)
-	$(REMOVE_PRIVATE_STUFF) gnatsweb-$(VERSION)/gnatsweb-site-sente.pl
 	tar -cf - gnatsweb-$(VERSION) | gzip > $$HOME/gnatsweb-$(VERSION).tar.gz 
 	rm -rf gnatsweb-$(VERSION)
 	@echo

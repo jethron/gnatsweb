@@ -1,3 +1,13 @@
+2001-09-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.html: Fairly minor changes to reflect the way GNATS and
+	  Gnatsweb 4 work.
+
+	* Makefile: Add new files to the OTHER_FILES macro.  Rewrite
+	  install target to back up old installations and to preserve the
+	  gnatsweb-site.pl file if already installed.  Remove references
+	  to gnatsweb-site-sente.pl.
+
 2001-09-10  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb-site-sente.pl: Gone -- it was getting a bit long in the
