@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.35 2001/08/22 23:20:47 yngves Exp $
+# $Id: gnatsweb.pl,v 1.36 2001/08/22 23:29:23 yngves Exp $
 #
 use strict;
 
@@ -190,7 +190,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.35 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.36 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2055,7 +2055,7 @@ sub submitquery
         {
           if ($sval ne 'any' && $sval ne '')
           {
-            $subexp = appendexpr ($subexp, '|', "$ucfield^\"$sval\"");
+            $subexp = appendexpr ($subexp, '|', "$ucfield~\"$sval\"");
           }
         }
         $expr = appendexpr ($expr, '&', $subexp);
