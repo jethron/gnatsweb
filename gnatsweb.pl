@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.11 2001/10/05 21:21:25 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.12 2001/10/05 22:13:57 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -108,7 +108,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.11 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.12 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -1052,6 +1052,7 @@ sub submitedit
 {
   local($page) = 'Edit PR Results'; # local so visible to &$err_sub
   my $debug = 0;
+  my $mail_sent = 0;
 
   # Local sub to report errors while editing.
   # This allows us to postpone calling print_header().
@@ -1216,8 +1217,6 @@ sub submitedit
     $fields{'Audit-Trail'} = $oldfields{'Audit-Trail'} . $audittrail;
 
     last LOCKED unless $ok;
-
-    my $mail_sent = 0;
 
     # Get list of people to notify, then add old responsible person.
     # If that person doesn't exist, don't worry about it.
