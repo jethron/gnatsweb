@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.46 2001/09/07 18:59:17 krid Exp $
+# $Id: gnatsweb.pl,v 1.47 2001/09/08 20:13:33 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.46 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.47 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2911,7 +2911,7 @@ EOF
   $row2 .= qq(</table>\n</td>\n</tr>);
 
   $banner = qq(<table width="100%" border="0" cellpadding="0" cellspacing="0">$row);
-  $banner .= qq($row2) unless ($no_button_bar || $title eq 'Main');
+  $banner .= qq($row2) unless $no_button_bar;
   $banner .= qq(</table>);
 
   print $banner;
