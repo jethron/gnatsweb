@@ -1,3 +1,12 @@
+2001-10-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (query_page, advanced_query_page): Add checkbox
+	  controlling whether to display the current date on the results
+	  page. Default is on.
+	  (display_query_results): Display current date below number of
+	  matches if the "Display current date" checkbox on the query page
+	  is checked.
+	
 2001-10-06  Yngve Svendsen  <yngves@gnu.org>
 
 	* gnatsweb.pl (login_page_javascript): Add a message between

@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.15 2001/10/06 20:37:50 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.16 2001/10/07 22:56:45 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.15 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.16 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -1372,7 +1372,7 @@ sub query_page
 	$q->textfield(-name=>'synopsis',-size=>25),
 	"</td>\n</tr>\n<tr>\n<td>Multi-line Text Search:</td>\n<td>",
 	$q->textfield(-name=>'multitext',-size=>25),
-	"</td>\n</tr>\n<tr>\n<td>\</td>\n<td>",
+	"</td>\n</tr>\n<tr>\n<td>\n</td>\n<td>",
 	$q->checkbox_group(-name=>'originatedbyme',
 	               -values=>['Originated by You'],
 		       -defaults=>[]),
@@ -1384,7 +1384,11 @@ sub query_page
                            -defaults=>\@columns,
                            -multiple=>1,
                            -size=>5),
-	"</td>\n</tr>\n</table>",
+	"</td>\n</tr>\n<tr>\n<td>\n</td>\n<td>",
+    $q->checkbox_group(-name=>'displaydate',
+                   -values=>['Display Current Date'],
+               -defaults=>['Display Current Date']),
+  "</td>\n</tr>\n</table>",
         "<hr>",
 	$q->submit('cmd', 'submit query'),
         $q->end_form();
@@ -1517,13 +1521,17 @@ sub advanced_query_page
   my(@columns) = split(' ', $global_prefs{'columns'});
   @columns = @deffields unless @columns;
   print "<table border=1 bgcolor=$cell_bg>",
-        "<caption>Select Columns to Display</caption>",
+        "<caption>Display</caption>",
         "<tr valign=top><td>Display these columns:</td>\n<td>",
         $q->scrolling_list(-name=>'columns',
                            -values=>\@fields,
                            -defaults=>\@columns,
                            -multiple=>1),
-	"</td>\n</tr>\n</table>\n";
+	"</td>\n</tr>\n<tr>\n<td colspan=2>",
+        $q->checkbox_group(-name=>'displaydate',
+                   -values=>['Display Current Date'],
+               -defaults=>['Display Current Date']),
+  "</td>\n</tr>\n</table>\n";
 
   ### Wrapup
 
@@ -1726,6 +1734,7 @@ sub display_query_results
 {
   my(@query_results) = @_;
   my(@fields) = $q->param('columns');
+  my $displaydate = $q->param('displaydate');
   my($field);
   my(%vis); # hash of displayed fields
 
@@ -1734,7 +1743,12 @@ sub display_query_results
   my $heading = sprintf("%s %s found",
                         $num_matches ? $num_matches : "No",
                         ($num_matches == 1) ? "match" : "matches");
-  print $q->h2($heading);
+  my $heading2 = $displaydate ? $q->small("( Query executed ",
+                                          (scalar localtime), ")") : '';
+  print $q->table({cellpadding=>0, cellspacing=>0, border=>0},
+                  $q->Tr($q->td($q->font({size=>'+2'},
+                  $q->strong($heading)))), $q->Tr($q->td($heading2))),
+                  '&nbsp;';
   return if ($num_matches == 0);
 
   #warn "---------  query results ---------\n";
