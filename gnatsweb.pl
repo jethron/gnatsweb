@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.4 2001/07/07 23:34:47 yngves Exp $
+# $Id: gnatsweb.pl,v 1.5 2001/07/15 15:23:03 yngves Exp $
 #
 use strict;
 
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.4 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.5 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1500,6 +1500,26 @@ sub submitedit
           # Insert new header at end (blank line).  Keep blank line at end.
           $fields{'envelope'} =~ s/^$/$_: $fields{$_}\n/m;
         }
+      }
+    }
+
+    # Check whether fields that are specified in dbconfig as requiring a
+    # 'Reason Changed' have the reason specified:
+    foreach my $fieldname (keys %fields)
+    {
+      if ( ($fields{$fieldname} ne $oldfields{$fieldname}) && (fieldinfo($fieldname, 'flags') & $REASONCHANGE) )
+      {
+        if($fields{$fieldname."-Changed-Why"} =~ /^\s*$/)
+        {
+          page_heading($page, 'Error');
+          print "<h3>Field '$fieldname' must have a reason for change</h3>",
+          "<p>Please press the 'Back' button of you browser, correct the problem and resubmit.</p>\n";
+          last LOCKED;
+        }
+      }
+      if ($fields{$fieldname} eq $oldfields{$fieldname} && exists $fields{$fieldname."-Changed-Why"} )
+      {
+        delete $fields{$fieldname."-Changed-Why"};
       }
     }
 
