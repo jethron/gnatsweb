@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.12 2001/07/15 23:43:53 yngves Exp $
+# $Id: gnatsweb.pl,v 1.13 2001/07/15 23:53:52 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.12 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.13 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -3479,7 +3479,11 @@ sub cmd_login {
       }
       print "</pre></font><hr>\n";
     }
-    print $q->h3("hold on...redirecting"),
+    # Add a link to the new URL. In case the refresh/redirect above did not
+    # work, at least the user can select the link manually.
+    print $q->h3("Hold on... Redirecting...<br>".
+                 "In case it does not work automatically, please follow ".
+                 "<a href=\"$url\">this link</a>."),
     $q->end_html();
 }
 

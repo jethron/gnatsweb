@@ -1,5 +1,8 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (main): Add an explicit link to the automatic
+        redirection page. Fix due to Mark Kuchel. Ported from 2.x branch.
+
 	* gnatsweb.pl (login_page_javascript): Use correct <SCRIPT
         LANGUAGE>.
 
