@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.76 2001/11/02 01:55:21 krid Exp $
+# $Id: gnatsweb.pl,v 1.77 2001/11/03 11:41:44 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.76 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.77 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2678,8 +2678,12 @@ sub delete_stored_query
 
     # Return the user to the page they were viewing when they pressed
     # 'delete stored query'.
-    print $q->redirect(-cookie => $expire_cookies,
-                       -location => $q->param('return_url'));
+    my $return_url = $q->param('return_url') || get_script_name();
+    print $q->header(-Refresh => "0; URL=$return_url",
+                     -cookie => $expire_cookies);
+    # Workaround for MSIE:
+    print "<HTML><HEAD><TITLE></TITLE>"
+          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"0; URL=$return_url\"></HEAD>";
   }
 }
 
@@ -3759,7 +3763,7 @@ sub login_page
   print login_page_javascript();
 
   my $html = cb('login_page_text');
-  print $html;
+  print $html || '';
 
   if ($message) {
       print $message;
