@@ -23,11 +23,14 @@ System Requirements
     * The 'gnatsd' network daemon installed and configured, version
       4.0 beta 2 or greater.
 
+      IMPORTANT: Gnatsweb 4.x will NOT work with GNATS 3.x
+
     * Write access to a CGI-enabled directory on your web server.
 
-    * Perl 5, with the fine CGI.pm module.
-      There has been trouble reported with a version of perl
-      prior to 5.004_04.
+    * Perl 5, with the fine CGI.pm module, version 2.56 or newer.
+      Note that the unofficial 3.x versions of CGI.pm have been
+      reported not to work. There has been trouble reported with a
+      version of perl prior to 5.004_04.
 
 
 Where do I get it?
@@ -36,9 +39,8 @@ Where do I get it?
     ftp://ftp.gnu.org/pub/gnu/gnatsweb/
 
     It's also available in the contrib/gnatsweb directory of the GNATS
-    distribution. It's also available in the contrib/gnatsweb
-    directory of the GNATS distribution, but since GNATS and Gnatsweb
-    releases aren't synchronized, this version will often be outdated.
+    distribution, but since GNATS and Gnatsweb releases aren't
+    necessarily synchronized, this version will often be outdated.
 
     Note that versions of Gnatsweb numbered 4.x only work with 4.x
     versions of GNATS.
@@ -80,5 +82,5 @@ Licensing
     Free Software Foundation, Inc., 59 Temple Place - Suite 330,
     Boston, MA 02111-1307, USA.
 
-    Copyright 1998, 1999, 2001, 2002
+    Copyright 1998, 1999, 2001, 2003
     - The Free Software Foundation Inc.
