@@ -1,5 +1,10 @@
 2001-10-06  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb-site-sente.pl (site_callback): In version 2.8.2, the
+	  title of the View PR page changed.  This caused problems for the
+	  page_footer reason.  Fix this by changing the page title check
+	  to use a regexp.  Thanks to Glenn Henshaw.
+
 	* gnatsweb.pl (submitnewpr, init_prefs): Ensure that variables are
 	  defined before using them in conditionals.  Makes the web server
 	  error_log tidier.  Thanks to Robert Lupton the Good.
