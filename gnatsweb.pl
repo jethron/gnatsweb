@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.91 2002/02/23 00:13:44 krid Exp $
+# $Id: gnatsweb.pl,v 1.92 2002/02/23 03:55:30 krid Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.91 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.92 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -996,7 +996,7 @@ sub sendpr
   page_start_html($page);
   page_heading($page, 'Create Problem Report');
 
-  print multipart_form_start(-name=>'sendPrForm'), "\n",
+  print multipart_form_start(-name=>'PrForm'), "\n",
         hidden_db(),
 	hidden_debug(),
         $q->span($q->submit('cmd', 'submit'),
@@ -1015,7 +1015,7 @@ sub sendpr
 
   # keep count of field number, so that javascript hooks can
   # have a way to access fields with dashes in their names
-  # they'll need to use sendPrForm.elements[fieldNumber].value
+  # they'll need to use PrForm.elements[fieldNumber].value
   # instead of the dashed name
   # note that this is a zero-based count!!
   # there are six fields "hardcoded" into the form above this point.
@@ -1473,7 +1473,7 @@ sub edit
   # Trim Responsible for compatibility. XXX ??? !!! FIXME
   $fields{$RESPONSIBLE_FIELD} = trim_responsible($fields{$RESPONSIBLE_FIELD});
 
-  print multipart_form_start(-name=>'editPrForm'), "\n",
+  print multipart_form_start(-name=>'PrForm'), "\n",
         hidden_db(),
 	hidden_debug(),
         $q->span($q->submit('cmd', 'submit edit'),
@@ -1502,7 +1502,7 @@ sub edit
 
   # keep count of field number, so that javascript hooks can
   # have a way to access fields with dashes in their names
-  # they'll need to use editPrForm.elements[fieldNumber].value
+  # they'll need to use PrForm.elements[fieldNumber].value
   # instead of the dashed name
   # note that this is a zero-based count!!
   # there are ten fields "hardcoded" into the form above this point.

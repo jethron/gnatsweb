@@ -4,6 +4,10 @@
 	submitedit, parsepr, interested_parties): Remove X-GNATS-Notify
 	from gnatsweb.  it's not supported by gnatsd, so it's just
 	confusing users.
+	(init_prefs): add a hack to support old "email_add" cookie value.
+	(edit, sendpr): change the name of forms to "PrForm".  this is
+	used by a javascript hook in a helper app, and it needs to talk to
+	both forms.
 
 2002-02-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
