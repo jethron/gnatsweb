@@ -1,5 +1,7 @@
 2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* TROUBLESHOOTING: Add 'Getting help' section.  Polish.
+
 	* INSTALL: Polish
 
 	* gnatsweb.pl (advanced_query_page): Use cellspacing=0.
