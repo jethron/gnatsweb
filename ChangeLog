@@ -1,5 +1,9 @@
 2001-10-06  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitnewpr, init_prefs): Ensure that variables are
+	  defined before using them in conditionals.  Makes the web server
+	  error_log tidier.  Thanks to Robert Lupton the Good.
+
 	* gnatsweb.pl (submitedit): Extend scope of $mail_sent so that it
 	  is accessible outside the LOCKED block.  Thanks to Robert Lupton
 	  the Good.

@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.12 2001/10/05 22:13:57 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.13 2001/10/05 22:22:16 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -108,7 +108,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.12 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.13 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -609,7 +609,7 @@ sub submitnewpr
 
   # If Responsible is '<default>', delete it; gnats handles that.  See
   # also &sendpr.
-  if($fields{'Responsible'} eq '<default>') {
+  if(defined($fields{'Responsible'}) && $fields{'Responsible'} eq '<default>') {
     delete $fields{'Responsible'};
   }
 
@@ -3223,7 +3223,7 @@ sub init_prefs
     $global_prefs{'columns'} = join(' ', @columns);
   }
   elsif (defined($cvals{'columns'})) {
-    $global_prefs{'columns'} = $cvals{'columns'};
+    $global_prefs{'columns'} = $cvals{'columns'} || '';
   }
 
   # DB prefs.
