@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.30 2001/08/18 15:57:13 yngves Exp $
+# $Id: gnatsweb.pl,v 1.31 2001/08/19 11:42:17 yngves Exp $
 #
 use strict;
 
@@ -178,7 +178,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.30 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.31 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -3527,7 +3527,7 @@ sub cmd_login {
     my $global_cookie = create_global_cookie();
     my $db = $global_prefs{'database'};
     my $db_cookie = $q->cookie(-name => "gnatsweb-db-$db",
-                               -value => \%db_prefs,
+                               -value => camouflage(\%db_prefs),
                                -path => $global_cookie_path,
                                -expires => $global_cookie_expires);
     my $expire_old_cookie = $q->cookie(-name => 'gnatsweb',
@@ -3652,7 +3652,12 @@ sub debug_print_all_cookies
 sub set_pref
 {
   my($pref_name, $pref_hashref, $cval_hashref) = @_;
-  my $val = $q->param($pref_name) || $$cval_hashref{$pref_name};
+  my $val = $q->param($pref_name) || (
+      $pref_name eq "user" || $pref_name eq "password" ?
+              uncamouflage($$cval_hashref{$pref_name}) :
+              $$cval_hashref{$pref_name}
+      );
+
   $$pref_hashref{$pref_name} = $val
         if defined($val);
 }
@@ -3728,6 +3733,37 @@ sub create_global_cookie
                           -expires => $global_cookie_expires);
   warn "storing cookie: $cookie\n" if $debug;
   return $cookie;
+}
+
+# camouflage -
+#     If passed a scalar, camouflages it by XORing it with 19 and
+#     reversing the string.  If passed a hash reference with keys
+#     "user" and "password", it camouflages the values of these keys
+#     using the same algorithm.
+#
+sub camouflage
+{
+  my $clear = shift || '';
+  if (ref($clear) =~ "HASH")
+  {
+    my $res = {};
+    foreach my $key (keys %$clear)
+    {
+      $$res{$key} = ( $key eq "password" || $key eq "user" ?
+                     camouflage($$clear{$key}) : $$clear{$key} );
+    }
+    return $res;
+  }
+  $clear =~ s/(.)/chr(19 ^ ord $1)/eg;
+  return (reverse $clear) || '';
+}
+
+# uncamouflage
+#     Since the camouflage algorithm employed is symmetric...
+#
+sub uncamouflage
+{
+  return camouflage(@_);
 }
 
 #

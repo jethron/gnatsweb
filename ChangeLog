@@ -1,3 +1,16 @@
+2001-08-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+        * gnatsweb.pl (camouflage): New subroutine. If passed a scalar,
+          camouflages it by XORing it with 19 and reversing the string.
+          If passed a hash reference with keys "user" and "password", it
+          camouflages the values of these keys using the same algorithm.
+        - (uncamouflage): The camouflage algorithm is symmetric, so we
+          just call it from here.
+        - (cmd_login): Use camouflage to hide username and password in
+          login cookies.  Will only provide a certain measure of security
+          against the most casual and amateurish of prying eyes.
+	- (set_pref): Use uncamouflage to retrieve username and password.
+
 2001-08-18  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (submitquery): Make issuing of the client command
