@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.71 2001/10/20 09:23:25 yngves Exp $
+# $Id: gnatsweb.pl,v 1.72 2001/10/20 22:50:28 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.71 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.72 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -982,7 +982,7 @@ sub sendpr
   page_start_html($page);
   page_heading($page, 'Create Problem Report');
 
-  print multipart_form_start(-name=>'editPrForm'), "\n",
+  print multipart_form_start(-name=>'sendPrForm'), "\n",
         hidden_db(),
 	hidden_debug(),
         $q->span($q->submit('cmd', 'submit'),
@@ -1003,7 +1003,7 @@ sub sendpr
 
   # keep count of field number, so that javascript hooks can
   # have a way to access fields with dashes in their names
-  # they'll need to use editPrForm.elements[fieldNumber].value
+  # they'll need to use sendPrForm.elements[fieldNumber].value
   # instead of the dashed name
   # note that this is a zero-based count!!
   # there are six fields "hardcoded" into the form above this point.
@@ -1853,7 +1853,7 @@ sub advanced_query_page
 
   ### Text and multitext queries
 
-  print "<table border=1 bgcolor=$cell_bg>\n",
+  print "<table border=1 cellspacing=0 bgcolor=$cell_bg>\n",
         "<caption>Search All Text</caption>\n",
         "<tr bgcolor=$heading_bg>\n",
         "<th nowrap>Search these text fields</th>\n",
@@ -1870,7 +1870,7 @@ sub advanced_query_page
 
   ### Date queries
 
-  print "<table border=1 bgcolor=$cell_bg>\n",
+  print "<table border=1 cellspacing=0 bgcolor=$cell_bg>\n",
         "<caption>Search By Date</caption>\n",
         "<tr bgcolor=$heading_bg>\n",
         "<th nowrap>Date Search</th>\n",
@@ -1905,7 +1905,7 @@ sub advanced_query_page
 
   ### Field queries
 
-  print "<table border=1 bgcolor=$cell_bg>\n",
+  print "<table border=1 cellspacing=0 bgcolor=$cell_bg>\n",
         "<caption>Search Individual Fields</caption>\n",
         "<tr bgcolor=$heading_bg>\n",
         "<th nowrap>Search this field</th>\n",
@@ -1977,7 +1977,7 @@ sub advanced_query_page
   }
   my(@columns) = split(' ', $global_prefs{'columns'});
   @columns = @lcfields unless @columns;
-  print "<table border=1 bgcolor=$cell_bg>\n",
+  print "<table border=1 cellspacing=0 bgcolor=$cell_bg>\n",
         "<caption>Display</caption>\n",
         "<tr valign=top>\n<td>Display these columns:</td>\n<td>",
         $q->scrolling_list(-name=>'columns',

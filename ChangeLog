@@ -1,3 +1,10 @@
+2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (advanced_query_page): Use cellspacing=0.
+
+	* gnatsweb.pl (sendpr): Change name of form from editPrForm to
+	  sendPrForm.
+
 2001-10-20  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (get_viewpr_url): Properly escape the 'view
