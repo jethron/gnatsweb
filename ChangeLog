@@ -1,3 +1,13 @@
+2002-06-04  Dirk Bergstrom  <dirk@juniper.net>
+
+	* gnatsweb.pl (mark_urls): Changed the regexes so it no longer
+	does four passes over the string.  Put in a config knob
+	(%mark_urls) to control behavior, and limit size of fields
+	processed.  This is theoretically a fix for PR 387 (mark_urls
+	takes over a minute), however, I find no measurable difference in
+	performance before and after the change.  oh well, it's still a
+	good patch.
+
 2002-02-22  Dirk Bergstrom  <dirk@juniper.net>
 
 	* gnatsweb.pl (sendpr, validate_new_pr, submitnewpr, view, edit,

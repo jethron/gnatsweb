@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.93 2002/02/23 04:11:13 krid Exp $
+# $Id: gnatsweb.pl,v 1.94 2002/06/04 22:24:24 krid Exp $
 #
 
 use strict;
@@ -37,7 +37,7 @@ $include_audit_trail $popup_menu_becomes_obnoxious
 $scrolling_menu_default_size $site_background
 $use_temp_db_prefs_cookie $global_cookie_expires $global_cookie_path
 $textwidth $site_allow_remote_debug $attachment_delimiter
-$gnats_info_top %site_pr_submission_address $VERSION);
+%mark_urls $gnats_info_top %site_pr_submission_address $VERSION);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -176,6 +176,19 @@ $scrolling_menu_default_size = 3;
 #$site_background = '#c0c0c0';
 $site_background = undef;
 
+# control the mark_urls routine, which "htmlifies" PRs for view_pr.
+# it adds a lot of usability, but can be slow for huge (100K+) fields.
+# urls = make links clickable
+# emails = make addresses mailto: links
+# prs = make PR numbers links to gnatsweb
+# max_length = strings larger than this will not be processed
+%mark_urls = (
+	     'urls'       => 1,
+	     'emails'     => 1,
+	     'prs'        => 1,
+	     'max_length' => 1024*100,
+	    );
+
 # Use temporary cookie for login information?  Gnatsweb stores login
 # information in the db_prefs cookie in the user's browser.  With
 # $use_temp_db_prefs_cookie set to 1, the cookie is stored in the
@@ -223,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.93 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.94 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2058,9 +2071,8 @@ sub make_mailto {
     return $string;
 }
 
-# takes a string,
-# attempts to make urls, PR references and email addresses in that string into
-# links:
+# takes a string, attempts to make urls, PR references and email
+# addresses in that string into links:
 # 'foo bar baz@quux.com flibbet PR# 1234 and furthermore
 #  http://www.abc.com/whatever.html'
 # is returned as:
@@ -2069,56 +2081,51 @@ sub make_mailto {
 #   <a href="http://www.abc.com/whatever.html" target="showdoc">
 #   http://www.abc.com/whatever.html</a>'
 # returns the (possibly) modified string
-# since we need to make three passes over the string, and the results of
-# one pass would be fodder for another pass (ie. the PR url in a href
-# would trigger the url matcher), we put each created link into an array,
-# and substitute in a placeholder.
-# after we've done all the link substitutions, we go back and replace the
-# placeholders with the cached links from the array.
-# it might be possible to order the substitutions so that they didn't
-# step on each other (urls, then mailto:s, then PRs), but this fails
-# when presented with ftp urls which include a username:
-# ftp://user@ftp.foo.com/pub/foo/bar.gz
+# behavior can be modified by twiddling knobs in the %mark_urls hash.
 sub mark_urls {
-    my (@links);
     my $string = shift || '';
 
-    # make "PR: 12345" into a link to "/cgi-bin/gnats?cmd=view;pr=12345"
-    $string =~ s{
-                 (\WPR[:s#\s]+)     # PR followed by :|s|whitespace
-                 ([a-z0-9-]+\/)?    # a category name & a slash (optional)
-                 ([0-9]+)           # the PR number
-                }
-                {
-		    do {
-              my $prprefix = $1 || '';
-              my $category = $2 || '';
-              my $pr = $3 || '';
-              push(@links, $prprefix.'<a href="'.get_viewpr_url($pr)."\">$category$pr</a>"); '!!!'.$#links.'!!!';};
-		}egix;
+    # skip empty strings, or strings longer than the limit
+    return $string if ($string =~ /^\s*$/ ||
+		       length($string) > $mark_urls{'max_length'});
 
-    # make URLs live
-    $string =~ s{
-		 \b
-		  (
-		   (http|telnet|gopher|file|wais|ftp):
-		   [\w/#~+=&%@!.:;?\-]+?
-		  )
-		  (?=
-		    [.:?\-]*
-		    [^\w/#~+=&%@!.;:?\-]
-		    |
-		    $
-		  )
-		 }
-		 {
-		    do {push(@links, '<a href="'.$1.'" target="showdoc">'.$1.'</a>'); '!!!'.$#links.'!!!';};
-                 }eigx;
-
-    # make email addresses live
-    $string =~ s{
+    if ($mark_urls{'urls'})
+    {
+	# make URLs live
+	$string =~ s{
 		     \b
 		     (
+		      (http|telnet|gopher|file|wais|ftp):
+		      [\w/#~+=&%@!.:;?\-]+?
+		      )
+		      (?=
+		       [.:?\-]*
+		       [^\w/#~+=&%@!.;:?\-]
+			|
+			$
+		       )
+		     }
+		     {<a href="$1" target="showdoc">$1</a>}igx;
+    }
+
+    if ($mark_urls{'prs'})
+    {
+	# make "PR: 12345" into a link to "/cgi-bin/gnats?cmd=view;pr=12345"
+	$string =~ s{
+		     (\WPR[:s#]?\s?)     # PR followed by :|s|whitespace
+		     (\s[a-z0-9-]+\/)?    # a category name & a slash (optional)
+		     ([0-9]+)           # the PR number
+		     }
+		     {$1.'<a href="'.get_viewpr_url($3).'">'.$2.$3.'</a>'}egix;
+    }
+
+    if ($mark_urls{'emails'})
+    {
+	# make email addresses live
+	$string =~ s{
+		     \b
+		     (
+                      (?<!ftp://)
 		      [\w+=%!.\-]+?
 		      @
 		      (?:
@@ -2138,12 +2145,8 @@ sub mark_urls {
 		      $
 		     )
 		   }
-		   {
-		    do {push(@links, '<a href="mailto:'.$1.'">'.$1.'</a>');  '!!!'.$#links.'!!!';};
-                   }eigx;
-
-    # now dump all the links back in
-    $string =~ s{!!!(\d+)!!!}{$links[$1]}g;
+		   {<a href="mailto:$1">$1</a>}igx;
+    }
 
     return $string;
 }
