@@ -1,5 +1,21 @@
 2001-11-03  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: Initial check-in of multienum support code.
+	- (parse_multienum): Parse a legally separated MultiEnum string by
+	  splitting on the multienum separators and returning the result
+	  as an array ref.
+	- (unparse_multienum): Collect multienum form values in a single
+	  string, values separated by the first character in the multienum
+	  separator string for that field.
+	- (submitnewpr, submitedit): Use unparse_multienum on MultiEnum
+	  field values from the form.
+	- (edit): Use parse_multienum to pre-fill MultiEnum fields in the
+	  form with the old values.  We use a multiselect scrolling list.
+	- (query_page, advanced_query_page): Support queries on MultiEnum
+	  fields.  We use a multiselect scrolling list.	
+	- (sendpr): Support entry of values for MultiEnum fields using a
+	  multiselect scrolling list.
+	
 	* gnatsweb.pl (delete_stored_query): Use refresh, not redirect,
 	  since that confuses Netscape.  Add workaround for MSIE's
 	  non-handling of refresh headers.

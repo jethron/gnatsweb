@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.77 2001/11/03 11:41:44 yngves Exp $
+# $Id: gnatsweb.pl,v 1.78 2001/11/03 13:19:16 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.77 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.78 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1037,6 +1037,15 @@ sub sendpr
       print popup_or_scrolling_menu($_, @values, $default),
             "</td>\n</tr>\n";
     }
+    elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
+    {
+      my $size = @{$values[0]} < 4 ? @{$values[0]} : 4;
+      my $defaultsref = parse_multienum($fields{$_}, $_);
+      
+      print $q->scrolling_list(-name=>$_, -values=>@values, -size=>$size,
+                               -multiple=>'true', -default=>$default),
+      "</td>\n</tr>\n";
+    }
     elsif (fieldinfo($_, 'fieldtype') eq "multitext")
     {
       my $rows = 4;
@@ -1140,6 +1149,11 @@ sub submitnewpr
     if((fieldinfo ($key, 'fieldtype') || '') eq 'multitext')
     {
       $val = fix_multiline_val($val);
+    }
+    elsif((fieldinfo ($key, 'fieldtype') || '') eq 'multienum')
+    {
+      my @val = $q->param($key);
+      $val = unparse_multienum(\@val, $key);
     }
     $fields{$key} = $val;
   }
@@ -1495,6 +1509,15 @@ sub edit
       print popup_or_scrolling_menu($_, @values, $fields{$_}),
             "</td>\n</tr>\n";
     }
+    elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
+    {
+      my $size = @{$values[0]} < 4 ? @{$values[0]} : 4;
+      my $defaultsref = parse_multienum($fields{$_}, $_);
+      
+      print $q->scrolling_list(-name=>$_, -values=>@values, -size=>$size,
+                               -multiple=>'true', -default=>$defaultsref),
+      "</td>\n</tr>\n";
+    }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multitext')
     {
       my $rows = 4;
@@ -1612,6 +1635,11 @@ sub submitedit
          || ($ftype eq 'multitext'))
       {
         $val = fix_multiline_val($val);
+      }
+      elsif($ftype eq 'multienum')
+      {
+        my @val = $q->param($key);
+        $val = unparse_multienum(\@val, $key);
       }
       $fields{$key} = $val;
     }
@@ -1753,17 +1781,26 @@ sub query_page
 
   foreach (@fieldnames) 
   {
-    if (fieldinfo($_, 'fieldtype') eq 'enum')
+    if (fieldinfo($_, 'fieldtype') =~ 'enum')
     {
       print "<tr><td>$_:</td>\n<td>";
       my $value_list=fieldinfo($_, 'values');
       my @values=('any', @$value_list);
-      print popup_or_scrolling_menu ($_, \@values, $values[0]);
+      if (fieldinfo($_, 'fieldtype') eq 'enum')
+      {
+        print popup_or_scrolling_menu ($_, \@values, $values[0]);
+      }
+      elsif (fieldinfo($_, 'fieldtype') eq 'multienum')
+      {
+        my $size = @values < 4 ? @values : 4;
+        print $q->scrolling_list(-name=>$_, -values=>\@values, -size=>$size,
+                                 -multiple=>'true', -defaults=>$values[0]);
+      }
       print "</td>\n</tr>\n";
     }
   }
-
-    print
+  
+  print
         "<tr><td></td><td>",
         $q->checkbox_group(-name=>'ignoreclosed',
                        -values=>['Ignore Closed'],
@@ -1928,7 +1965,7 @@ sub advanced_query_page
 
     # 3rd column is blank or scrolling multi-select list
     print "<td>";
-    if (fieldinfo($_, 'fieldtype') eq 'enum')
+    if (fieldinfo($_, 'fieldtype') =~ 'enum')
     {
       my $ary_ref = fieldinfo($_, 'values');
       my $size = scalar(@$ary_ref);
@@ -3097,6 +3134,48 @@ sub fix_multiline_val
   $val;
 }
 
+# unparse_multienum -
+#     Multienum field values arrive from the form as an array.  We
+#     need to put all values into one string, values separated by the
+#     multienum separator specified in the field config.
+sub unparse_multienum
+{
+  my @values = @{$_[0]};
+  my $field = $_[1];
+  my $valstring;
+  
+  # Get the first character from the field separators string.
+  my @response = client_cmd("ftypinfo $field separators");
+  $response[0] =~ /'(.*)'/;
+  my $separator = substr $1, 0, 1;
+  
+  # Prepare the string of separated values.
+  foreach my $value (@values)
+  {
+    $valstring .= $value . $separator;
+  }
+  chop $valstring;  # Got one separator too many in previous loop.
+  return $valstring;
+}
+
+# parse_multienum
+#     Passed a properly separated Multienum value string, we parse it
+#     by splitting on the multienum separator(s) specified in the
+#     field config and return the result as an array ref.
+sub parse_multienum
+{
+  my $valstring = $_[0];
+  my $field = $_[1];
+  
+  # Get the field separators string.
+  my @response = client_cmd("ftypinfo $field separators");
+  $response[0] =~ /'(.*)'/;
+  my $separators = $1;
+  
+  # Split and return array ref.
+  my @values = split /[$separators]/, $valstring;
+  return \@values;
+}
 
 # parse_categories -
 #     Parse the categories file.
