@@ -8,6 +8,8 @@
 	(edit, sendpr): change the name of forms to "PrForm".  this is
 	used by a javascript hook in a helper app, and it needs to talk to
 	both forms.
+	(edit): decremented the field count so the javascript hook would
+	work after removing the x-gnats-notify field.
 
 2002-02-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
