@@ -1,5 +1,8 @@
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (login_page): Add missing </td> after "User Name:".
+	  Fixes PR 398.
+
 	* gnatsweb.pl (submitnewpr): Remove extra newline after PR text.
 	  Patch due to Lars Henriksen.
 
