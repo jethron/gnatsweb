@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.27 2001/11/20 20:29:17 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.28 2001/11/20 22:15:35 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.3-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.27 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.28 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -1361,6 +1361,7 @@ sub submitedit
       {
         print MAILER "To: $mailto\n";
         print MAILER "From: $from\n";
+        print MAILER "Reply-To: $from, $mailto, $config{'GNATS_ADDR'}\n";
         print MAILER "X-Mailer: gnatsweb $VERSION\n";
         print MAILER "Subject: Re: $fields{'Category'}/$pr\n\n";
         if ($oldfields{'Synopsis'} eq $fields{'Synopsis'})

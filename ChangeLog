@@ -1,5 +1,12 @@
 2001-11-20  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitnewpr): We now include a Reply-To header in
+	  change notification emails, consisting of all the recipients
+	  of the message (which means users replying will have themselves
+	  included on the To: list, but that is a minor inconvenience),
+	  the From: address (which is the person responsible for the PR)
+	  as well as the GNATS_ADDR.
+
 	* gnatsweb.pl (submitnewpr): Tell user that the page will refresh.
 	  Set refresh delay to 5 seconds.
 
