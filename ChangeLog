@@ -2,6 +2,8 @@
 
 	* gnatsweb.pl: Set VERSION to 3.99.4.  This is beta 4.
 
+	* Makefile: Add a few forgotten files to OTHER_FILES.
+	
 	* gnatsweb.pl: $site_no_gnats_passwords now has a default value
 	of 0.
 	- CUSTOMIZE.vars: Update accordingly.
