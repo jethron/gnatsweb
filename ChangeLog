@@ -1,5 +1,10 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (advanced_query_page): Add a line below 'Closed
+	After' and 'Closed Before' reminding users to uncheck 'Ignore
+	Closed'. Added a little bit of vertical	space between tables.
+	Ported from 2.x branch.
+
 	* gnatsweb.pl (view, edit): Add a check for non-digit characters
 	in PR numbers. If such characters are found, an appropriate error
 	message is issued. gnatsd will actually accept PR numbers on the

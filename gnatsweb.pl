@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.16 2001/07/16 00:06:08 yngves Exp $
+# $Id: gnatsweb.pl,v 1.17 2001/07/16 00:15:59 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.16 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.17 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1743,6 +1743,7 @@ sub advanced_query_page
         $q->textfield(-name=>'multitext', -size=>$width),
         "</td>\n</tr>\n",
         "</table>\n";
+  print "<div>&nbsp;</div>\n";
 
   ### Date queries
 
@@ -1773,7 +1774,11 @@ sub advanced_query_page
           "</td>\n</tr>\n";
     }
   }
+  print $q->Tr( $q->td({-colspan=>2},
+        $q->small( $q->b("NOTE:"), "If your search includes 'Closed After'
+                   or 'Closed Before', uncheck 'Ignore Closed' below.")));
   print "</table>\n";
+  print "<div>&nbsp;</div>\n";
 
   ### Field queries
 
@@ -1829,6 +1834,7 @@ sub advanced_query_page
     print "</td>\n</tr>\n";
   }
   print "</table>\n";
+  print "<div>&nbsp;</div>\n";
 
   ### Column selection
   # 30/Mar/2001 yngves
@@ -1856,7 +1862,7 @@ sub advanced_query_page
                            -defaults=>\@columns,
                            -multiple=>1),
         "</td>\n</tr>\n</table>\n";
-
+  print "<div>&nbsp;</div>\n";
   ### Wrapup
 
   print "</center>\n";
