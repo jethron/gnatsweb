@@ -1,5 +1,14 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (view, edit): Add a check for non-digit characters
+	in PR numbers. If such characters are found, an appropriate error
+	message is issued. gnatsd will actually accept PR numbers on the
+	format string/xxxx, where xxxx is a number,  and return the
+	appropriate PR. However, when edits are submitted to such a PR, a
+	new PR with the "number" 'string/xxxx' would be created, with the
+	same category as the original PR. This is a workaround for that
+	problem. Ported from 2.x branch.
+
 	* gnatsweb.pl: (page_heading): Set the width of the table
 	containing the page heading and database, username and access
 	level to 100%. Opera would display a too narrow table when the
