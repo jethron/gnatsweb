@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.121 2003/04/29 19:25:35 yngves Exp $
+# $Id: gnatsweb.pl,v 1.122 2003/04/29 21:03:21 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.4';
-my $REVISION = (split(/ /, '$Revision: 1.121 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.122 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3197,7 +3197,9 @@ sub fix_multiline_val
   my $val = shift;
   $val =~ s/\r\n?/\n/g;
   $val .= "\n" unless $val =~ /\n$/;
-  $val;
+  # Prevent a field value of all-blank characters
+  $val = "" if ($val =~ /^\s*$/);
+  return $val;
 }
 
 # unparse_multienum -

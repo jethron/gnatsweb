@@ -1,5 +1,8 @@
 2003-04-29  Yngve Svendsen  <yngve.svendsen@sun.com>
 
+	* gnatsweb.pl (fix_multiline_val): Prevent whitespace-only values
+	from being entered in multiline fields.
+
 	* gnatsweb.pl (edit): Rewrite check for whether field value is a
 	known enumeration value -- use foreach instead of grep.  Fixes PR
 	474.
