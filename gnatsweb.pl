@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.53 2001/09/11 12:32:38 yngves Exp $
+# $Id: gnatsweb.pl,v 1.54 2001/09/12 10:36:15 yngves Exp $
 #
 use strict;
 
@@ -182,7 +182,7 @@ $site_allow_remote_debug = 1;
 $attachment_delimiter = "----gnatsweb-attachment----\n";
 
 # where to get help -- a web site with translated info documentation
-$gnats_info_top = 'http://sources.redhat.com/gnats/3_113_manual/';
+$gnats_info_top = 'http://sources.redhat.com/gnats/gnats_toc.html';
 
 # end customization
 #-----------------------------------------------------------------------------
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.53 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.54 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3652,6 +3652,9 @@ sub login_page
   page_heading($page, 'Login');
 
   print login_page_javascript();
+
+  my $html = cb('login_page_text');
+  print $html;
 
   if ($message) {
       print $message;

@@ -1,3 +1,16 @@
+2001-09-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* CUSTOMIZE.cb, CUSTOMIZE.vars: Update in accordance with the
+	  changes below.  Make layout a smidgen clearer.
+
+	* gnatsweb.pl: Change $gnats_info_top to point to a page on
+	  sources which contains links to documentation for multiple
+	  versions of GNATS.
+
+	* gnatsweb.pl (login_page): Add a callback which allows printing
+	  of a welcome message on the login page.
+	- (gnatsweb-site-example.pl): Use it.
+
 2001-09-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Change $VERSION to 3.99. We're in beta now.

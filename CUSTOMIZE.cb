@@ -6,10 +6,8 @@
                         Customizing Gnatsweb 4
 
 
-Gnatsweb customization
-======================
-
 Using Callbacks
+===============
 
 Callbacks provide a more powerful way of customizing Gnatsweb than the
 configuration variable approach detailed in CUSTOMIZE.vars.  By
@@ -21,7 +19,7 @@ Basic knowledge of Perl is required in order to use callbacks.
 
 Callback hooks generally look like this:
 
-result = cb('reason', arg1, arg2);
+result = cb('reason', arg1, arg2, ...);
 
 The cb subroutine in turn calls the site_callback subroutine in the
 site configuration file, by default gnatsweb-site.pl and passes the
@@ -64,6 +62,7 @@ Submitter-Id set to 'internal'.
 
 
 Using the default callback hooks
+================================
 
 As previously mentioned, Gnatsweb contains several default hooks which
 allow you to customize key parts of Gnatsweb behaviour.  The callback
@@ -110,6 +109,12 @@ With parameters: $title
 The HTML returned is printed together with the end BODY and HTML tags
 on each page.
 
+Reason: login_page_text
+Called from: login_page
+With parameters: none
+The HTML returned is printed between the heading and the
+username/password fields on the login page.
+
 Reason: initialize
 Called from: initialize
 With parameters: none
@@ -117,7 +122,7 @@ The initialize subroutine of gnatsweb.pl takes care of logging into
 GNATS and initializing certain globals, such as database access level
 and valid categories and submitters for the current database.  This
 callback hook is located at the end of initialize, so here you can add
-commands and have them sent to the gnats daemon each time a session is
+commands and have them sent to the GNATS daemon each time a session is
 initiated.  You can also use this callback for such things as
 restricting the list of valid categories or submitters.  The return
 value of this callback is thrown away.
@@ -152,6 +157,7 @@ the Create PR page.
 
 
 Adding your own callback hooks
+==============================
 
 Adding your own callbacks is as easy as inventing your own unique
 'reason', inserting the appropriate call to cb in gnatsweb.pl and
@@ -159,4 +165,4 @@ writing the corresponding block of code inside site_callback in your
 own site configuration file (by default gnatsweb-site.pl).  This is
 the recommended way to add your own customizations, since upgrading
 Gnatsweb later on will only require that you carry the cb calls over
-to the new gnatsweb.pl
+to the new gnatsweb.pl.
