@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.82 2001/11/29 19:00:10 yngves Exp $
+# $Id: gnatsweb.pl,v 1.83 2001/11/29 22:29:19 yngves Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.82 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.83 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1002,6 +1002,7 @@ sub sendpr
         $q->span($q->submit('cmd', 'submit'),
         " or ",
         $q->reset(-name=>'reset')),
+        $q->hidden(-name=>'return_url'),
         "<hr>\n",
         "<table>";
   my $def_email = $global_prefs{'email_addr'} || '';
@@ -1148,7 +1149,6 @@ sub validate_new_pr
 sub submitnewpr
 {
   my $page = 'Create PR Results';
-  page_start_html($page);
 
   my $debug = 0;
   my(@values, $key);
@@ -1173,6 +1173,8 @@ sub submitnewpr
   my(@errors) = validate_new_pr(%fields);
   if (@errors)
   {
+    print_header(-cookie => create_global_cookie());
+    page_start_html($page);
     page_heading($page, 'Error');
     print "<h3>Your problem report has not been sent.</h3>\n",
           "<p>Fix the following problems, then submit the problem report again:</p>",
@@ -1211,6 +1213,8 @@ EOT
   # Allow debugging
   if($debug)
   {
+    print_header(-cookie => create_global_cookie());
+    page_start_html($page);
     print "<h3>debugging -- PR NOT SENT</h3>",
           $q->pre($q->escapeHTML($text)),
           "<hr>";
@@ -1221,6 +1225,18 @@ EOT
   client_cmd ("subm");
   client_cmd("$text\n.");
 
+  my $return_url = $q->param('return_url') || get_script_name();
+  my $refresh = 5;
+
+  print_header(-Refresh => "$refresh; URL=$return_url",
+               -cookie => create_global_cookie());
+
+  # Workaround for MSIE:
+  my @extra_head_args = (-head => $q->meta({-http_equiv=>'Refresh',
+                                  -content=>"$refresh; URL=$return_url"}));
+
+  page_start_html($page, 0, \@extra_head_args);
+
   # Give feedback for success
   page_heading($page, 'Problem Report Sent');
   print "<p>Thank you for your report.  It will take a short while for
@@ -1228,23 +1244,28 @@ your report to be processed.  When it is, you will receive
 an automated message about it, containing the Problem Report
 number, and the developer who has been assigned to
 investigate the problem.</p>";
+  print "<p>You will be returned to <a href=\"$return_url\">your previous page</a>
+in $refresh seconds...</p>";
 
   page_footer($page);
   page_end_html($page);
 }
 
 # Return a URL which will take one to the specified $pr and with a
-# specified $cmd.  For ease of use, when the user makes a successful edit,
-# we want to return to the URL he was looking at before he decided to edit
-# the PR.  The return_url param serves to store that info, and is included
-# if $include_return_url is specified.  Note that the return_url is saved
-# even when going into the view page, since the user might go from there
-# to the edit page.
+# specified $cmd.  For commands such as 'create' that have no
+# associated PR number, we pass $pr = 0, and this routine then leaves
+# out the pr parameter.  For ease of use, when the user makes a
+# successful edit, we want to return to the URL he was looking at
+# before he decided to edit the PR.  The return_url param serves to
+# store that info, and is included if $include_return_url is
+# specified.  Note that the return_url is saved even when going into
+# the view page, since the user might go from there to the edit page.
 #
 sub get_pr_url
 {
   my($cmd, $pr, $include_return_url) = @_;
-  my $url = $q->url() . "?cmd=$cmd&pr=$pr&database=$global_prefs{'database'}";
+  my $url = $q->url() . "?cmd=$cmd&database=$global_prefs{'database'}";
+  $url .= "&pr=$pr" if $pr;
   $url .= "&return_url=" . $q->escape($q->self_url())
         if $include_return_url;
   return $url;
@@ -1762,10 +1783,12 @@ sub submitedit
 
     my $refresh = 2;
     print_header(-Refresh => "$refresh; URL=$return_url");
-    print "<HTML><HEAD><TITLE>$page</TITLE>"
-          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"$refresh; URL=$return_url\"></HEAD>";
-    print "\n<BODY>\n";
-    page_start_html($page);
+
+    # Workaround for MSIE:
+    my @extra_head_args = (-head => $q->meta({-http_equiv=>'Refresh',
+                                    -content=>"$refresh; URL=$return_url"}));
+
+    page_start_html($page, 0, \@extra_head_args);
     page_heading($page, 'Edit successful');
     print <<EOM;
 <p>You will be returned to <a href="$return_url">your previous page</a>
@@ -2727,11 +2750,14 @@ sub delete_stored_query
     # Return the user to the page they were viewing when they pressed
     # 'delete stored query'.
     my $return_url = $q->param('return_url') || get_script_name();
-    print $q->header(-Refresh => "0; URL=$return_url",
-                     -cookie => $expire_cookies);
+    my $refresh = 0;
+
+    print_header(-Refresh => "$refresh; URL=$return_url",
+                 -cookie => $expire_cookies);
+
     # Workaround for MSIE:
-    print "<HTML><HEAD><TITLE></TITLE>"
-          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"0; URL=$return_url\"></HEAD>";
+    print $q->start_html(-head => $q->meta({-http_equiv=>'Refresh',
+                                    -content=>"$refresh; URL=$return_url"}));
   }
 }
 
@@ -2975,8 +3001,9 @@ sub print_header
 #
 sub page_start_html
 {
-  my $title = shift;
-  my $no_button_bar = shift;
+  my $title = $_[0];
+  my $no_button_bar = $_[1];
+  my @extra_head_args = @{$_[2]} if defined $_[2];
   my $debug = 0;
 
   # Protect against multiple calls.
@@ -2997,6 +3024,8 @@ sub page_start_html
         if defined($site_background);
   push(@args, -style=>{-src=>$site_stylesheet})
         if defined($site_stylesheet);
+  push(@args, @extra_head_args)
+        if defined @extra_head_args;
   print $q->start_html(@args);
 
   # Add the page banner. The $site_banner_text is linked back to the
@@ -3030,6 +3059,8 @@ EOF
   $url .= "?database=$global_prefs{'database'}"
         if defined($global_prefs{'database'});
 
+  my $createurl = get_pr_url('create', 0, 1);
+
   $row = qq(<tr>\n<td><table border="0" cellspacing="0" cellpadding="3" width="100%">);
   $row .= qq(<tr bgcolor="$site_banner_background">\n<td align="left">);
   $row .= qq(<span style="$bannerstyle $banner_fontsize1">$global_prefs{'database'}&nbsp;&nbsp;</span>)
@@ -3046,7 +3077,7 @@ EOF
   $row2 .= qq(<table border="1" cellspacing="0" bgcolor="$site_button_background" cellpadding="3">);
   $row2 .= qq(<tr>\n);
   $row2 .= qq(<td><a href="$url" style="$buttonstyle">MAIN PAGE</A></TD>);
-  $row2 .= qq(<td><a href="$url&cmd=create" style="$buttonstyle">CREATE</a></td>)
+  $row2 .= qq(<td><a href="$createurl" style="$buttonstyle">CREATE</a></td>)
         if can_create();
   $row2 .= qq(<td><a href="$url&cmd=query" style="$buttonstyle">QUERY</a></td>);
   $row2 .= qq(<td><a href="$url&cmd=advanced%20query" style="$buttonstyle">ADV. QUERY</a></td>);
@@ -4129,9 +4160,6 @@ sub main
   }
   elsif($cmd eq 'submit')
   {
-    # User is submitting a new PR.  Store cookie because email address may
-    # have changed.  This facilitates entering bugs the next time.
-    print_header(-cookie => create_global_cookie());
     initialize();
 
     # Only include Create action if user is allowed to create PRs.

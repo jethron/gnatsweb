@@ -1,5 +1,23 @@
 2001-11-29  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: Implement redirect after 'Create'.
+	- (sendpr): Add hidden field 'return_url' to form.
+	- (submitnewpr): Defer call to page_start_html until we know
+	  whether we need a customized HTML head.  Create global cookie
+	  here, not in main.  Add code to issue refresh header and call
+	  page_start_html with extra arguments for the HTML head section
+	  for the MSIE workaround.  Add a line to the result page saying
+	  that the user will be redirected automatically.
+	- (get_pr_url): Do not include pr=xxx in URL when $pr is 0.
+	- (page_start_html): Add passed arguments (if any) to the call to
+	  start_html.  Use URL containing return_url parameter in the
+	  CREATE link in the button bar.
+	- (main): Remove call to print_header in the 'submit' case.  We do
+	  this inside the submitnewpr subroutine now.
+	- (submitedit): Do the refresh in the same way as in submitnewpr -
+	  the old method emitted bad HTML.
+	- (delete_stored_query): Ditto.
+
 	* gnatsweb.pl (sendpr, edit): Fix syntax error that prevented
 	  table cell and row end tags from being printed.
 
