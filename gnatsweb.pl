@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.69 2001/10/17 21:25:38 yngves Exp $
+# $Id: gnatsweb.pl,v 1.70 2001/10/17 21:28:17 yngves Exp $
 #
 
 use strict;
@@ -221,8 +221,8 @@ use Socket;
 use IO::Handle;
 
 # Version number + RCS revision number
-$VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.69 $ '))[1];
+$VERSION = '3.99.2';
+my $REVISION = (split(/ /, '$Revision: 1.70 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

@@ -1,5 +1,9 @@
+==========  Gnatsweb 4.0 beta 2 released ===============================
+
 2001-10-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* $VERSION set to 3.99.2.  This is Gnatsweb 4.0 beta 2.
+	
 	* Gnatsweb is finally under the GPL.  All significant files,
 	  copyright notices and licensing conditions have been added to
 	  all code files and the README file.
