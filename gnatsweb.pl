@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.67 2001/10/17 18:47:40 krid Exp $
+# $Id: gnatsweb.pl,v 1.68 2001/10/17 18:54:06 krid Exp $
 #
 use strict;
 
@@ -206,7 +206,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.67 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.68 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -515,6 +515,66 @@ sub popup_or_scrolling_menu
                            -default=>$_[2]);
 
   }
+}
+
+# wrapper functions for formstart...
+sub multipart_form_start
+{
+    formstart(1, @_);
+}
+sub form_start
+{
+    formstart(0, @_);
+}
+
+# workaround for an exceedingly dumb netscape bug.  we hates
+# netscape...  this bug manifests if you click on the "create"
+# button bar link (but not the grey button on the main page), submit a
+# PR, then hit the back button (usually because you got an error).
+# you're taken "back" to the same error page -- all the stuff you
+# entered into the submission form is *gone*.  this is kind of annoying...
+# (it also manifests if you click the edit link from the query results page.)
+sub formstart
+{
+    # this bugfix is mostly lifted from the CGI.pm docs.  here's what they
+    # have to say:
+    #   When you press the "back" button, the same page is loaded, not
+    #   the previous one.  Netscape's history list gets confused
+    #   when processing multipart forms. If the script generates
+    #   different pages for the form and the results, hitting the
+    #   "back" button doesn't always return you to the previous page;
+    #   instead Netscape reloads the current page. This happens even
+    #   if you don't use an upload file field in your form.
+    #
+    #   A workaround for this is to use additional path information to
+    #   trick Netscape into thinking that the form and the response
+    #   have different URLs. I recommend giving each form a sequence
+    #   number and bumping the sequence up by one each time the form
+    #   is accessed:
+
+    # should we do multipart?
+    my $multi = shift;
+
+    # in case the caller has some args to pass...
+    my %args = @_;
+
+    # if the caller has given an "action" arg, we don't do any
+    # subterfuge.  let the caller worry about the bug...
+    if (!exists $args{'-action'}) {
+	# get sequence number and increment it
+	my $s = $q->path_info =~ m{/(\d+)/?$};
+	$s++;
+	# Trick Netscape into thinking it's loading a new script:
+	$args{-action} = $q->script_name . "/$s";
+    }
+
+    if ($multi) {
+	print $q->start_multipart_form(%args);
+    } else {
+	print $q->start_form(%args);
+    }
+
+    return;
 }
 
 sub fieldinfo
@@ -906,7 +966,7 @@ sub sendpr
   page_start_html($page);
   page_heading($page, 'Create Problem Report');
 
-  print $q->start_multipart_form(-name=>'editPrForm'), "\n",
+  print multipart_form_start(-name=>'editPrForm'), "\n",
         hidden_db(),
 	hidden_debug(),
         $q->span($q->submit('cmd', 'submit'),
@@ -1367,7 +1427,7 @@ sub edit
   # Trim Responsible for compatibility. XXX ??? !!! FIXME
   $fields{$RESPONSIBLE_FIELD} = trim_responsible($fields{$RESPONSIBLE_FIELD});
 
-  print $q->start_multipart_form(-name=>'editPrForm'), "\n",
+  print multipart_form_start(-name=>'editPrForm'), "\n",
         hidden_db(),
 	hidden_debug(),
         $q->span($q->submit('cmd', 'submit edit'),

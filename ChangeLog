@@ -1,3 +1,20 @@
+2001-10-17  Dirk Bergstrom  <dirk@juniper.net>
+
+	* gnatsweb.pl (parse_submitters): Populate %submitter_complete
+	with the human-readable value from the submitters file.
+	(popup_or_scrolling_menu): Use %submitter_complete to provide
+	labels for Submitter-Id field.
+	(main_page): Display current database in change database dropdown.
+	(formstart): Workaround for an exceedingly dumb netscape bug, in
+	which the back arrow is broken after submitting a new PR or an
+	edited PR.
+	(form_start, multipart_form_start): Wrapper functions for
+	formstart().
+	(send_pr, edit): Use multipart_form_start().
+	(init_prefs): Added code to save email_addr in the global cookie.
+	This value is used to populate the email field in the create PR
+	screen.  This functionality disappeared somewhere after 1.59.
+
 2001-10-15  Yngve Svendsen  <yngves@gnu.org>
 
 	* INSTALL: Change the treatment of access control to take into
