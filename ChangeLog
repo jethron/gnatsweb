@@ -1,5 +1,10 @@
 2001-09-10  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb-site-sente.pl: Gone -- it was getting a bit long in the
+	  tooth and 2.x-specific.
+
+	* gnatsweb-site-example.html: Fleshed out a bit.
+
 	* CUSTOMIZE.cb: Callback documentation finished.
 
 	* gnatsweb.pl (sendpr): Removed get_default_value callback hook.
