@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.126 2004/09/10 21:37:11 yngves Exp $
+# $Id: gnatsweb.pl,v 1.127 2004/09/20 20:02:51 yngves Exp $
 #
 
 use strict;
@@ -240,8 +240,8 @@ use IO::Handle;
 use Text::Tabs;
 
 # Version number + RCS revision number
-$VERSION = '4.00';
-my $REVISION = (split(/ /, '$Revision: 1.126 $ '))[1];
+$VERSION = '4.0-dev';
+my $REVISION = (split(/ /, '$Revision: 1.127 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1360,12 +1360,13 @@ sub get_mailto_link
   my $subject = $q->escape("Re: $fields{$CATEGORY_FIELD}/$pr: $fields{$SYNOPSIS_FIELD}");
   my $body    = $q->escape(get_viewpr_url($pr));
 
-  # Netscape Navigator up to and including 4.x should get the URL in
-  # the body encoded only once -- and so should Opera
-  unless ( ($ENV{'HTTP_USER_AGENT'} =~ "Mozilla\/(.)(.*)") && ($1 < 5)
-           && ($2 !~ "compatible") || $ENV{'HTTP_USER_AGENT'} =~ "Opera\/" )
+  # MSIE < version 6 and Mozilla (currently up to 1.7.2) need the message body encoded
+  # twice. Firefox (currently at 0.9.3) curiously doesn't.
+  my $agent = $ENV{'HTTP_USER_AGENT'};
+  if ( ($agent =~ ".* MSIE (.).*" && ($1 < 6))
+	   || ($agent =~ ".* Gecko(.*)") )
   {
-    $body = $q->escape($body);
+    $body = $q->escape($body) unless ($agent =~ "Firefox");
   }
 
   my $reply = "<a href=\"mailto:$int_mailto?Subject=$subject&Body=$body\">" .
