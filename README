@@ -21,7 +21,7 @@ System Requirements
     Gnatsweb 4 requires that you have the following:
 
     * The 'gnatsd' network daemon installed and configured, version
-      4.0 or greater.
+      4.0 beta 2 or greater.
 
     * Write access to a CGI-enabled directory on your web server.
 
@@ -80,5 +80,5 @@ Licensing
     Free Software Foundation, Inc., 59 Temple Place - Suite 330,
     Boston, MA 02111-1307, USA.
 
-    Copyright 1998, 1999, 2001
+    Copyright 1998, 1999, 2001, 2002
     - The Free Software Foundation Inc.

@@ -2,7 +2,7 @@
 #
 # Gnatsweb - web front-end to GNATS
 #
-# Copyright 1998, 1999, 2001
+# Copyright 1998, 1999, 2001, 2002
 # - The Free Software Foundation Inc.
 #
 # GNU Gnatsweb is free software; you can redistribute it and/or modify
@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.116 2002/10/31 22:47:00 yngves Exp $
+# $Id: gnatsweb.pl,v 1.117 2002/11/23 21:10:29 yngves Exp $
 #
 
 use strict;
@@ -240,8 +240,8 @@ use IO::Handle;
 use Text::Tabs;
 
 # Version number + RCS revision number
-$VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.116 $ '))[1];
+$VERSION = '3.99.4';
+my $REVISION = (split(/ /, '$Revision: 1.117 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

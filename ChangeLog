@@ -1,3 +1,12 @@
+2002-11-23  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl: Set VERSION to 3.99.4.  This is beta 4.
+
+	* BETA: Update for beta 4.  Add 2002 to copyright notice.
+
+	* Makefile, README, gnatsweb-site-example.pl, gnatsweb.pl,
+	test.pl: Add 2002 to copyright notice.
+	
 2002-10-31  Yngve Svendsen  <yngve.scary@trick.or.treat>
 
 	* gnatsweb.pl (view, edit, submit_stored_query,

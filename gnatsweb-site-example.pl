@@ -1,7 +1,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# Copyright 1998, 1999, 2001
+# Copyright 1998, 1999, 2001, 2002
 # - The Free Software Foundation Inc.
 #
 # GNU Gnatsweb is free software; you can redistribute it and/or modify
@@ -19,7 +19,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb-site-example.pl,v 1.8 2002/10/11 21:09:36 yngves Exp $
+# $Id: gnatsweb-site-example.pl,v 1.9 2002/11/23 21:10:29 yngves Exp $
 #
 
 # GNATS host.
