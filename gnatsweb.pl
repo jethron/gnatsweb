@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.24 2001/08/07 15:42:08 yngves Exp $
+# $Id: gnatsweb.pl,v 1.25 2001/08/08 09:13:06 yngves Exp $
 #
 use strict;
 
@@ -14,10 +14,11 @@ use strict;
 use vars qw($site_gnats_host $site_gnats_port $site_gnatsweb_server_auth
 $site_no_gnats_passwords $no_create_without_access $site_mail_domain
 $site_post_max $description_in_view $help_page_path $site_banner_text
-$site_banner_background $site_banner_foreground $site_stylesheet
-$popup_menu_becomes_obnoxious $scrolling_menu_default_size
-$site_background $global_cookie_path $global_cookie_expires $textwidth
-$site_allow_remote_debug $attachment_delimiter $gnats_info_top);
+$site_banner_background $site_banner_foreground $site_button_foreground
+$site_button_background $site_stylesheet $popup_menu_becomes_obnoxious
+$scrolling_menu_default_size $site_background $global_cookie_path
+$global_cookie_expires $textwidth $site_allow_remote_debug
+$attachment_delimiter $gnats_info_top);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -116,6 +117,8 @@ $help_page_path = './gnatsweb.html';
 $site_banner_text = 'foo inc. gnatsweb';
 $site_banner_background = '#000000';
 $site_banner_foreground = '#ffffff';
+$site_button_background = '#000000';
+$site_button_foreground = '#ffffff';
 
 # Uncomment the following line and insert stylesheet URL in order to
 # link all generated pages to an external stylesheet. Both absolute
@@ -171,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.24 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.25 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2765,6 +2768,7 @@ sub print_header
 sub page_start_html
 {
   my $title = shift;
+  my $no_button_bar = shift;
   my $debug = 0;
 
   # Protect against multiple calls.
@@ -2795,37 +2799,58 @@ sub page_start_html
   # into a separate directory.  At least for Apache, you can't serve
   # GIFs out of your CGI directory.
   #
-  my ($style, $banner_textcolor, $banner_fontfamily, $banner_fontsize1);
-  my ($banner_fontsize2, $banner_fontweight, $banner_textdecor);
+  my $bannerstyle = <<EOF;
+  color: $site_banner_foreground; 
+  font-family: 'Verdana', 'Arial', 'Helvetica', 'sans';   
+  font-weight: light;
+  text-decoration: none;
+EOF
 
-  $banner_textcolor = "color: $site_banner_foreground; ";
-  $banner_fontfamily = "font-family: 'Verdana', 'Arial', 'Helvetica', 'sans'; ";
-  $banner_fontsize1 = "font-size: 14pt; ";
-  $banner_fontsize2 = "font-size: 8pt; ";
-  $banner_fontweight = "font-weight: light; ";
-  $banner_textdecor = "text-decoration: none; ";
+  my $buttonstyle = <<EOF;
+  color: $site_button_foreground;
+  font-family: 'Verdana', 'Arial', 'Helvetica', 'sans';
+  font-size: 8pt;
+  font-weight: normal;
+  text-decoration: none;
+EOF
 
-  my($row, $banner);
+  my $banner_fontsize1 = "font-size: 14pt; ";
+  my $banner_fontsize2 = "font-size: 8pt; ";
+
+  my($row, $row2, $banner);
   my $url = "$script_name";
   $url .= "?database=$global_prefs{'database'}"
         if defined($global_prefs{'database'});
-  $row = "<TR>\n<TD ALIGN=\"LEFT\" BGCOLOR=\"$site_banner_background\">\n";
-  $row .= "<FONT STYLE=\"$banner_textcolor $banner_fontfamily $banner_fontweight
-           $banner_textdecor $banner_fontsize1\">$global_prefs{'database'}&nbsp;&nbsp;</FONT>"
-                 if $global_prefs{'database'};
-  $row .= "<FONT STYLE=\"$banner_textcolor $banner_fontfamily $banner_fontweight
-           $banner_textdecor $banner_fontsize2\">User: $db_prefs{'user'}&nbsp;&nbsp;</FONT>"
-                 if $db_prefs{'user'};
-  $row .= "<FONT STYLE=\"$banner_textcolor $banner_fontfamily $banner_fontweight
-           $banner_textdecor $banner_fontsize2\">Access: $access_level</FONT>"
-                 if $access_level;
-  $row .= "\n</TD>\n<TD ALIGN=\"RIGHT\" BGCOLOR=\"$site_banner_background\">
-           <A HREF=\"$url\" STYLE=\"$banner_textcolor $banner_fontfamily
-           $banner_fontweight $banner_textdecor $banner_fontsize1\">
-           $site_banner_text</A></TD>\n</TR>\n";
 
-  $banner = $q->table({-bgcolor=>$site_banner_background, -width=>'100%',
-                       -border=>0, -cellpadding=>2, -cellspacing=>0}, $row);
+  $row = qq(<TR>\n<TD><TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3" WIDTH="100%">);
+  $row .= qq(<TR BGCOLOR="$site_banner_background">\n<TD ALIGN="LEFT">);
+  $row .= qq(<SPAN STYLE="$bannerstyle $banner_fontsize1">$global_prefs{'database'}&nbsp;&nbsp;</SPAN>)
+                 if $global_prefs{'database'};
+  $row .= qq(<SPAN STYLE="$bannerstyle $banner_fontsize2">User: $db_prefs{'user'}&nbsp;&nbsp;</SPAN>)
+                 if $db_prefs{'user'};
+  $row .= qq(<SPAN STYLE="$bannerstyle $banner_fontsize2">Access: $access_level</SPAN>)
+                 if $access_level;
+  $row .= qq(\n</TD>\n<TD ALIGN="RIGHT">
+           <A HREF="$url" STYLE="$bannerstyle $banner_fontsize1">$site_banner_text</A>
+           </TD>\n</TR>\n</TABLE></TD></TR>\n);
+
+  $row2 = qq(<TR>\n<TD COLSPAN="2">);
+  $row2 .= qq(<TABLE BORDER="1" CELLSPACING="0" BGCOLOR="$site_button_background" CELLPADDING="3">);
+  $row2 .= qq(<TR>\n);
+  $row2 .= qq(<TD><A HREF="$url" STYLE="$buttonstyle">MAIN PAGE</A></TD>);
+  $row2 .= qq(<TD><A HREF="$url&cmd=create" STYLE="$buttonstyle">CREATE</A></TD>)
+        if can_create();
+  $row2 .= qq(<TD><A HREF="$url&cmd=query" STYLE="$buttonstyle">QUERY</A></TD>);
+  $row2 .= qq(<TD><A HREF="$url&cmd=advanced%20query" STYLE="$buttonstyle">ADV. QUERY</A></TD>);
+  $row2 .= qq(<TD><A HREF="$url&cmd=login%20again" STYLE="$buttonstyle">LOGIN AGAIN</A></TD>);
+  $row2 .= qq(<TD><A HREF="$url&cmd=help" STYLE="$buttonstyle">HELP</A></TD>);
+  $row2 .= qq(</TR>\n);
+  $row2 .= qq(</TABLE>\n</TD>\n</TR>);
+
+  $banner = qq(<TABLE WIDTH="100%" BORDER="0" CELLPADDING="0" CELLSPACING="0">$row);
+  $banner .= qq($row2) unless $no_button_bar;
+  $banner .= qq(</TABLE>);
+
   print $banner;
 
   # debugging
@@ -3522,7 +3547,7 @@ sub login_page
 {
   my ($return_url, $message) = @_;
   my $page = 'Login';
-  page_start_html($page);
+  page_start_html($page, 1);
   page_heading($page, 'Login');
 
   print login_page_javascript();

@@ -1,3 +1,14 @@
+2001-08-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: Add a navigation bar just below the page banner:
+	- $site_button_background and $site_button_foreground. New
+	  variables initialized to black and white resp.
+	- (page_start_html): Rewrite to display button bar and generally
+	  clean up the code, with clearer style declarations.
+	- (login_page): Call page_start_html with an additional parameter
+	  set to '1'. Prevents the button bar from being displayed on this
+	  page.
+
 2001-08-07  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (download_attachment): Fix a syntax error which
