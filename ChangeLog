@@ -1,3 +1,9 @@
+2001-08-20  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (edit): Add the attribute wrap=hard to
+	  Reason-Changed textareas.  Causes input in these fields to be
+	  added to the Audit-Trail prewrapped at $textwidth.
+
 2001-08-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (parse_categories): No longer exclude 'pending' from
