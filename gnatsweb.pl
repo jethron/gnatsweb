@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.105 2002/10/12 11:46:57 yngves Exp $
+# $Id: gnatsweb.pl,v 1.106 2002/10/12 12:10:46 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.105 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.106 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -366,7 +366,11 @@ sub server_reply
 {
   my($state, $text, $type);
   my $raw_reply = <SOCK>;
-  print "<tt>server_reply: $raw_reply</tt><br />\n" if defined($reply_debug);
+  if(defined($reply_debug))
+  {  
+    print_header();
+    print "<tt>server_reply: $raw_reply</tt><br>\n";
+  }
   if($raw_reply =~ /(\d+)([- ]?)(.*$)/)
   {
     $state = $1;
@@ -398,7 +402,11 @@ sub read_server
 
   while(<SOCK>)
   {
-    print "<tt>read_server: $_</tt><br />\n" if defined($reply_debug);
+    if(defined($reply_debug))
+    {
+      print_header();
+      print "<tt>read_server: $_</tt><br>\n";
+    }
     if(/^\.\r/)
     {
       return @text;
@@ -712,8 +720,11 @@ sub client_cmd
   my $debug = 0;
   print SOCK "$cmd\n";
   warn "client_cmd: $cmd" if $debug;
-  print "<br /><tt>client_cmd: <pre>$cmd</pre></tt><br />\n"
-        if defined($client_cmd_debug);
+  if(defined($client_cmd_debug))
+  {
+    print_header();
+    print "<br><tt>client_cmd: <pre>$cmd</pre></tt><br>\n";
+  }
   return get_reply();
 }
 

@@ -1,5 +1,8 @@
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (server_reply, read_server, client_cmd): Print
+	  proper headers when needed.  Patch by Robert Lupton the Good.
+
 	* gnatsweb.pl (display_query_results): Add a link at the bottom of
 	  the Query Results page which allows the user to reverse the sort
 	  order of the currently displayed results.  Based on a patch by
