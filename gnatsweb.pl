@@ -1,11 +1,11 @@
-#!/Usr/bin/perl -w
+#!/usr/bin/perl -w
 #
 # Gnatsweb - web front-end to gnats
 #
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.55 2001/09/12 11:21:39 yngves Exp $
+# $Id: gnatsweb.pl,v 1.56 2001/09/12 11:43:50 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.55 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.56 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
