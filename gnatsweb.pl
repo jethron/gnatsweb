@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.84 2001/11/30 13:05:26 yngves Exp $
+# $Id: gnatsweb.pl,v 1.85 2001/12/01 23:39:35 yngves Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.84 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.85 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2263,16 +2263,19 @@ sub submitquery
 
   my $format="\"%s";
   my @ucfields = map { param2field ($_) } @fielddisplaylist;
-  # XXX ??? !!! Might want to use a newline or a more complex separator
-  # instead of a | here.
-    foreach (@ucfields) {
+
+  # We are using ASCII octal 037 (unit separator) to separate the
+  # fields in the query output. Note that the format strings are
+  # interpolated (quoted with ""'s), so make sure to escape any $ or @
+  # signs.
+  foreach (@ucfields) {
 	if (fieldinfo ($_, 'fieldtype') eq 'date') {
-	    $format .= '|%{%Y-%m-%d %H:%M:%S %Z}D';
+      $format .= "\037%{%Y-%m-%d %H:%M:%S %Z}D";
 	} elsif (fieldinfo ($_, 'fieldtype') eq 'enum') {
-	    $format .= '|%d';
+      $format .= "\037%d";
 	} else {
-	    $format .= '|%s';
-       }
+      $format .= "\037%s";
+    }
   }
 
   $format .= "\" ".${NUMBER_FIELD}." ".join (" ", @ucfields);
@@ -2427,7 +2430,7 @@ sub display_query_results
   # Sort @query_results according to the rules in by_field().
   # Using the "map, sort" idiom allows us to perform the expensive
   # split() only once per item, as opposed to during every comparison.
-  my(@presplit_prs) = map { [ (split /\|/) ] } @query_results;
+  my(@presplit_prs) = map { [ (split /\037/) ] } @query_results;
   my(@sorted_prs);
   my $sortby_fieldtype = fieldinfo ($sortby, 'fieldtype') || '';
   if ($sortby_fieldtype eq 'enum' || $sortby_fieldtype eq 'integer'

@@ -1,3 +1,10 @@
+2001-12-02  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (submitquery, display_query_results): Use ASCII
+	  octal \037 (unit separator) as field separator in the query
+	  output format string, instead of '|', which would make Gnatsweb
+	  mess up the query results display when a field contained a '|'.
+
 2001-11-30  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (display_query_results): Removed definition of
