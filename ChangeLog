@@ -1,3 +1,8 @@
+2001-09-07  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
+
+	* gnatsweb.pl (help_page): Changed bare calls to p() & a() to
+	$q->p() style calls.  Missed these yesterday.
+
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
 	* gnatsweb.pl: Use CGI qw/-nosticky/; This prevents CGI.pm from

@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.44 2001/09/07 02:32:13 krid Exp $
+# $Id: gnatsweb.pl,v 1.45 2001/09/07 18:44:16 krid Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.44 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.45 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2634,13 +2634,13 @@ sub help_page
   # If send_html doesn't work, print some default, very limited, help text.
   if (!send_html($html_file))
   {
-    print p('Welcome to our problem report database. ',
+    print $q->p('Welcome to our problem report database. ',
             'You\'ll notice that here we call them "problem reports" ',
             'or "PR\'s", not "bugs".');
-    print p('This web interface is called "gnatsweb". ',
+    print $q->p('This web interface is called "gnatsweb". ',
             'The database system itself is called "gnats".',
             'You may want to peruse ',
-            a({-href=>"$gnats_info_top"}, 'the gnats manual'),
+            $q->a({-href=>"$gnats_info_top"}, 'the gnats manual'),
             'to read about bug lifecycles and the like, ',
             'but then again, you may not.');
   }
