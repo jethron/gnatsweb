@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.73 2001/10/23 09:18:42 yngves Exp $
+# $Id: gnatsweb.pl,v 1.74 2001/10/30 12:46:46 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.73 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.74 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1264,20 +1264,8 @@ sub get_mailto_link
     $sub_mailto  = $q->escape($site_pr_submission_address{$global_prefs{'database'}} .
 			      ',' . $fields{'Reply-To'});
   }
-  my $subject = $q->escape("Re: $fields{$CATEGORY_FIELD}/$pr");
+  my $subject = $q->escape("Re: $fields{$CATEGORY_FIELD}/$pr: $fields{$SYNOPSIS_FIELD}");
   my $body    = $q->escape(get_viewpr_url($pr));
-
-  # MSIE users fork Outlook and Outlook Express,
-  # they need semicolons and the &'s used to view-pr need more quoting
-  if ($ENV{'HTTP_USER_AGENT'} =~ /MSIE/)
-  {
-    my $ecomma     = $q->escape(",");
-    my $esemicolon = $q->escape(";");
-    my $ampsand    = $q->escape("&");
-    $int_mailto =~ s/$ecomma/$esemicolon/g ;
-    $sub_mailto =~ s/$ecomma/$esemicolon/g ;
-    $body =~ s/$ampsand/%2526/g ;
-  }
 
   my $reply = "<a href=\"mailto:$int_mailto?Subject=$subject&Body=$body\">" .
     "send email to interested parties</a>\n";

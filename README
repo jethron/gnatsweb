@@ -35,10 +35,12 @@ Where do I get it?
 
     ftp://ftp.gnu.org/pub/gnu/gnatsweb/
 
-    It's also available in the contrib/gnatsweb directory of the
-    GNATS distribution.
+    It's also available in the contrib/gnatsweb directory of the GNATS
+    distribution. It's also available in the contrib/gnatsweb
+    directory of the GNATS distribution, but since GNATS and Gnatsweb
+    releases aren't synchronized, this version will often be outdated.
 
-    Note that versions of Gnatsweb numbered 2.x only work with 3.x
+    Note that versions of Gnatsweb numbered 4.x only work with 4.x
     versions of GNATS.
 
 How do I install it?
@@ -52,14 +54,12 @@ Who wrote it?
 =============
 
     Gnatsweb was originally written by Matt Gerassimoff and Kenneth
-    H. Cox.  It is currently being maintained by Yngve Svendsen
-    <yngve.svendsen@clustra.com>.  Dirk Bergstrom made very
-    significant contributions.
+    H. Cox.  It is currently being maintained by Yngve Svendsen.  Dirk
+    Bergstrom made very significant contributions.
 
     Grateful acknowledgement is given to the authors of wwwgnats, a
-    precursor to gnatsweb in spirit if not in code base:
-    Dan Kegel and Huy Le, Brian Behlendorf <brian@organic.com> and 
-    Ken Coar <coar@apache.org>.
+    precursor to gnatsweb in spirit if not in code base: Dan Kegel and
+    Huy Le, Brian Behlendorf and Ken Coar.
 
 
 Licensing
