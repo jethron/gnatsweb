@@ -5,10 +5,59 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.2 2001/07/01 21:11:27 yngves Exp $
+# $Id: gnatsweb.pl,v 1.3 2001/07/07 22:49:14 yngves Exp $
 #
+use strict;
+
+# static global configuration switches and values.  set at the top of
+# this program, but overridable in gnatsweb-site.pl
+use vars qw($site_gnats_host $site_gnats_port $site_gnatsweb_server_auth
+$site_no_gnats_passwords $no_create_without_access $site_mail_domain
+$site_post_max $description_in_view $help_page_path $site_banner_text
+$site_banner_background $site_banner_foreground $site_stylesheet
+$popup_menu_becomes_obnoxious $scrolling_menu_default_size
+$site_background $global_cookie_path $global_cookie_expires $textwidth
+$site_allow_remote_debug $attachment_delimiter $gnats_info_top);
+
+# dynamic configuration switches, set during initial gnatsd
+# communication and general setup
+use vars qw($script_name $global_no_cookies $global_list_of_dbs
+$client_cmd_debug $reply_debug $access_level);
+
+# these vars are used for error handling in communications
+# with gnatsd
+use vars qw($client_would_have_exited $suppress_client_exit);
+
+# global variables containing most of the info from the gnats-adm
+# directory.  these should probably be rolled into one giant hash.
+# in fact, this code should be set up so that gnatsweb under mod_perl
+# could cache all this hooey...
+use vars qw(%category_notify @submitter_id %submitter_contact
+%submitter_notify @responsible %responsible_address %category_desc
+%fielddata @fieldnames %responsible_fullname);
+
+# the information from the user cookies.
+# db_prefs just has username & password
+# global_prefs has email address, default columns for query results
+# SUBMITTER_ID_FIELD default value and ORIGINATOR_FIELD default value
+# i think that the columns info should be moved to db_prefs, and the
+# code suitably munged so that a user could have different column
+# prefs for different databases.
+use vars qw(%global_prefs %db_prefs);
+
+# the CGI object
+use vars '$q';
+
+# i couldn't manage to get these two beaten into shape as
+# lexical variables.  maybe next time...
+use vars qw($pr %fields);
 
 #-----------------------------------------------------------------------------
+# what do you call the file containing the site-specific customizations?
+# you could, i suppose, by dint of creative programming, have different
+# config files for different databases, or some such madness...
+my $gnatsweb_site_file = './gnatsweb-site.pl';
+
 # Site-specific customization -
 #
 #     WE STRONGLY SUGGEST you don't edit these variables here, but instead
@@ -21,8 +70,50 @@
 $site_gnats_host = 'localhost';
 $site_gnats_port = 1529;
 
-# Name you want in the page banner and banner color.
-$site_banner_text = 'gnatsweb';
+# is your installation of gnatsweb set up with server authentication?
+# if you want to set up a more tightly secured installation, you can
+# have the web server do authentication (against an htpasswd file,
+# LDAP server, or some third-party system).  this will set the
+# REMOTE_USER environment variable with the correct user id.  with
+# this switch set, the "login again" button is replaced by a "change
+# database" button.
+$site_gnatsweb_server_auth = 0;
+
+# or does it merely ignore the gnats password?
+# the gnats network mode is quite cavalier about passwords, and some
+# sites may elect not to use gnats passwords.  if so, there's no point
+# in gnatsweb asking for them.  if this switch is set, the "login again"
+# page does not prompt for a password.
+# this means that anyone can pretend to be anyone, but since the gnats
+# command line tools are hardly more secure, it's not a big deal...
+$site_no_gnats_passwords = 1;
+
+# set a minimum access level for access to the create function
+# (this is probably only meaningful if gnatsweb is the only interface
+#  to your gnats installation, since by default gnats allows *everyone*
+#  to submit PRs)
+# value must be a valid gnatsd.h access level, see %LEVEL_TO_CODE below.
+#$no_create_without_access = 'edit';
+$no_create_without_access = undef;
+
+# mail domain for responsible field -- bare user-ids in responsible
+# fields will have this added to the end to create a sane mailto: link.
+# you must put the '@' sign at the beginning of the string
+$site_mail_domain = '@juniper.net';
+
+# the maximum size posting we'll accept
+$site_post_max = 1024 * 1024;
+
+# show field descriptions on the view PR page?  this tends to look
+# messy, so by default we only show them on the create and edit pages.
+$description_in_view = 0;
+
+# path to the gnatsweb help page.  this is the file that will be
+# returned when the user clicks on the Help button.
+$help_page_path = './gnatsweb.html';
+
+# Name you want in the page banner and banner colors.
+$site_banner_text = 'foo inc. gnatsweb';
 $site_banner_background = '#000000';
 $site_banner_foreground = '#ffffff';
 
@@ -30,60 +121,41 @@ $site_banner_foreground = '#ffffff';
 # link all generated pages to an external stylesheet. Both absolute
 # and relative URLs are supported.
 #$site_stylesheet='http://url.of/stylesheet';
+$site_stylesheet = undef;
 
+# when we have more than this many items, use a scrolling list
+# instead of a popup
 $popup_menu_becomes_obnoxious = 20;
 
-$client_would_have_exited = 0;
+# default size for scrolling lists.  overridden for some fields
+$scrolling_menu_default_size = 3;
 
 # Page background color -- not used unless defined.
 #$site_background = '#c0c0c0';
+$site_background = undef;
 
-# Program to send email notifications.
-if (-x '/usr/sbin/sendmail')
-{
-  $site_mailer = '/usr/sbin/sendmail -oi -t';
-}
-elsif (-x '/usr/lib/sendmail')
-{
-  $site_mailer = '/usr/lib/sendmail -oi -t';
-}
-else
-{
-  die("Can't locate 'sendmail'; must set \$site_mailer in gnats-site.pl");
-}
+# What to use as the -path argument in cookies.  Using '' (or omitting
+# -path) causes CGI.pm to pass the basename of the script.  With that
+# setup, moving the location of gnatsweb.pl causes it to see the old
+# cookies but not be able to delete them.
+$global_cookie_path = '/';
+$global_cookie_expires = '+30d';
 
-# site_callback -
-#
-#     If defined, this subroutine gets called at various times.  The
-#     reason it is being called is indicated by the $reason argument.
-#     It can return undef, in which case gnatsweb does its default
-#     thing.  Or, it can return a piece of HTML to implement
-#     site-specific behavior or appearance.
-#
-#     Sorry, the reasons are not documented.  Either put a call to
-#     'warn' into your gnats-site.pl file, or search this file for 'cb('.
-#     For examples of some of the things you can do with the site_callback
-#     subroutine, see gnatsweb-site-sente.pl.
-#
-# arguments:
-#     $reason - reason for the call.  Each reason is unique.
-#     @args   - additional parameters may be provided in @args.
-#
-# returns:
-#     undef     - take no special action
-#     string    - string is used by gnatsweb according to $reason
-#
-# example:
-#     See gnatsweb-site-sente.pl for an extended example.
-#
-#     sub site_callback {
-#         my($reason, @args) = @_;
-#         if ($reason eq 'sendpr_description') {
-#             return 'default description text used in sendpr form';
-#         }
-#         undef;
-#     }
-#
+# width of text fields
+$textwidth = 60;
+
+# do we allow users to spy on our communications with gnatsd?
+# if this is set, setting the 'debug' param will display communications
+# with gnatsd to the browser.  really only useful to gnats administrators.
+$site_allow_remote_debug = 1;
+
+# delimiter to use within PRs for storage of attachments
+# if you change this, all your old PRs with attachments will
+# break...
+$attachment_delimiter = "----gnatsweb-attachment----\n";
+
+# where to get help -- a web site with translated info documentation
+$gnats_info_top = 'http://sources.redhat.com/gnats/3_113_manual/';
 
 # end customization
 #-----------------------------------------------------------------------------
@@ -96,28 +168,21 @@ use CGI::Carp qw/fatalsToBrowser/;
 use CGI 2.56 qw/:standard :netscape/;
 use Socket;
 use IO::Handle;
-
+ 
 # Version number + RCS revision number
-$VERSION = '3.95';
-$REVISION = (split(/ /, '$Revision: 1.2 $ '))[1];
-
-# width of text fields
-$textwidth = 60;
-
-# where to get help -- a web site with translated info documentation
-#$gnats_info_top = 'http://www.hyperreal.org/info/gnuinfo/index?(gnats)';
-$gnats_info_top = 'http://sourceware.cygnus.com/gnats/gnats_toc.html';
+my $VERSION = '3.95';
+my $REVISION = (split(/ /, '$Revision: 1.3 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
-$SENDINCLUDE  = 1;   # whether the send command should include the field
-$REASONCHANGE = 2;   # whether change to a field requires reason
-$READONLY  = 4;      # if set, can't be edited
-$AUDITINCLUDE = 8;   # if set, save changes in Audit-Trail
+my $SENDINCLUDE  = 1;   # whether the send command should include the field
+my $REASONCHANGE = 2;   # whether change to a field requires reason
+my $READONLY  = 4;      # if set, can't be edited
+my $AUDITINCLUDE = 8;   # if set, save changes in Audit-Trail
 
 # The possible values of a server reply type.  $REPLY_CONT means that there
 # are more reply lines that will follow; $REPLY_END Is the final line.
-$REPLY_CONT = 1;
-$REPLY_END = 2;
+my $REPLY_CONT = 1;
+my $REPLY_END = 2;
 
 #
 # Various PR field names that should probably not be referenced in here.
@@ -126,76 +191,99 @@ $REPLY_END = 2;
 # internal names to external ones.  (All of these field names correspond
 # to internal fields that are likely to be around for a long time.)
 #
-$CATEGORY_FIELD = 'Category';
-$SYNOPSIS_FIELD = 'Synopsis';
-$SUBMITTER_ID_FIELD = 'Submitter-Id';
-$ORIGINATOR_FIELD = 'Originator';
-$AUDIT_TRAIL_FIELD = 'Audit-Trail';
-$RESPONSIBLE_FIELD = 'Responsible';
-$LAST_MODIFIED_FIELD = 'Last-Modified';
-$NUMBER_FIELD = 'builtinfield:Number';
-$STATE_FIELD = 'State';
-$UNFORMATTED_FIELD = 'Unformatted';
-$RELEASE_FIELD = 'Release';
+my $CATEGORY_FIELD = 'Category';
+my $SYNOPSIS_FIELD = 'Synopsis';
+my $SUBMITTER_ID_FIELD = 'Submitter-Id';
+my $ORIGINATOR_FIELD = 'Originator';
+my $AUDIT_TRAIL_FIELD = 'Audit-Trail';
+my $RESPONSIBLE_FIELD = 'Responsible';
+my $LAST_MODIFIED_FIELD = 'Last-Modified';
+my $NUMBER_FIELD = 'builtinfield:Number';
+my $STATE_FIELD = 'State';
+my $UNFORMATTED_FIELD = 'Unformatted';
+my $RELEASE_FIELD = 'Release';
 
-$CODE_GREETING = 200;
-$CODE_CLOSING = 201;
-$CODE_OK = 210;
-$CODE_SEND_PR = 211;
-$CODE_SEND_TEXT = 212;
-$CODE_NO_PRS_MATCHED = 220;
-$CODE_NO_ADM_ENTRY = 221;
-$CODE_PR_READY = 300;
-$CODE_TEXT_READY = 301;
-$CODE_INFORMATION = 350;
-$CODE_INFORMATION_FILLER = 351;
-$CODE_NONEXISTENT_PR = 400;
-$CODE_EOF_PR = 401;
-$CODE_UNREADABLE_PR = 402;
-$CODE_INVALID_PR_CONTENTS = 403;
-$CODE_INVALID_FIELD_NAME = 410;
-$CODE_INVALID_ENUM = 411;
-$CODE_INVALID_DATE = 412;
-$CODE_INVALID_FIELD_CONTENTS = 413;
-$CODE_INVALID_SEARCH_TYPE = 414;
-$CODE_INVALID_EXPR = 415;
-$CODE_INVALID_LIST = 416;
-$CODE_INVALID_DATABASE = 417;
-$CODE_INVALID_QUERY_FORMAT = 418;
-$CODE_NO_KERBEROS = 420;
-$CODE_AUTH_TYPE_UNSUP = 421;
-$CODE_NO_ACCESS = 422;
-$CODE_LOCKED_PR = 430;
-$CODE_GNATS_LOCKED = 431;
-$CODE_GNATS_NOT_LOCKED = 432;
-$CODE_PR_NOT_LOCKED = 433;
-$CODE_CMD_ERROR = 440;
-$CODE_WRITE_PR_FAILED = 450;
-$CODE_ERROR = 600;
-$CODE_TIMEOUT = 610;
-$CODE_NO_GLOBAL_CONFIG = 620;
-$CODE_INVALID_GLOBAL_CONFIG = 621;
-$CODE_NO_INDEX = 630;
-$CODE_FILE_ERROR = 640;
+# we use the access levels defined in gnatsd.h to do
+# access level comparisons
+#define ACCESS_UNKNOWN  0x00
+#define ACCESS_DENY     0x01
+#define ACCESS_NONE     0x02
+#define ACCESS_SUBMIT   0x03
+#define ACCESS_VIEW     0x04
+#define ACCESS_VIEWCONF 0x05
+#define ACCESS_EDIT     0x06
+#define ACCESS_ADMIN    0x07
+my %LEVEL_TO_CODE = ('deny' => 1,
+		     'none' => 2,
+		     'submit' => 3,
+		     'view' => 4,
+		     'viewconf' => 5,
+		     'edit' => 6,
+		     'admin' => 7);
+
+
+my $CODE_GREETING = 200;
+my $CODE_CLOSING = 201;
+my $CODE_OK = 210;
+my $CODE_SEND_PR = 211;
+my $CODE_SEND_TEXT = 212;
+my $CODE_NO_PRS_MATCHED = 220;
+my $CODE_NO_ADM_ENTRY = 221;
+my $CODE_PR_READY = 300;
+my $CODE_TEXT_READY = 301;
+my $CODE_INFORMATION = 350;
+my $CODE_INFORMATION_FILLER = 351;
+my $CODE_NONEXISTENT_PR = 400;
+my $CODE_EOF_PR = 401;
+my $CODE_UNREADABLE_PR = 402;
+my $CODE_INVALID_PR_CONTENTS = 403;
+my $CODE_INVALID_FIELD_NAME = 410;
+my $CODE_INVALID_ENUM = 411;
+my $CODE_INVALID_DATE = 412;
+my $CODE_INVALID_FIELD_CONTENTS = 413;
+my $CODE_INVALID_SEARCH_TYPE = 414;
+my $CODE_INVALID_EXPR = 415;
+my $CODE_INVALID_LIST = 416;
+my $CODE_INVALID_DATABASE = 417;
+my $CODE_INVALID_QUERY_FORMAT = 418;
+my $CODE_NO_KERBEROS = 420;
+my $CODE_AUTH_TYPE_UNSUP = 421;
+my $CODE_NO_ACCESS = 422;
+my $CODE_LOCKED_PR = 430;
+my $CODE_GNATS_LOCKED = 431;
+my $CODE_GNATS_NOT_LOCKED = 432;
+my $CODE_PR_NOT_LOCKED = 433;
+my $CODE_CMD_ERROR = 440;
+my $CODE_WRITE_PR_FAILED = 450;
+my $CODE_ERROR = 600;
+my $CODE_TIMEOUT = 610;
+my $CODE_NO_GLOBAL_CONFIG = 620;
+my $CODE_INVALID_GLOBAL_CONFIG = 621;
+my $CODE_NO_INDEX = 630;
+my $CODE_FILE_ERROR = 640;
 
 $| = 1; # flush output after each print
 
 sub gerror
 {
   my($text) = @_;
-  my $prog = $0;
-  $prog =~ s@.*/@@;
-  #print "<pre>$prog: $text\n</pre>\n";
-  print "<h2>Error: $text\n</h2>\n";
+  print "<h2>Error:</h2>\n<b>$text\n</b>\n";
 }
 
 # Close the client socket and exit.  The exit can be suppressed by:
-#     local($suppress_client_exit) = 1;
+# setting $suppress_client_exit = 1 in the calling routine (using local)
+# [this is only set in edit_pr and the initial login section]
 sub client_exit
 {
-  close(SOCK);
+    ###### dtb
+    # when this came into my hands, the close(SOCK); statement was at the top
+    # of the sub, so that the client connection was *always* closed, though
+    # the exit() was suppressed.  not sure why, but it did have the effect of
+    # leaving locks behind when PR edits errorred out.
+    ###### dtb
   if (! defined($suppress_client_exit))
   {
+    close(SOCK);
     exit();
   }
   else
@@ -207,9 +295,9 @@ sub client_exit
 sub server_reply
 {
   my($state, $text, $type);
-  $_ = <SOCK>;
+  my $raw_reply = <SOCK>;
   print "<tt>server_reply: $_</tt><br>\n" if defined($reply_debug);
-  if(/(\d+)([- ]?)(.*$)/)
+  if($raw_reply =~ /(\d+)([- ]?)(.*$)/)
   {
     $state = $1;
     $text = $3;
@@ -227,7 +315,11 @@ sub server_reply
     }
     return ($state, $text, $type);
   }
-  return (undef, undef, undef);
+  else
+  {
+    # unparseable reply.  send back the raw reply for error reporting
+    return (undef, undef, undef, $raw_reply);
+  }
 }
 
 sub read_server
@@ -251,19 +343,29 @@ sub read_server
 sub get_reply
 {
   my @rettext = ();
-  my $state;
-  my $text;
-  my $type;
+  my ($state, $text, $type, $raw_reply);
 
   do {
-    ($state, $text, $type) = server_reply();
+    ($state, $text, $type, $raw_reply) = server_reply();
+
+    unless ($state) {
+	# gnatsd has returned something unparseable
+	if ($reply_debug || $client_cmd_debug) {
+	    gerror("unparseable reply from gnatsd: $raw_reply")
+	} else {
+	    gerror("Unparseable reply from gnatsd");
+	}
+	warn("gnatsweb: unparseable gnatsd output: $raw_reply; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
+	return;
+    }
+
     if($state == $CODE_GREETING)
     {
       push(@rettext, $text);
       # nothing
     }
     elsif($state == $CODE_OK || $state == $CODE_GREETING 
-	  || $state == $CODE_CLOSING)
+          || $state == $CODE_CLOSING)
     {
       push(@rettext, $text);
       # nothing
@@ -292,49 +394,87 @@ sub get_reply
     {
       if ($state == $CODE_NO_ACCESS) 
       {
-	$text = "Access denied";
+	if ($site_gnatsweb_server_auth) {
+	    $text = " You do not have access to database \"$global_prefs{'database'}\"";
+	} else {
+	    $text = " Access denied (login again & check usercode/password)";
+       }
       }
-      gerror("HCPRUN".$state ."E ". $text);
+      gerror("Return code:$state - $text");
+      warn("gnatsweb: gnatsd error $state-$text; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
       client_exit();
       push(@rettext, $text);
     }
     else
     {
+      # gnatsd returned a state, but we don't know what it is
       push(@rettext, $text);
-      gerror("cannot understand $state '$text'");
+      gerror("Cannot understand gnatsd output: $state '$text'");
+      warn("gnatsweb: gnatsd error $state-$text; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     }
   } until ($type != $REPLY_CONT);
   return @rettext;
 }
+
+
+# print a stacktrace
+# used by the various warn() statments to emit useful diagnostics
+# to the web server error logs.
+sub print_stacktrace {
+    my @stacktrace;
+    my $i = 1;
+    while ( my($subroutine) = (caller($i++))[3] ) {
+ 	push(@stacktrace, $subroutine);
+    }
+    return 'In: ' . join(' <= ', @stacktrace);
+}
+
 
 sub popup_or_scrolling_menu
 {
   my $size=$_[3];
   if ($size == "")
   {
-    $size=2;
+    $size = $scrolling_menu_default_size;
+   }
+
+# a hack to make responsible field easier to deal with when
+# there are many names in the responsible file
+  if ($_[0] =~ m/responsible/i) {
+      $size = 5;
   }
+
+  # put human readable values in the category popup.
+  # the description values from the categories file in gnats-adm
+  # will be used.
+  # (it might be possible to do this for the submitter
+  # and responsible fields...)
+  my $labels;
+  if ($_[0] eq "Category") {
+      $labels = \%category_desc;
+  }
+
   if ($#{$_[1]} >= $popup_menu_becomes_obnoxious)
   {
     return $q->scrolling_list (-name=>$_[0],
-			       -size=>$size,
-			       -values=>$_[1],
-			       -default=>$_[2]);
+                               -size=>$size,
+                               -values=>$_[1],
+			        -labels=>$labels,
+                               -default=>$_[2]);
   }
   else
   {
     return $q->popup_menu (-name=>$_[0],
-			   -values=>$_[1],
-			   -default=>$_[2]);
+                           -values=>$_[1],
+			    -labels=>$labels,
+                           -default=>$_[2]);
 
   }
 }
 
 sub fieldinfo
 {
-  my $fieldname = shift;
-  my $member = $_[0];
-  
+    my ($fieldname, $member) = @_;
   return $fielddata{$fieldname}{$member};
 }
 
@@ -356,6 +496,7 @@ sub init_fieldinfo
   foreach $field (@fieldnames) {
     $fielddata{$field}{'flags'} = 0;
     $fielddata{$field}{'fieldtype'} = lc(shift @type);
+    $fielddata{$field}{'desc'} = shift @desc;
     $fielddata{$field}{'fieldflags'} = lc(shift @flgs);
     if ($fielddata{$field}{'fieldflags'} =~ /requirechangereason/)
     {
@@ -397,11 +538,13 @@ sub client_init
   if(!socket(SOCK, PF_INET, SOCK_STREAM, $proto))
   {
     gerror("socket: $!");
+    warn("gnatsweb: client_init error: $! ; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     exit();
   }
   if(!connect(SOCK, $paddr))
   {
     gerror("connect: $!");
+    warn("gnatsweb: client_init error: $! ; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     exit();
   }
   SOCK->autoflush(1);
@@ -417,27 +560,32 @@ sub client_cmd
   my $debug = 0;
   print SOCK "$cmd\n";
   warn "client_cmd: $cmd" if $debug;
-  print "<tt>client_cmd: <pre>$cmd</pre></tt><br>\n"
+  print "<br><tt>client_cmd: <pre>$cmd</pre></tt><br>\n"
         if defined($client_cmd_debug);
   return get_reply();
 }
 
-# Return true if module MIME::Base64 is available.  If available, it's
-# loaded the first time this sub is called.
-sub can_do_mime
-{
-  return $can_do_mime if (defined($can_do_mime));
 
-  eval 'use MIME::Base64;';
-  if ($@) {
-    warn "NOTE: Can't use file upload feature without MIME::Base64 module\n";
-    $can_do_mime = 0;
-  }
-  else {
-    $can_do_mime = 1;
-  }
-  $can_do_mime;
-}
+    # keep the "cached" value of $can_do_mime lexically scoped
+do {
+    my $can_do_mime;
+
+    # Return true if module MIME::Base64 is available.  If available, it's
+    # loaded the first time this sub is called.
+    sub can_do_mime
+      {
+	  return $can_do_mime if (defined($can_do_mime));
+
+	  eval 'use MIME::Base64;';
+	  if ($@) {
+	      warn "NOTE: Can't use file upload feature without MIME::Base64 module\n";
+	      $can_do_mime = 0;
+	  } else {
+	      $can_do_mime = 1;
+	  }
+	  $can_do_mime;
+      }
+};
 
 # Take the file attachment's file name, and return only the tail.  Don't
 # want to store any path information, for security and clarity.  Support
@@ -469,9 +617,11 @@ sub get_attachment
   warn "get_attachment: filename=$filename\n" if $debug;
   my $hashref = $q->uploadInfo($filename);
   if (!defined($hashref)) {
+    warn("gnatsweb: attachment filename w/o attachment; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     die "Got attachment filename ($filename) but no attachment data!  Probably this is a programming error -- the form which submitted this data must be multipart/form-data (start_multipart_form()).";
   }
   if ($debug) {
+    my ($k, $v);
     while (($k, $v) = each %$hashref) {
       warn "get_attachment: uploadInfo($k)=$v\n";
     }
@@ -560,12 +710,14 @@ sub decode_attachment
   if (!$$hash_ref{'Content-Type'}
       || !$$hash_ref{'Content-Disposition'})
   {
+    warn("gnatsweb: unable to parse file attachment; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     die "Unable to parse file attachment";
   }
 
   # Parse filename.
   # Note: the extra \ before the " is just so that perl-mode can parse it.
   if ($$hash_ref{'Content-Disposition'} !~ /(\S+); filename=\"([^\"]+)\"/) {
+    warn("gnatsweb: unable to parse file attachment Content-Disposition; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     die "Unable to parse file attachment Content-Disposition";
   }
   $$hash_ref{'filename'} = attachment_filename_tail($2);
@@ -598,6 +750,8 @@ sub print_attachments
     print "Add a file attachment:<br>",
           $q->filefield(-name=>'attached_file',
                         -size=>50);
+    # that's all we need to do if this is the sendpr page
+    return if $mode eq 'sendpr';
   }
 
   # Print table of existing attachments.
@@ -605,7 +759,7 @@ sub print_attachments
   my $array_ref = $$fields_hash_ref{'attachments'};
   my $table_rows_aref = [];
   my $i = 0;
-  foreach $hash_ref (@$array_ref) {
+  foreach my $hash_ref (@$array_ref) {
     my $size = int(length($$hash_ref{'data'}) / 1024.0);
     $size = 1 if ($size < 1);
     my $row_data = $q->td( [ $q->submit('cmd', "download attachment $i"),
@@ -636,8 +790,10 @@ sub download_attachment
 {
   my $attachment_number = shift;
   my($pr) = $q->param('pr');
-  die "download_attachment called with no PR number"
-        if(!$pr);
+  if(!$pr) { 
+      warn("gnatsweb: download_attachment called with no PR number; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
+      die "download_attachment called with no PR number"
+  }
 
   my(%fields) = readpr($pr);
   my $array_ref = $fields{'attachments'};
@@ -684,10 +840,9 @@ sub remove_attachments_from_pr
 
 sub datemenu
 {
-  my $fieldname = shift;
-  my $default = $_;
+  my ($fieldname) = @_;
   my @months=("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep",
-	      "Oct", "Nov", "Dec");
+              "Oct", "Nov", "Dec");
   my @days=(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31);
   my @year=(2000, 2001, 2002, 2003, 2004, 2005);
   my @hour=(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23);
@@ -714,24 +869,33 @@ sub sendpr
   page_start_html($page);
   page_heading($page, 'Create Problem Report', 1);
 
-  print $q->start_multipart_form(),
+  print $q->start_multipart_form(-name=>'editPrForm'), "\n",
         hidden_db(),
-	$q->p($q->submit('cmd', 'submit'),
-	" or ",
-	$q->reset(-name=>'reset')),
-	"<hr>\n",
-	"<table>";
-  my $def_email = $global_prefs{'email'}
+	hidden_debug(),
+        $q->span($q->submit('cmd', 'submit'),
+        " or ",
+        $q->reset(-name=>'reset')),
+        "<hr>\n",
+        "<table>";
+  my $def_email = $global_prefs{'email_addr'}
         || cb('get_default_value', 'email') || '';
-  print "<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
+  print "<tr>\n<td width=\"20%\"><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'email',
                       -default=>$def_email,
                       -size=>$textwidth), "</td>\n</tr>\n",
-	"<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>\n",
-	$q->textfield(-name=>'X-GNATS-Notify',
-		      -size=>$textwidth), "</td>\n</tr>",
+        "<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>\n",
+        $q->textfield(-name=>'X-GNATS-Notify',
+                      -size=>$textwidth), "</td>\n</tr>",
         # a blank row, to separate header info from PR info
         "<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
+
+  # keep count of field number, so that javascript hooks can
+  # have a way to access fields with dashes in their names
+  # they'll need to use editPrForm.elements[fieldNumber].value
+  # instead of the dashed name
+  # note that this is a zero-based count!!
+  # there are six fields "hardcoded" into the form above this point.
+  my $field_number = 5;
 
   foreach (@fieldnames)
   {
@@ -741,6 +905,8 @@ sub sendpr
     }
     my $lc_fieldname = field2param($_);
 
+    $field_number++;
+
     # Get default value.
     my $default = fieldinfo($_, 'default');
 
@@ -748,36 +914,34 @@ sub sendpr
 
     # The "intro" provides a way for the site callback to print something
     # at the top of a given field.
-    my $intro = cb("sendpr_intro_$lc_fieldname") || '';
+    my $intro = cb("sendpr_intro_$lc_fieldname", $field_number) || '';
+
+    print "<tr><td valign=\"top\" width=\"20%\"><b>$_:</b><br><small>\n",
+          fieldinfo($_, 'desc'),
+	  "</small></td><td>\n", $intro, "\n";
 
     if (fieldinfo($_, 'fieldtype') eq "enum")
     {
-      print "<tr>\n<td><b>$_:</b></td>\n<td>",
-            $intro,
-            popup_or_scrolling_menu($_, @values, $default),
-      	    "</td>\n</tr>\n";
+      print popup_or_scrolling_menu($_, @values, $default),
+            "</td>\n</tr>\n";
     }
     elsif (fieldinfo($_, 'fieldtype') eq "multitext")
     {
       my $rows = 4;
-      print "<tr>\n<td valign=top><b>$_:</b></td>\n<td>",
-            $intro,
-            $q->textarea(-name=>$_,
+      print $q->textarea(-name=>$_,
                          -cols=>$textwidth,
                          -rows=>$rows,
                          -default=>$default),
-	    "</td>\n</tr>\n";
+            "</td>\n</tr>\n";
       # Create file upload button after Description.
       if (/Description/)
       {
-	print_attachments(\%fields, 'sendpr');
+        print_attachments(undef, 'sendpr');
       }
     }
     else
     {
-      print "<tr>\n<td><b>$_:</b></td>\n<td>",
-            $intro,
-            $q->textfield(-name=>$_,
+      print $q->textfield(-name=>$_,
                           -size=>$textwidth,
                           -default=>$default),
             "</td>\n</tr>\n";
@@ -785,10 +949,10 @@ sub sendpr
     print "\n";
   }
   print "</table>",
-	$q->p($q->submit('cmd', 'submit'),
-	" or ",
-	$q->reset(-name=>'reset')),
-	$q->end_form();
+        $q->p($q->submit('cmd', 'submit'),
+        " or ",
+        $q->reset(-name=>'reset')),
+        $q->end_form();
 
   page_footer($page);
   page_end_html($page);
@@ -961,16 +1125,6 @@ sub get_mailto_link
         . "send email to interested parties</a>\n";
 }
 
-# Look for text that looks like URLs and turn it into actual links.
-sub mark_urls
-{
-  my ($val) = @_;
-  # This probably doesn't catch all URLs, but one hopes it catches the
-  # majority.
-  $val =~ s/\b((s?https?|ftp):\/\/[-a-zA-Z0-9_.]+(:[0-9]+)?[-a-zA-Z0-9_\$.+\!*\(\),;:\@\&=?~\#\/]*)/\<a href="$1">$1\<\/a\>/g;
-  return $val;
-}
-
 sub view
 {
   my($viewaudit, $tmp) = @_;
@@ -986,30 +1140,37 @@ sub view
     print "<h3>You must specify a problem report number</h3>";
     return;
   }
-  page_heading($page, "View Problem Report: $pr", 1);
 
   # %fields must be 'local' to be available to site callback
   local(%fields) = readpr($pr);
 
+  if (scalar(keys(%fields)) < 4) {
+      # looks like there is no such PR, complain to the customer
+      # (readpr() hardcodes 3 fields, even if there's no PR)
+      gerror("PR $pr does not exist");
+      page_end_html($page);
+      return;
+  }
+
+  page_heading($page, "View Problem Report: $pr", 1);
+
   print $q->start_form(),
         hidden_db(),
-	$q->hidden('pr', $pr);
+	hidden_debug(),
+        $q->hidden('pr', $pr);
 
   # print 'edit' and 'view audit-trail' buttons as appropriate, mailto link
-  print "<p>";
-  print $q->submit('cmd', 'edit')             if (can_edit());
-  print " or "                                if (can_edit() && !$viewaudit);
-  print $q->submit('cmd', 'view audit-trail') if (!$viewaudit);
-  print " or ",
-        get_mailto_link($pr, %fields);
-  print "</p>";
+  print "<span>";
+  print $q->submit('cmd', 'edit'), ' or '             if (can_edit());
+  print $q->submit('cmd', 'view audit-trail'), ' or ' if (!$viewaudit);
+  print get_mailto_link($pr, %fields);
+  print "</span>";
   print $q->hr(),
         "\n<table>";
   print "\n<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
-        $q->tt($fields{'Reply-To'}), "</td>\n</tr>\n",
-#	"<tr>\n<td><b>Others to notify<br>of updates to this PR:</b></td>\n<td>",
-	"<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>",
-	$q->tt($fields{'X-GNATS-Notify'}), "</td>\n</tr>",
+        $q->tt(make_mailto($fields{'Reply-To'})), "</td>\n</tr>\n",
+        "<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>",
+        $q->tt(mark_urls($fields{'X-GNATS-Notify'})), "</td>\n</tr>",
         # a blank row, to separate header info from PR info
         "\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
@@ -1024,13 +1185,35 @@ sub view
     my $valign = '';
     if (fieldinfo($_, 'fieldtype') eq 'multitext')
     {
-      $valign = ' valign=top';
+      $valign = ' valign="top"';
       $val =~ s/$/<br>/gm;
       $val =~ s/<br>$//; # previous substitution added one too many <br>'s
-      $val = mark_urls($val);
     }
-    print "<tr>\n<td nowrap$valign><b>$_:</b></td>\n<td>",
-          $q->tt($val), "</td>\n</tr>\n";
+
+      # make links in various fields
+      if ($_ =~ /responsible/i) {
+	  # values in the responsible field are likely to be bare usernames,
+	  # so mark_urls won't work on them.
+	  $val = make_mailto($val);
+      } elsif ($_ =~ /related-prs/i) {
+         # make the Related-PRs field show links to the PRs
+# dtb - this is juniper specific, but i think it's a good field to have in
+# the dbconfig...
+	  $val =~ s{(\b|PR)(\d+)\b}{'<a href="'.get_viewpr_url($2)."\">$1$2</a>"}egi;
+      } else {
+	  # make urls and email addresses into live hrefs
+	  $val = mark_urls($val);
+      }
+
+   if ($description_in_view) {
+       print "<tr><td width=\"20%\"$valign><b>$_:</b><br><font size=\"-1\" color=\"#999999\">\n",
+	     fieldinfo($_, 'desc'),
+	     "</font></td>\n<td>";
+   } else {
+       print "<tr><td nowrap$valign><b>$_:</b></td>\n<td>";
+   }
+   print $q->tt($val), "</td></tr>\n";
+
     # Print attachments after Description.
     print_attachments(\%fields, 'view') if /Description/;
   }
@@ -1039,11 +1222,9 @@ sub view
 
   # print 'edit' and 'view audit-trail' buttons as appropriate, mailto link
   print "<p>";
-  print $q->submit('cmd', 'edit')             if (can_edit());
-  print " or "                                if (can_edit() && !$viewaudit);
-  print $q->submit('cmd', 'view audit-trail') if (!$viewaudit);
-  print " or ",
-        get_mailto_link($pr, %fields);
+  print $q->submit('cmd', 'edit'), ' or '             if (can_edit());
+  print $q->submit('cmd', 'view audit-trail'), ' or ' if (!$viewaudit);
+  print get_mailto_link($pr, %fields);
   print "</p>";
   print $q->end_form();
 
@@ -1052,8 +1233,9 @@ sub view
 
   if($viewaudit)
   {
-    print "<h3>Audit Trail:</h3>\n",
-          mark_urls($q->pre($q->escapeHTML($fields{$AUDIT_TRAIL_FIELD})));
+    print "\n<h3>Audit Trail:</h3>\n<pre>\n",
+          mark_urls($q->escapeHTML($fields{$AUDIT_TRAIL_FIELD})),
+	  "\n</pre>\n";
   }
 
   page_end_html($page);
@@ -1083,21 +1265,22 @@ sub edit
   # Trim Responsible for compatibility. XXX ??? !!! FIXME
   $fields{$RESPONSIBLE_FIELD} = trim_responsible($fields{$RESPONSIBLE_FIELD});
 
-  print $q->start_multipart_form(),
+  print $q->start_multipart_form(-name=>'editPrForm'), "\n",
         hidden_db(),
-        $q->p($q->submit('cmd', 'submit edit'),
+	hidden_debug(),
+        $q->span($q->submit('cmd', 'submit edit'),
         " or ",
         $q->reset(-name=>'reset'),
         " or ",
         get_mailto_link($pr, %fields)),
-	$q->hidden(-name=>'Editor',
+        $q->hidden(-name=>'Editor',
                    -value=>$db_prefs{'user'},
-                   -override=>1),
+                   -override=>1), "\n",
 # XXX ??? !!! FIXME
-	$q->hidden(-name=>'Last-Modified',
-		   -value=>$fields{$LAST_MODIFIED_FIELD},
-		   -override=>1),
-	$q->hidden(-name=>'pr', -value=>$pr, -override=>1),
+        $q->hidden(-name=>'Last-Modified',
+                   -value=>$fields{$LAST_MODIFIED_FIELD},
+                   -override=>1), "\n",
+        $q->hidden(-name=>'pr', -value=>$pr, -override=>1),
         "<hr>\n";
 
   print "<table>\n";
@@ -1105,15 +1288,22 @@ sub edit
         $q->textfield(-name=>'Reply-To',
                       -default=>$fields{'Reply-To'},
                       -size=>$textwidth),
-  	"</td>\n</tr>\n";
-#	"<tr><td><b>Others to notify<br>of updates to this PR:</b><td>",
-	"<tr><td><b>CC these people<br>on PR status email:</b></td>\n<td>",
-	$q->textfield(-name=>'X-GNATS-Notify',
+        "</td>\n</tr>\n";
+  print "<tr><td><b>CC these people<br>on PR status email:</b></td>\n<td>",
+        $q->textfield(-name=>'X-GNATS-Notify',
                       -default=>$fields{'X-GNATS-Notify'},
-		      -size=>$textwidth),
-	"</td>\n</tr>\n";
+                      -size=>$textwidth),
+        "</td>\n</tr>\n";
         # a blank row, to separate header info from PR info
-        "<tr><td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
+  print "<tr><td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
+
+  # keep count of field number, so that javascript hooks can
+  # have a way to access fields with dashes in their names
+  # they'll need to use editPrForm.elements[fieldNumber].value
+  # instead of the dashed name
+  # note that this is a zero-based count!!
+  # there are nine fields "hardcoded" into the form above this point.
+  my $field_number = 8;
 
   foreach (@fieldnames)
   {
@@ -1123,75 +1313,76 @@ sub edit
     }
     my $lc_fieldname = field2param($_);
 
+    $field_number++;
+
     my @values = fieldinfo ($_, 'values');
 
     # The "intro" provides a way for the site callback to print something
     # at the top of a given field.
-    my $intro = cb("edit_intro_$lc_fieldname") || '';
+    my $intro = cb("edit_intro_$lc_fieldname", $field_number) || '';
+    print "<tr><td valign=\"top\" width=\"20%\"><b>$_:</b><br><small>\n",
+          fieldinfo($_, 'desc'),
+	  "</small><td>\n", $intro, "\n";
 
     if (fieldinfo ($_, 'fieldtype') eq 'enum')
     {
-      print "<tr><td><b>$_:</b></td>\n<td>",
-            $intro,
-            popup_or_scrolling_menu($_, @values, $fields{$_}),
-	    "</td>\n</tr>\n";
+      print popup_or_scrolling_menu($_, @values, $fields{$_}),
+            "</td>\n</tr>\n";
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multitext')
     {
       my $rows = 4;
       $rows = 8 if /Description/;
       $rows = 2 if /Environment/;
-      print "<tr><td valign=top><b>$_:</b></td>\n<td>",
-            $intro,
-            $q->textarea(-name=>$_,
+      print $q->textarea(-name=>$_,
                          -cols=>$textwidth,
                          -rows=>$rows,
                          -default=>$fields{$_}),
-	    "</td>\n</tr>\n";
+            "</td>\n</tr>\n";
       # Print attachments after Description.
       print_attachments(\%fields, 'edit') if /Description/;
     }
     elsif (fieldinfo($_, 'fieldtype') eq "date" && 0)
     {
-      print "<tr>\n<td><b>$_:</b></td>\n<td>",
-             datemenu($_, $default),
+	# hmmmm, this is never called, and it's the only place that calls
+	# datemenu().  strange...
+	print datemenu($_),
              "</td>\n</tr>\n";
     }
     else
     {
-      print "<tr>\n<td><b>$_:</b></td>\n<td>",
-            $intro,
-            $q->textfield(-name=>$_,
+      print $q->textfield(-name=>$_,
                           -size=>$textwidth,
                           -default=>$fields{$_}),
-	    "</td>\n</tr>\n";
+            "</td>\n</tr>\n";
     }
     if (fieldinfo ($_, 'flags') & $REASONCHANGE)
     {
-      print "<tr><td valign=top><b>Reason Changed:</b></td>\n<td>",
+      print "<tr><td valign=\"top\"><b>Reason Changed:</b></td>\n<td>",
             $q->textarea(-name=>"$_-Changed-Why",
-			 -default=>'',
-			 -override=>1,
-			 -cols=>$textwidth,
-			 -rows=>2),
+                         -default=>'',
+                         -override=>1,
+                         -cols=>$textwidth,
+                         -rows=>2),
             "</td>\n</tr>\n";
     }
     print "\n";
   }
-  print	"</table>",
-	$q->p($q->submit('cmd', 'submit edit'),
-	" or ",
-	$q->reset(-name=>'reset'),
+  print "</table>",
+        $q->p($q->submit('cmd', 'submit edit'),
         " or ",
-        get_mailto_link($pr, %fields)),
-	$q->end_form(),
-	$q->hr();
+        $q->reset(-name=>'reset'),
+        " or ",
+        get_mailto_link($pr, %fields)), "\n",
+        $q->end_form(), "\n",
+        $q->hr(), "\n";
 
   # Footer comes before the audit-trail.
   page_footer($page);
 
-  print "<h3>Audit-Trail:</h3>\n",
-        mark_urls($q->pre($q->escapeHTML($fields{$AUDIT_TRAIL_FIELD})));
+    print "\n<h3>Audit Trail:</h3>\n<pre>\n",
+          mark_urls($q->escapeHTML($fields{$AUDIT_TRAIL_FIELD})),
+	  "\n</pre>\n";
   page_end_html($page);
 }
 
@@ -1234,7 +1425,6 @@ sub submitedit
   my(%fields, %mailto, $adr);
   my $audittrail = '';
   my $err = '';
-  my $ok = 1;
 
   # Retrieve new attachment (if any) before locking PR, in case it fails.
   my $encoded_attachment = encode_attachment('attached_file');
@@ -1255,7 +1445,7 @@ sub submitedit
       if($key =~ /-Changed-Why/
          || (fieldinfo($key, 'fieldtype') eq 'multitext'))
       {
-	$val = fix_multiline_val($val);
+        $val = fix_multiline_val($val);
       }
       $fields{$key} = $val;
     }
@@ -1287,6 +1477,8 @@ sub submitedit
 
     if($db_prefs{'user'} eq "" || $fields{$RESPONSIBLE_FIELD} eq "")
     {
+# dtb this appears to make it impossible to edit a PR with a blank
+# Responsible field.  this might not be the right thing to do...
       page_heading($page, 'Error');
       print "<h3>Responsible party is '$fields{$RESPONSIBLE_FIELD}', user is '$db_prefs{'user'}'!</h3>\n";
       last LOCKED;
@@ -1311,22 +1503,19 @@ sub submitedit
       }
     }
 
-    if($ok)
-    {
-      my($newpr) = unparsepr('gnatsd', %fields);
-      $newpr =~ s/\r//g;
-      #print $q->pre($q->escapeHTML($newpr));
-      #last LOCKED; # debug
+    my($newpr) = unparsepr('gnatsd', %fields);
+    $newpr =~ s/\r//g;
 
-      # Submit the edits.  We need to unlock the PR even if the edit fails,
-      # however.
-      local($suppress_client_exit) = 1;
-      client_cmd("edit $pr");
-      client_cmd("$newpr\n.");
-      if (! $client_would_have_exited) {
-	page_heading($page, 'PR edited');
-	print "<p>The PR has been changed.</p>";
-      }
+    # Submit the edits.  We need to unlock the PR even if the edit fails
+    local($suppress_client_exit) = 1;
+	client_cmd("editaddr $db_prefs{'user'}");
+	last LOCKED if ($client_would_have_exited);
+    client_cmd("edit $pr");
+	last LOCKED if ($client_would_have_exited);
+    client_cmd("$newpr\n.");
+    if (! $client_would_have_exited) {
+      page_heading($page, 'PR edited');
+      print "<p>The PR has been changed.</p>";
     }
   }
   unlockpr($pr);
@@ -1342,10 +1531,11 @@ sub query_page
   page_heading($page, 'Query Problem Reports', 1);
   print_stored_queries();
   print $q->start_form(),
-	  hidden_db(),
-  	$q->submit('cmd', 'submit query'),
-  	"<hr>",
-  	"<table>";
+          hidden_db(),
+	hidden_debug(),
+        $q->submit('cmd', 'submit query'),
+        "<hr>",
+        "<table>";
 
   foreach (@fieldnames) 
   {
@@ -1360,23 +1550,23 @@ sub query_page
   }
 
     print
-	"<tr><td></td><td>",
-	$q->checkbox_group(-name=>'ignoreclosed',
-	               -values=>['Ignore Closed'],
-		       -defaults=>['Ignore Closed']),
-	"</td>\n</tr>\n",
-	"<tr>\n<td>Synopsis Search:</td>\n<td>",
-	$q->textfield(-name=>'synopsis',-size=>25),
+        "<tr><td></td><td>",
+        $q->checkbox_group(-name=>'ignoreclosed',
+                       -values=>['Ignore Closed'],
+                       -defaults=>['Ignore Closed']),
         "</td>\n</tr>\n",
-	"<tr>\n<td>Multi-line Text Search:</td>\n<td>",
-	$q->textfield(-name=>'multitext',-size=>25),
+        "<tr>\n<td>Synopsis Search:</td>\n<td>",
+        $q->textfield(-name=>'synopsis',-size=>25),
         "</td>\n</tr>\n",
-	"<tr><td></td><td>",
-	$q->checkbox_group(-name=>'originatedbyme',
-	               -values=>['Originated by You'],
-		       -defaults=>[]),
+        "<tr>\n<td>Multi-line Text Search:</td>\n<td>",
+        $q->textfield(-name=>'multitext',-size=>25),
         "</td>\n</tr>\n",
-	"<tr valign=top>\n<td>Column Display:</td>\n<td>";
+        "<tr><td></td><td>",
+        $q->checkbox_group(-name=>'originatedbyme',
+                       -values=>['Originated by You'],
+                       -defaults=>[]),
+        "</td>\n</tr>\n",
+        "<tr valign=top>\n<td>Column Display:</td>\n<td>";
 
   # 30/Mar/2001 yngves
   # The 'number' field is always first in the @fieldnames array.
@@ -1401,9 +1591,9 @@ sub query_page
                            -multiple=>1,
                            -size=>5),
         "</td>\n</tr>\n",
-	"</table>\n",
+        "</table>\n",
         "<hr>\n",
-	$q->submit('cmd', 'submit query'),
+        $q->submit('cmd', 'submit query'),
         $q->end_form();
 
   page_footer($page);
@@ -1417,15 +1607,16 @@ sub advanced_query_page
   page_heading($page, 'Query Problem Reports', 1);
   print_stored_queries();
   print $q->start_form(),
+	hidden_debug(),
         hidden_db();
 
   my $width = 30;
   my $heading_bg = '#9fbdf9';
   my $cell_bg = '#d0d0d0';
 
-  print $q->p($q->submit('cmd', 'submit query'),
-	" or ",
-	$q->reset(-name=>'reset'));
+  print $q->span($q->submit('cmd', 'submit query'),
+        " or ",
+        $q->reset(-name=>'reset'));
   print "<hr>";
   print "<center>";
 
@@ -1529,9 +1720,15 @@ sub advanced_query_page
     }
     print "</td>\n</tr>\n";
   }
-  print	"</table>\n";
+  print "</table>\n";
 
   ### Column selection
+  # 30/Mar/2001 yngves
+  # The 'number' field is always first in the @fieldnames array.
+  # If users were allowed to select it in this list, the PR number
+  # would appear twice in the Query Results table. We prevent this
+  # by shifting 'number' out of the array.
+  shift(@fieldnames);
 
   my @lcfields;
   foreach (@fieldnames)
@@ -1550,19 +1747,119 @@ sub advanced_query_page
                            -values=>\@lcfields,
                            -defaults=>\@columns,
                            -multiple=>1),
-	"</td>\n</tr>\n</table>\n";
+        "</td>\n</tr>\n</table>\n";
 
   ### Wrapup
 
   print "</center>\n";
   print "<hr>",
-	$q->p($q->submit('cmd', 'submit query'),
-	" or ",
-	$q->reset(-name=>'reset')),
-	$q->end_form();
+        $q->p($q->submit('cmd', 'submit query'),
+        " or ",
+        $q->reset(-name=>'reset')),
+        $q->end_form();
   page_footer($page);
   page_end_html($page);
 }
+
+
+# takes a string, and turns it into a mailto: link
+# if it's not a full address, $site_mail_domain is appended first
+sub make_mailto {
+    my $string = shift;
+    if ($string !~ /@/) {
+	$string = qq*<a href="mailto:${string}${site_mail_domain}">$string</a>*;
+    } else {
+	$string = qq*<a href="mailto:$string">$string</a>*;
+    }
+    return $string;
+}
+
+# takes a string,
+# attempts to make urls, PR references and email addresses in that string into
+# links:
+# 'foo bar baz@quux.com flibbet PR# 1234 and furthermore
+#  http://www.abc.com/whatever.html'
+# is returned as:
+# 'foo bar <a href="mailto:baz@quux.com">baz@quux.com</a> flibbet
+#   <a href="http://site.com/cgi-bin/gnats?cmd=view;pr=1234;database=default">PR# 1234</a>
+#   <a href="http://www.abc.com/whatever.html" target="showdoc">
+#   http://www.abc.com/whatever.html</a>'
+# returns the (possibly) modified string
+# since we need to make three passes over the string, and the results of
+# one pass would be fodder for another pass (ie. the PR url in a href
+# would trigger the url matcher), we put each created link into an array,
+# and substitute in a placeholder.
+# after we've done all the link substitutions, we go back and replace the
+# placeholders with the cached links from the array.
+# it might be possible to order the substitutions so that they didn't
+# step on each other (urls, then mailto:s, then PRs), but this fails
+# when presented with ftp urls which include a username:
+# ftp://user@ftp.foo.com/pub/foo/bar.gz
+sub mark_urls {
+    my (@links);
+    my $string = shift;
+
+    # make "PR: 12345" into a link to "/cgi-bin/gnats?cmd=view;pr=12345"
+    $string =~ s{
+                 (\WPR[:s#\s]+)     # PR followed by :|s|whitespace
+                 ([a-z0-9-]+\/)?    # a category name & a slash (optional)
+                 ([0-9]+)           # the PR number
+                }
+                {
+		    do {push(@links, $1.'<a href="'.get_viewpr_url($3)."\">$2$3</a>"); '!!!'.$#links.'!!!';};
+		}egix;
+
+    # make URLs live
+    $string =~ s{
+		 \b
+		  (
+		   (http|telnet|gopher|file|wais|ftp):
+		   [\w/#~+=&%@!.:;?\-]+?
+		  )
+		  (?=
+		    [.:?\-]*
+		    [^\w/#~+=&%@!.;:?\-]
+		    |
+		    $
+		  )
+		 }
+		 {
+		    do {push(@links, '<a href="'.$1.'" target="showdoc">'.$1.'</a>'); '!!!'.$#links.'!!!';};
+                 }eigx;
+
+    # make email addresses live
+    $string =~ s{
+		     \b
+		     (
+		      [\w+=%!.\-]+?
+		      @
+		      (?:
+		       [\w\-_]+?
+		       \.
+		      )+
+		      [\w\-_]+?
+		     )
+		     (?=
+		      [.:?\-]*
+		      (?:
+		       [^\w\-_]
+		       |
+		       \s
+		      )
+		      |
+		      $
+		     )
+		   }
+		   {
+		    do {push(@links, '<a href="mailto:'.$1.'">'.$1.'</a>');  '!!!'.$#links.'!!!';};
+                   }eigx;
+
+    # now dump all the links back in
+    $string =~ s{!!!(\d+)!!!}{$links[$1]}g;
+
+    return $string;
+}
+
 
 sub appendexpr
 {
@@ -1619,39 +1916,39 @@ sub submitquery
       my $ucfield = param2field ($field);
       if (isvalidfield ($ucfield))
       {
-	my $subexp = "";
-	my $sval;
+        my $subexp = "";
+        my $sval;
 
-	# Turn multiple param values into ORs.
-	foreach $sval (@val)
-	{
-	  if ($sval ne 'any' && $sval ne '')
-	  {
-	    $subexp = appendexpr ($subexp, '|', "$ucfield^\"$sval\"");
-	  }
-	}
-	$expr = appendexpr ($expr, '&', $subexp);
+        # Turn multiple param values into ORs.
+        foreach $sval (@val)
+        {
+          if ($sval ne 'any' && $sval ne '')
+          {
+            $subexp = appendexpr ($subexp, '|', "$ucfield^\"$sval\"");
+          }
+        }
+        $expr = appendexpr ($expr, '&', $subexp);
       }
       elsif ($field eq 'text' || $field eq 'multitext')
       {
-	$expr = appendexpr ($expr, '&', "fieldtype:$field~\"$stringval\"");
+        $expr = appendexpr ($expr, '&', "fieldtype:$field~\"$stringval\"");
       }
       elsif ($field =~ /_after$/ || $field =~ /_before$/)
       {
-	my $op;
-	# Waaah, nasty. XXX ??? !!!
-	if ($field =~ /_after$/)
-	{
-	  $op = '>';
-	}
-	else
-	{
-	  $op = '<';
-	}
-	# Whack off the trailing _after or _before.
-	$field =~ s/_[^_]*$//;
-	$field = param2field ($field);
-	$expr = appendexpr ($expr, '&', $field.$op.'"'.$stringval.'"');
+        my $op;
+        # Waaah, nasty. XXX ??? !!!
+        if ($field =~ /_after$/)
+        {
+          $op = '>';
+        }
+        else
+        {
+          $op = '<';
+        }
+        # Whack off the trailing _after or _before.
+        $field =~ s/_[^_]*$//;
+        $field = param2field ($field);
+        $expr = appendexpr ($expr, '&', $field.$op.'"'.$stringval.'"');
       }
     }
   }
@@ -1660,20 +1957,14 @@ sub submitquery
   my @ucfields = map { param2field ($_) } @fielddisplaylist;
   # XXX ??? !!! Might want to use a newline or a more complex separator
   # instead of a | here.
-  foreach (@ucfields)
-  {
-    if (fieldinfo ($_, 'fieldtype') eq 'date')
-    {
-      $format .= "|%D";
-    }
-    elsif (fieldinfo ($_, 'fieldtype') eq 'enum')
-    {
-      $format .= "|%d";
-    }
-    else 
-    {
-      $format .= "|%s";
-    }
+    foreach (@ucfields) {
+	if (fieldinfo ($_, 'fieldtype') eq 'date') {
+	    $format .= '|%{%Y-%m-%d %H:%M:%S %Z}D';
+	} elsif (fieldinfo ($_, 'fieldtype') eq 'enum') {
+	    $format .= '|%d';
+	} else {
+	    $format .= '|%s';
+       }
   }
 
   $format .= "\" ".${NUMBER_FIELD}." ".join (" ", @ucfields);
@@ -1688,26 +1979,6 @@ sub submitquery
   page_end_html($page);
 }
 
-# by_field -
-#     Sort routine called by display_query_results.
-#
-#     Assumes $sortbyfieldnum is set by caller.
-#
-#
-sub by_field
-{
-  my($val);
-  $val = $a->[$sortbyfieldnum] cmp $b->[$sortbyfieldnum];
-  $val;
-}
-
-sub by_field_numeric
-{
-  my($val);
-  $val = $a->[$sortbyfieldnum] <=> $b->[$sortbyfieldnum];
-  $val;
-}
-
 # nonempty -
 #     Turn empty strings into "&nbsp;" so that Netscape tables won't
 #     look funny.
@@ -1716,33 +1987,59 @@ sub nonempty
 {
   my $str = shift;
   $str = '&nbsp;' if !$str;
-  $str;
+ return $str;
 }
 
+
+# dtb - are field2param & param2field really only here for backwards
+# compatibility?  if so, maybe we should get rid of them.
+# unfortunately, all the saved and bookmarked queries, and people's
+# column prefs (in their cookies) out there in the world would
+# break.  sigh, stuck with bad backwards compatibility...
 # field2param -
 #     Convert gnats field name into parameter name, e.g.
 #     "Submitter-Id" => "submitter_id".  It's done this crazy way for
 #     compatibility with queries stored by gnatsweb 2.1.
 #
+# used in sendpr(), edit(), query_page(), advanced_query_page()
 sub field2param
 {
   my $name = shift;
   $name =~ s/-/_/g;
   $name = lc($name);
+  return $name;
 }
 
 # param2field -
-#     Convert parameter name into gnats field name, e.g.
-#     "submitter_id" => "Submitter-Id".  It's done this crazy way for
-#     compatibility with queries stored by gnatsweb 2.1.
+#     Find gnats field name corresponding to parameter name, e.g.
+#     "submitter_id" => "Submitter-Id".
+#     If not gnats field corresponds, reverse the action of
+#     field2param().  Note that
+#       param2field(field2param($val)) != $val
+#     if $val =~ /_/ or $val =~ /[A-Z]{2,}/
 #
 sub param2field
 {
-  my $name = shift;
-  my @words = split(/_/, $name);
-  map { $_ = ucfirst($_); } @words;
-  $name = join('-', @words);
+    my $munged_field;
+    my $name = shift;
+    $name =~ s/_/-/g;
+    my $test_name = lc($name);
+    foreach my $field (@fieldnames) {
+	($munged_field = $field) =~ s/_/-/g;
+	if ($test_name eq lc($munged_field)) {
+	    return $field
+	}
+    }
+    warn("gnatsweb: param2field() error: no match for '$name'; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
+
+    # if we get here, $name is not a gnats field, so just
+    # programmatically un-munge it
+    my @words = split(/_/, $name);
+    map { $_ = ucfirst($_); } @words;
+    $name = join('-', @words);
+    return $name;
 }
+
 
 # display_query_results -
 #     Display the query results, and the "store query" form.
@@ -1750,6 +2047,7 @@ sub param2field
 #     the first field is always the PR number.
 sub display_query_results
 {
+  my ($nooffields);
   my(@query_results) = @_;
   my(@fields) = $q->param('columns');
   my($field, %fields);
@@ -1759,23 +2057,21 @@ sub display_query_results
   my $heading = sprintf("%s %s found",
                         $num_matches ? $num_matches : "No",
                         ($num_matches == 1) ? "match" : "matches");
-  print $q->h2($heading);
-
-  print $q->start_form(),
-	$q->hidden(name=>'cmd', -value=>'view', -override=>1),
-	"<table border=1>";
+  print $q->h2($heading),
+        $q->start_form(),
+	hidden_debug(),
+        $q->hidden(name=>'cmd', -value=>'view', -override=>1),
+        "<table border=1><tr>\n";
 
   # Note that $sortby is the normal uppercased name of the field, and not
   # a "parameterized" version.
   my($sortby) = $q->param('sortby') || 'PR';
 
-  print "<tr>\n";
   my $whichfield = 0;
+  my ($sortbyfieldnum) = 0;
   # Print table header which allows sorting by columns.
   # While printing the headers, temporarily override the 'sortby' param
   # so that self_url() works right.
-  # Note that $sortbyfieldnum must be 'local'...it's used in by_field().
-  local($sortbyfieldnum) = 0;
 
   my @ufields;
 
@@ -1787,9 +2083,14 @@ sub display_query_results
       push (@ufields, $ufield);
     }
     $q->param(-name=>'sortby', -value=>$ufield);
-    my $href = $q->self_url();
-    # 6/25/99 kenstir: CEL claims this avoids a problem w/ apache+mod_perl.
-    $href =~ s/^[^?]*\?/$sn\?/; #CEL
+
+    # strip empty params out of self_url().  in a gnats db with many
+    # fields, the url query-string will become very long.  this is a
+    # problem, since IE5 truncates query-strings at ~2048 characters.
+    my ($query_string) = $q->self_url() =~ m/^[^?]*\?(.*)$/;
+    $query_string =~ s/\w+=;//g;
+    my $href = $script_name . '?' . $query_string;
+
     $fields{$field}++;
     if ($ufield eq $sortby)
     {
@@ -1802,10 +2103,11 @@ sub display_query_results
     print "\n<th><a href=\"$href\">$ufield</a></th>\n";
     $nooffields = @ufields;
   }
+  # finished the header row
+  print "</tr>\n";
 
   # Reset param 'sortby' to its original value, so that 'store query' works.
   $q->param(-name=>'sortby', -value=>$sortby);
-  print "</tr>\n";
 
   # Sort @query_results according to the rules in by_field().
   # Using the "map, sort" idiom allows us to perform the expensive
@@ -1815,9 +2117,14 @@ sub display_query_results
   my $sortby_fieldtype = fieldinfo ($sortby, 'fieldtype');
   if ($sortby_fieldtype eq 'enum' || $sortby_fieldtype eq 'integer'
       || $sortby eq 'PR') {
-    @sorted_prs = sort by_field_numeric @presplit_prs;
+    # sort numerically
+    @sorted_prs = sort({$a->[$sortbyfieldnum] <=> $b->[$sortbyfieldnum]}
+		       @presplit_prs);
   } else {
-    @sorted_prs = sort by_field @presplit_prs;
+    # sort alphabetically
+    @sorted_prs = sort({$a->[$sortbyfieldnum] cmp $b->[$sortbyfieldnum]}
+		       @presplit_prs);
+
   }
     
   # Print the PR's.
@@ -1828,10 +2135,10 @@ sub display_query_results
     print "<tr valign=top>\n";
     my $id = shift @{$_};
 
-    print "<td nowrap><a href=\"$sn?cmd=view&pr=$id&database=$global_prefs{'database'}\">$id</a>"; 
+    print "<td nowrap><a href=\"$script_name?cmd=view&pr=$id&database=$global_prefs{'database'}\">$id</a>"; 
     if (can_edit())
     {
-      print " <a href=\"$sn?cmd=edit&pr=$id&database=$global_prefs{'database'}\"><font size=-1>edit</font></a>";
+      print " <a href=\"$script_name?cmd=edit&pr=$id&database=$global_prefs{'database'}\"><font size=-1>edit</font></a>";
     }
     print "</td>";
 
@@ -1843,11 +2150,21 @@ sub display_query_results
       # map them back into strings.
       if ($fieldtypes[$whichfield] eq 'enum')
       {
-				my $enumvals = fieldinfo($ufields[$whichfield], 'values');
-				$fieldcontents = $$enumvals[$fieldcontents - 1] || 'invalid';
+                                my $enumvals = fieldinfo($ufields[$whichfield], 'values');
+                                $fieldcontents = $$enumvals[$fieldcontents - 1] || 'invalid';
       }
       $fieldcontents = $q->escapeHTML($fieldcontents);
-      $fieldcontents = nonempty($q->escapeHTML($fieldcontents));
+#dtb took out the extra call to escapeHTML, which seemed totally unnecessary
+#      $fieldcontents = nonempty($q->escapeHTML($fieldcontents));
+      $fieldcontents = nonempty($fieldcontents);
+
+      if ($ufields[$whichfield] =~ /responsible/i) {
+	  $fieldcontents = make_mailto($fieldcontents);
+      } else {
+	  # make urls and email addresses into live hrefs
+	  $fieldcontents = mark_urls($fieldcontents);
+      }
+
       print "<td nowrap>$fieldcontents</td>";
       $whichfield++;
     }
@@ -1865,7 +2182,7 @@ sub display_query_results
 
   # Allow the user to store this query.  Need to repeat params as hidden
   # fields so they are available to the 'store query' handler.
-  print $q->start_form();
+  print $q->start_form(), hidden_debug();
   foreach ($q->param())
   {
     # Ignore certain params.
@@ -1934,7 +2251,7 @@ sub store_query
 #
 sub print_stored_queries
 {
-  %stored_queries = ();
+  my %stored_queries = ();
   foreach my $cookie ($q->cookie())
   {
     if ($cookie =~ /gnatsweb-query-(.*)/)
@@ -1947,6 +2264,7 @@ sub print_stored_queries
     print "<table cellspacing=0 cellpadding=0 border=0>",
           "<tr valign=top>",
           $q->start_form(),
+	  hidden_debug(),
           "<td>",
           hidden_db(),
           $q->submit('cmd', 'submit stored query'),
@@ -1955,6 +2273,7 @@ sub print_stored_queries
                          -values=>[ sort(keys %stored_queries) ]),
           $q->end_form(),
           $q->start_form(),
+	  hidden_debug(),
           "<td>",
           $q->hidden('return_url', $q->self_url()),
           hidden_db(),
@@ -2083,8 +2402,8 @@ sub delete_stored_query
 sub send_html
 {
   my $file = shift;
-  open(HTML, "<$file") || die "Can't open $file: $!";
-  undef $/; # slurp file whole
+  open(HTML, "<$file") || return;
+  local $/ = undef; # slurp file whole
   my $html = <HTML>;
   close(HTML);
 
@@ -2097,7 +2416,7 @@ sub send_html
 
 sub help_page
 {
-  my $html_file = 'gnatsweb.html';
+  my $html_file = $help_page_path;
   my $page      = $q->param('help_title') || 'Help';
   my $heading   = $page;
   page_start_html($page);
@@ -2130,6 +2449,18 @@ sub hidden_db
   return $q->hidden(-name=>'database', -value=>$global_prefs{'database'}, -override=>1);
 }
 
+# hidden_debug -
+#    Return hidden form element to maintain state of debug params
+#
+sub hidden_debug
+{
+    if ($site_allow_remote_debug) {
+	return $q->hidden(-name=>'debug');
+    } else {
+	return;
+    }
+}
+
 # one_line_form -
 #     One line, two column form used for main page.
 #
@@ -2139,16 +2470,28 @@ sub one_line_form
   my $valign = 'baseline';
   return $q->Tr({-valign=>$valign},
                 $q->td($q->b($label)),
-                $q->td($q->start_form(), hidden_db(), @form_body,
-                       $q->end_form()));
+                $q->td($q->start_form(), hidden_debug(),
+		       hidden_db(), @form_body, $q->end_form()));
+}
+
+# can_create -
+#     If $no_create_without_access is set to a defined gnats
+#     access_level, return false unless user's access_level is >= to
+#     level set in $no_create_without_access
+sub can_create
+{
+    if (exists($LEVEL_TO_CODE{$no_create_without_access})) {
+	return ($LEVEL_TO_CODE{$access_level} >= $LEVEL_TO_CODE{$no_create_without_access});
+    } else {
+	return 1;
+    }
 }
 
 # can_edit -
 #     Return true if the user has edit privileges or better.
-#
 sub can_edit
 {
-  return ($access_level =~ /edit|admin/);
+  return ($LEVEL_TO_CODE{$access_level} >= $LEVEL_TO_CODE{'edit'});
 }
 
 sub main_page
@@ -2162,8 +2505,11 @@ sub main_page
   my $top_buttons_html = cb('main_page_top_buttons') || '';
   print $top_buttons_html;
 
+  # Only include Create action if user is allowed to create PRs.
+  # (only applicable if $no_create_without_edit flag is set)
   print one_line_form('Create Problem Report:',
-                      submit('cmd', 'create'));
+                      submit('cmd', 'create'))
+        if can_create();
   # Only include Edit action if user is allowed to edit PRs.
   # Note: include hidden 'cmd' so user can simply type into the textfield
   # and press Enter w/o clicking.
@@ -2180,9 +2526,21 @@ sub main_page
                       textfield(-size=>6, -name=>'pr'));
   print one_line_form('Query Problem Reports:',
                       submit('cmd', 'query'),
-		      '&nbsp;', submit('cmd', 'advanced query'));
-  print one_line_form('Login Again:',
+                      '&nbsp;', submit('cmd', 'advanced query'));
+  if ($site_gnatsweb_server_auth)
+  {
+    print one_line_form('Change Database:',
+		        scrolling_list(-name=>'new_db',
+                               -values=>$global_list_of_dbs,
+                               -multiple=>0,
+			       -size=>1),
+			submit('cmd', 'change database') );
+  }
+  else
+  {
+    print one_line_form('Login Again:',
                       submit('cmd', 'login again'));
+  }
   print one_line_form('Get Help:',
                       submit('cmd', 'help'));
 
@@ -2195,6 +2553,7 @@ sub main_page
         "Gnatsweb $VERSION, brought to you by Matt Gerassimoff and Kenneth H. Cox",
         '</small>';
   page_end_html($page);
+  exit;
 }
 
 # cb -
@@ -2293,10 +2652,13 @@ sub page_start_html
       . "text-decoration: none; ";
   }
   my($row, $banner);
-  my $url = "$sn";
+  my $url = "$script_name";
   $url .= "?database=$global_prefs{'database'}"
         if defined($global_prefs{'database'});
-  $row = $q->Tr($q->td({-align=>'right'},
+  $row = $q->Tr($q->td({-align=>'left'}, 
+			     $q->span({-style=>$style},
+				      $global_prefs{'database'})),
+		$q->td({-align=>'right'},
                        $q->a({-style=>$style, -href=>$url},
                              ' ', $site_banner_text, ' ')));
 
@@ -2401,25 +2763,6 @@ sub fix_multiline_val
   $val;
 }
 
-# parse_config -
-#     Parse the config file, storing the name/value pairs in the global
-#     hash %config.
-sub parse_config
-{
-  my(@lines) = @_;
-
-  %config = ();
-
-  # Note that the values may be quoted, as the config file uses
-  # Bourne-shell syntax.
-  foreach $_ (@lines)
-  {
-    if (/(\S+)\s*=\s*['"]?([^'"]*)['"]?/)
-    {
-      $config{$1} = $2;
-    }
-  }
-}
 
 # parse_categories -
 #     Parse the categories file.
@@ -2427,12 +2770,16 @@ sub parse_categories
 {
   my(@lines) = @_;
 
-  @category = ();
+# dtb - it looks to me like @category is only used within this sub
+# so why is it used at all?
+  my @category = ();
   %category_notify = ();
+  %category_desc = ();
 
   foreach $_ (sort @lines)
   {
     my($cat, $desc, $resp, $notify) = split(/:/);
+    $category_desc{$cat} = $cat . ' - ' . $desc;
     # Exclude administrative category 'pending'.
     next if($cat eq 'pending');
     push(@category, $cat);
@@ -2486,14 +2833,14 @@ sub initialize
 {
   my $regression_testing = shift;
 
-  $attachment_delimiter = "----gnatsweb-attachment----\n";
-
   my(@lines);
   my $response;
 
-  # Get gnatsd version from initial server connection text.
   ($response) = client_init();
-  $GNATS_VERS = 999.0;
+
+  # Get gnatsd version from initial server connection text.
+# dtb - this is never used...
+  my $GNATS_VERS = 999.0;
   if ($response =~ /GNATS server (.*) ready/)
   {
     $GNATS_VERS = $1;
@@ -2507,31 +2854,49 @@ sub initialize
     local($suppress_client_exit) = 1
           unless $regression_testing;
 
-    # Issue CHDB command; revert to login page if it fails.
-    ($response) = client_cmd("chdb $global_prefs{'database'}");
-    if (!$response)
-    {
-      login_page($q->self_url());
-      exit();
-    }
-    
-    # Get user permission level from USER command.  Revert to the
-    # login page if the command fails.
-    ($response) = client_cmd("user $db_prefs{'user'} $db_prefs{'password'}");
-    if (!$response)
-    {
-      login_page($q->self_url());
-      exit();
-    }
-    $access_level = 'edit';
-    if ($response =~ /User access level set to (\w*)/)
-    {
-      $access_level = $1;
+  	# Issue DBLS command, so that we have a list of databases, in case
+  	# the user has tried to get into a db they don't have access to,
+  	# after which we won't be able to do this
+
+  	my (@db_list) = client_cmd("dbls");
+  	if (length($db_list[0]) == 0 || $client_would_have_exited) {
+  	    login_page($q->url());
+  	    exit();
+  	} else {
+  	    # store the list of databases for later use
+  	    $global_list_of_dbs = \@db_list;
+  	}
+
+  	# Issue CHDB command; revert to login page if it fails.
+  	# use the three-arg version, to authenticate at the same time
+  	my (@chdb_response) = client_cmd("chdb $global_prefs{'database'} $db_prefs{'user'} $db_prefs{'password'}");
+  	if (length($chdb_response[0]) == 0 || $client_would_have_exited) {
+  	    login_page($q->url());
+  	    exit();
+  	}
+
+  	# Get user permission level from the return value of CHDB
+  	# three arg CHDB should return something like this:
+  	# 210-Now accessing GNATS database 'foo'
+  	# 210 User access level set to 'edit'
+  	if ($chdb_response[1] =~ /User access level set to '(\w*)'/) {
+  	    $access_level = lc($1);
+  	} else {
+  	    $access_level = 'view';
+  	}
+
+  	# check access level.  if < view, make them log in again.
+        # it might be better to allow "create-only" access for users
+        # with 'submit' access.
+  	if ($LEVEL_TO_CODE{$access_level} < $LEVEL_TO_CODE{'view'}) {
+  	    login_page(undef, "You do not have access to database: $global_prefs{'database'}.<br>\nPlease log in to another database<br><br>\n");
+  	    undef($suppress_client_exit);
+  	    client_exit();
+  	}
     }
 
     # Now initialize our metadata from the database.
     init_fieldinfo ();
-  }
 
   # List various gnats-adm files, and parse their contents for data we
   # will need later.  Each parse subroutine stashes information away in
@@ -2612,13 +2977,13 @@ sub parsepr
       }
       next;
     }
-    local($hdr, $arg, $ghdr) = ($1, $2, "*not valid*");
+    my ($hdr, $arg, $ghdr) = ($1, $2, "*not valid*");
     if($hdr =~ /^>(.*)$/)
     {
       $ghdr = $1;
     }
 
-    $cleanhdr = $ghdr;
+    my $cleanhdr = $ghdr;
     $cleanhdr =~ s/^>([^:]*).*$/$1/;
 
     if(isvalidfield ($cleanhdr))
@@ -2626,7 +2991,7 @@ sub parsepr
       if(fieldinfo($cleanhdr, 'fieldtype') eq 'multitext')
       {
         $hdrmulti = $ghdr;
-	$fields{$ghdr} = "";
+        $fields{$ghdr} = "";
       }
       else
       {
@@ -2670,7 +3035,7 @@ sub parsepr
     my(@attachments) = split(/$attachment_delimiter/, $fields{$UNFORMATTED_FIELD});
     # First element is any random text which precedes delimited attachments.
     $fields{$UNFORMATTED_FIELD} = shift(@attachments);
-    foreach $attachment (@attachments) {
+    foreach my $attachment (@attachments) {
       warn "att=>$attachment<=\n" if $debug;
       $any_attachments = 1;
       add_decoded_attachment_to_pr(\%fields, decode_attachment($attachment));
@@ -2691,8 +3056,9 @@ sub parsepr
     }
     warn "--- parsepr attachments ---\n";
     my $aref = $fields{'attachments'} || [];
-    foreach $href (@$aref) {
+    foreach my $href (@$aref) {
       warn "    ----\n";
+      my ($k,$v);
       while (($k,$v) = each %$href) {
         warn "    $k =>$v<=\n";
       }
@@ -2708,7 +3074,7 @@ sub parsepr
 #     The $purpose arg controls how things are done.  The possible values
 #     are:
 #         'gnatsd'  - PR will be filed using gnatsd; proper '.' escaping done
-#	  'send'    - PR will be field using gnatsd, and is an initial PR.
+#         'send'    - PR will be field using gnatsd, and is an initial PR.
 #         'test'    - we're being called from the regression tests
 sub unparsepr
 {
@@ -2721,7 +3087,7 @@ sub unparsepr
   $fields{$UNFORMATTED_FIELD} ||= ''; # Default to empty.
   warn "unparsepr 1 =>$fields{$UNFORMATTED_FIELD}<=\n" if $debug;
   my $array_ref = $fields{'attachments'};
-  foreach $hash_ref (@$array_ref) {
+  foreach my $hash_ref (@$array_ref) {
     my $attachment_data = $$hash_ref{'original_attachment'};
     # Deleted attachments leave empty hashes behind.
     next unless defined($attachment_data);
@@ -2801,6 +3167,12 @@ sub interested_parties
 {
   my($pr, %fields) = @_;
 
+  my(@people);
+  my $person;
+  my $list;
+
+# dtb - gnats 4.0a does not have an MLPR command.  maybe this should
+# be removed?
   # Gnats 3.110 has some problems in MLPR --
   # * it includes the category's responsible person (even if that person
   #   is not responsible for this PR)
@@ -2809,11 +3181,6 @@ sub interested_parties
   #
   # So for now, don't use it.  However, for versions after 3.110 my
   # patch to the MLPR command should be there and this can be fixed.
-
-  my(@people);
-  my $person;
-  my $list;
-
   ## Get list from MLPR command.
   #@people = client_cmd("mlpr $pr");
   # Ignore intro message
@@ -2862,7 +3229,7 @@ sub praddr
 sub login_page_javascript
 {
   my $ret = q{
-<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
+<SCRIPT LANGUAGE="JavaScript1.2" TYPE="text/javascript">
 //<!-- 
 // JavaScript courtesy of webcoder.com.
 
@@ -2915,6 +3282,76 @@ Please enable cookies before logging in.</p>
 </noscript>   
   };
 }
+ 
+
+# change the database in the global cookie
+#
+sub change_database
+{
+    $global_prefs{'database'} = $q->param('new_db');
+    my $global_cookie = create_global_cookie();
+    my $url = $q->url();
+    print $q->header(-Refresh => "0; URL=$url",
+                     -cookie => [$global_cookie]),
+          $q->start_html();
+    print $q->h3("hold on...redirecting"),
+    $q->end_html();
+}
+
+
+# execute the login, after the user submits from the login page
+#
+sub cmd_login {
+    unless ($site_gnatsweb_server_auth) {
+	# first, do some sanity checking on the username
+	# user name must be something reasonable
+	# and must not be all digits (like a PR number...)
+	my $user = $q->param('user');
+	if ($user !~ /^[\w-]+$/ || $user !~ /[a-z]/i) {
+	    if ($user =~ /\s/) {
+		$user = $user . ' (contains whitespace)';
+	    }
+	    print $q->header();
+	    login_page(undef, 'Invalid User Name: "'.$user.'", please log in again');
+	    exit();
+	}
+    }
+
+    my $global_cookie = create_global_cookie();
+    my $db = $global_prefs{'database'};
+    my $db_cookie = $q->cookie(-name => "gnatsweb-db-$db",
+                               -value => \%db_prefs,
+                               -path => $global_cookie_path,
+                               -expires => $global_cookie_expires);
+    my $expire_old_cookie = $q->cookie(-name => 'gnatsweb',
+                               -value => 'does not matter',
+                               #-path was not used for gnatsweb 2.5 cookies
+                               -expires => '-1d');
+    my $url = $q->param('return_url');
+    # 11/27/99 kenstir: Try zero-delay refresh all the time.
+    $url = $q->url() if (!defined($url));
+    # 11/14/99 kenstir: For some reason doing cookies + redirect didn't
+    # work; got a 'page contained no data' error from NS 4.7.  This cookie
+    # + redirect technique did work for me in a small test case.
+    #print $q->redirect(-location => $url,
+    #                   -cookie => [$global_cookie, $db_cookie]);
+    # So, this is sort of a lame replacement; a zero-delay refresh.
+    print $q->header(-Refresh => "0; URL=$url",
+                     -cookie => [$global_cookie, $db_cookie, $expire_old_cookie]),
+          $q->start_html();
+    my $debug = 0;
+    if ($debug) {
+      print "<h3>debugging params</h3><font size=1><pre>";
+      my($param,@val);
+      foreach $param (sort $q->param()) {
+        @val = $q->param($param);
+        printf "%-12s %s\n", $param, $q->escapeHTML(join(' ', @val));
+      }
+      print "</pre></font><hr>\n";
+    }
+    print $q->h3("hold on...redirecting"),
+    $q->end_html();
+}
 
 # login_page -
 #     Show the login page.
@@ -2927,35 +3364,43 @@ Please enable cookies before logging in.</p>
 #
 sub login_page
 {
-  my $return_url = shift;
+  my ($return_url, $message) = @_;
   my $page = 'Login';
   page_start_html($page);
   page_heading($page, 'Login');
 
   print login_page_javascript();
 
+  if ($message) {
+      print $message;
+  }
+
   client_init();
   my(@dbs) = client_cmd("dbls");
-  my $def_user = $db_prefs{'user'} || $ENV{'REMOTE_USER'};
-  # Lousy assumption alert!  Assume that if the site is requiring browser
-  # authentication (REMOTE_USER is defined), then their gnats passwords
-  # are not really needed; use the username as the default.
-  my $def_password = $db_prefs{'password'} || $ENV{'REMOTE_USER'};
-  print $q->start_form(),
-        "\n<table>\n",
-        "<tr>\n<td>User Name:</td>\n<td>",
+  print $q->start_form(), hidden_debug(), "<table>";
+  unless($site_gnatsweb_server_auth) {
+      print "<tr><td><font color=\"red\"><b>User Name</b></font>:<td>",
         $q->textfield(-name=>'user',
                       -size=>20,
-		      -default=>$def_user),
-  	"</td>\n</tr>\n",
-        "<tr>\n<td>Password:</td>\n<td>",
-        $q->password_field(-name=>'password',
-                           -value=>$def_password,
-                           -size=>20),
-        "</td>\n</tr>\n",
-	"<tr>\n<td>Database:</td>\n<td>",
-	$q->popup_menu(-name=>'database',
-	               -values=>\@dbs,
+                      -default=>$db_prefs{'user'}),
+        "</td>\n</tr>\n";
+      if ($site_no_gnats_passwords) {
+	  # we're not using gnats passwords, so the password input
+	  # is superfluous.  put in a hidden field with a bogus value,
+	  # just so other parts of the program don't get confused
+	  print qq*<input type="hidden" name="password" value="not_applicable">*;
+      } else {
+	  print "<tr><td>Password:<td>",
+	    "<tr>\n<td>Password:</td>\n<td>",
+	    $q->password_field(-name=>'password',
+			       -value=>$db_prefs{'password'}
+			       -size=>20),
+            "</td>\n</tr>\n";
+      }
+  }
+  print "<tr>\n<td>Database:</td>\n<td>",
+        $q->popup_menu(-name=>'database',
+                       -values=>\@dbs,
                        -default=>$global_prefs{'database'}),
         "</td>\n</tr>\n",
         "</table>\n";
@@ -2963,6 +3408,10 @@ sub login_page
   {
     print $q->hidden('return_url', $return_url);
   }
+  # we need this extra hidden field in case users
+  # just type in a username and hit return.  this will
+  # ensure that cmd_login() gets called to process the login.
+  print qq*<input type="hidden" name="cmd" value="login">*;
   print $q->submit('cmd','login'),
         $q->end_form();
   page_footer($page);
@@ -2974,7 +3423,7 @@ sub debug_print_all_cookies
   # Debug: print all our cookies into server log.
   warn "================= all cookies ===================================\n";
   my @c;
-  $i = 0;
+  my $i = 0;
   foreach my $y ($q->cookie())
   {
     @c = $q->cookie($y);
@@ -3019,7 +3468,7 @@ sub init_prefs
   }
   %global_prefs = ();
   set_pref('database', \%global_prefs, \%cvals);
-  set_pref('email', \%global_prefs, \%cvals);
+  set_pref('email_addr', \%global_prefs, \%cvals);
   set_pref($ORIGINATOR_FIELD, \%global_prefs, \%cvals);
   set_pref($SUBMITTER_ID_FIELD, \%global_prefs, \%cvals);
 
@@ -3035,7 +3484,17 @@ sub init_prefs
 
   # DB prefs.
   my $database = $global_prefs{'database'} || '';
-  %cvals = $q->cookie("gnatsweb-db-$database");
+  if ($site_gnatsweb_server_auth)
+  {
+    # we're not using cookies for user/password
+    # since the server is doing authentication
+    %cvals = ( 'password' => $ENV{REMOTE_USER},
+	       'user'     => $ENV{REMOTE_USER} );
+  }
+  else
+  {
+   %cvals = $q->cookie("gnatsweb-db-$database");
+  }
   %db_prefs = ();
   set_pref('user', \%db_prefs, \%cvals);
   set_pref('password', \%db_prefs, \%cvals);
@@ -3066,10 +3525,18 @@ sub create_global_cookie
 #
 sub main
 {
-  # Load gnatsweb-site.pl if present.  Die if there are errors;
-  # otherwise the person who wrote gnatsweb-site.pl will never know it.
-  do './gnatsweb-site.pl' if (-e './gnatsweb-site.pl');
-  die $@ if $@;
+  # Load $gnatsweb_site_file if present.  Die if there are errors;
+  # otherwise the person who wrote $gnatsweb_site_file will never know it.
+  if (-e $gnatsweb_site_file && -r $gnatsweb_site_file) {
+      open(GWSP, "<$gnatsweb_site_file");
+      local $/ = undef;
+      my $gnatsweb_site_pl = <GWSP>;
+      eval($gnatsweb_site_pl);
+      if ($@) {
+	  warn("gnatsweb: error in eval of $gnatsweb_site_file: $@; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
+	  die $@
+      }
+  }
 
   # Make sure nobody tries to swamp our server with a huge file attachment.
   # Has to happen before 'new CGI'.
@@ -3084,21 +3551,39 @@ sub main
           $q->start_html('Error');
     page_heading('Initialization failed', 'Error');
     print $q->h3('Request not processed: ', $q->cgi_error());
+    warn("gnatsweb: cgi error: ", $q->cgi_error(), " ; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
     exit();
   }
 
-  $sn = $q->script_name;
+  if ($site_allow_remote_debug) {
+      # check for debug flag in query string.
+      if ($q->param('debug') eq 'cmd') {
+	  $client_cmd_debug = 1;
+      }
+      if ($q->param('debug') eq 'reply') {
+	  $reply_debug = 1;
+      }
+      if ($q->param('debug') eq 'all') {
+	  $reply_debug = 1;
+	  $client_cmd_debug = 1;
+      }
+  }
+
+  $script_name = $q->script_name;
   my $cmd = $q->param('cmd') || ''; # avoid perl -w warning
 
   ### Cookie-related code must happen before we print the HTML header.
-
-  # What to use as the -path argument in cookies.  Using '' (or omitting
-  # -path) causes CGI.pm to pass the basename of the script.  With that
-  # setup, moving the location of gnatsweb.pl causes it to see the old
-  # cookies but not be able to delete them.
-  $global_cookie_path = '/';
-  $global_cookie_expires = '+30d';
   init_prefs();
+
+  if(!$global_prefs{'database'}
+        || !$db_prefs{'user'} || !$db_prefs{'password'})
+  {
+    # We don't have username/password/database; give login page then
+    # redirect to the url they really want (self_url).
+    print $q->header();
+    login_page($q->self_url());
+    exit();
+  }
 
   # Big old switch to handle commands.
   if($cmd eq 'store query')
@@ -3111,6 +3596,12 @@ sub main
     delete_stored_query();
     exit();
   }
+  elsif($cmd eq 'change database')
+  {
+    # change the user's database in global cookie
+    change_database();
+    exit();
+  }
   elsif($cmd eq 'submit stored query')
   {
     submit_stored_query();
@@ -3118,48 +3609,7 @@ sub main
   }
   elsif($cmd eq 'login')
   {
-    # User came from login page; store user/password/database in cookies,
-    # and proceed to the appropriate page.
-    my $global_cookie = create_global_cookie();
-    my $db = $global_prefs{'database'};
-    my $db_cookie = $q->cookie(-name => "gnatsweb-db-$db",
-                               -value => \%db_prefs,
-                               -path => $global_cookie_path,
-                               -expires => $global_cookie_expires);
-    my $expire_old_cookie = $q->cookie(-name => 'gnatsweb',
-                               -value => 'does not matter',
-                               -path => $global_cookie_path,
-                               #-path was not used for gnatsweb 2.5 cookies
-                               -expires => '-1d');
-    my $url = $q->param('return_url');
-    # 11/27/99 kenstir: Try zero-delay refresh all the time.
-    $url = $q->url() if (!defined($url));
-    # 11/14/99 kenstir: For some reason doing cookies + redirect didn't
-    # work; got a 'page contained no data' error from NS 4.7.  This cookie
-    # + redirect technique did work for me in a small test case.
-    #print $q->redirect(-location => $url,
-    #                   -cookie => [$global_cookie, $db_cookie]);
-    # So, this is sort of a lame replacement; a zero-delay refresh.
-    print $q->header(-Refresh => "0; URL=$url",
-                     -cookie => [$global_cookie, $db_cookie, $expire_old_cookie]),
-          $q->start_html();
-    my $debug = 0;
-    if ($debug) {
-      print "<h3>debugging params</h3><font size=1><pre>";
-      my($param,@val);
-      foreach $param (sort $q->param()) {
-        @val = $q->param($param);
-        printf "%-12s %s\n", $param, $q->escapeHTML(join(' ', @val));
-      }
-      print "</pre></font><hr>\n";
-    }
-    # Add a link to the new URL. In case the refresh/redirect above did not
-    # work, at least the user can select the link manually.
-    print $q->h3("Hold on... Redirecting...<br>".
-                 "In case it does not work automatically, please follow ".
-                 "<a href=\"$url\">this link</a>."),  
-    $q->end_html();
-    exit();
+    cmd_login();
   }
   elsif($cmd eq 'login again')
   {
@@ -3168,21 +3618,17 @@ sub main
     login_page();
     exit();
   }
-  elsif(!$global_prefs{'database'}
-        || !$db_prefs{'user'} || !$db_prefs{'password'})
-  {
-    # We don't have username/password/database; give login page then
-    # redirect to the url they really want (self_url).
-    print $q->header();
-    login_page($q->self_url());
-    exit();
-  }
   elsif($cmd eq 'submit')
   {
     # User is submitting a new PR.  Store cookie because email address may
     # have changed.  This facilitates entering bugs the next time.
     print $q->header(-cookie => create_global_cookie());
     initialize();
+
+    # Only include Create action if user is allowed to create PRs.
+    # (only applicable if $no_create_without_edit flag is set)
+    main_page() unless can_create();
+
     submitnewpr();
     exit();
   }
@@ -3206,6 +3652,11 @@ sub main
   {
     print $q->header();
     initialize();
+
+    # Only include Create action if user is allowed to create PRs.
+    # (only applicable if $no_create_without_edit flag is set)
+    main_page() unless can_create();
+
     sendpr();
   }
   elsif($cmd eq 'view')
@@ -3224,12 +3675,20 @@ sub main
   {
     print $q->header();
     initialize();
+
+    # Only include Edit action if user is allowed to Edit PRs.
+    main_page() unless can_edit();
+
     edit();
   }
   elsif($cmd eq 'submit edit')
   {
     print $q->header();
     initialize();
+
+    # Only include Edit action if user is allowed to Edit PRs.
+    main_page() unless can_edit();
+
     submitedit();
   }
   elsif($cmd eq 'query')
@@ -3268,7 +3727,7 @@ sub main
 }
 
 # To make this code callable from another source file, set $suppress_main.
-$suppress_main ||= 0;
+my $suppress_main ||= 0;
 main() unless $suppress_main;
 
 # Emacs stuff -
