@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.50 2001/09/09 15:55:31 yngves Exp $
+# $Id: gnatsweb.pl,v 1.51 2001/09/09 21:30:35 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.50 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.51 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -4030,6 +4030,9 @@ sub main
     print_header();
     initialize();
     help_page();
+  }
+  elsif (cb('cmd', $cmd)) {
+    ; # cmd was handled by callback
   }
   else
   {

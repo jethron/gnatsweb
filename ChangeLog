@@ -1,5 +1,7 @@
 2001-09-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (main): Support cmd callbacks.
+
 	* CUSTOMIZE, CUSTOMIZE.vars: New documentation on how to customize
 	  Gnatsweb.
 
