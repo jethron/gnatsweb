@@ -2,7 +2,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site-sente.pl,v 1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: gnatsweb-site-sente.pl,v 1.1.1.1 2001/07/01 17:10:57 yngves Exp $
 
 # Gnats host.
 $site_gnats_host = 'gnats.senteinc.com';

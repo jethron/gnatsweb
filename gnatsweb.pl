@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1 2001/07/01 17:10:57 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -93,7 +93,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '2.6';
-$REVISION = (split(/ /, '$Revision: 1.1 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
