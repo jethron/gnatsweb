@@ -1,3 +1,5 @@
+==========  Gnatsweb 2.9.3 released ====================================
+
 2001-11-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Change $VERSION to 2.9.3.
