@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.102 2002/10/11 21:09:36 yngves Exp $
+# $Id: gnatsweb.pl,v 1.103 2002/10/11 23:05:00 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.102 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.103 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1319,6 +1319,14 @@ sub get_mailto_link
   }
   my $subject = $q->escape("Re: $fields{$CATEGORY_FIELD}/$pr: $fields{$SYNOPSIS_FIELD}");
   my $body    = $q->escape(get_viewpr_url($pr));
+
+  # Netscape Navigator up to and including 4.x should get the URL in
+  # the body encoded only once
+  unless ( ($ENV{'HTTP_USER_AGENT'} =~ "Mozilla\/(.)(.*)") && ($1 < 5)
+           && ($2 !=~ "compatible") )
+  {
+    $body = $q->escape($body);
+  }
 
   my $reply = "<a href=\"mailto:$int_mailto?Subject=$subject&Body=$body\">" .
     "send email to interested parties</a>\n";

@@ -1,3 +1,8 @@
+2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (get_mailto_link): Quote the URL in the body twice
+	  for all non-Netscape browsers.
+
 2002-10-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: field2param and param2field are gone.  We now
