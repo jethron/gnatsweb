@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.43 2001/09/07 02:29:33 krid Exp $
+# $Id: gnatsweb.pl,v 1.44 2001/09/07 02:32:13 krid Exp $
 #
 use strict;
 
@@ -192,13 +192,13 @@ $gnats_info_top = 'http://sources.redhat.com/gnats/3_113_manual/';
 use CGI::Carp qw/fatalsToBrowser/;
 # 8/22/99 kenstir: CGI.pm-2.50's file upload is broken.
 # 9/19/99 kenstir: CGI.pm-2.55's file upload is broken.
-use CGI 2.56;
+use CGI 2.56 qw/-nosticky/;
 use Socket;
 use IO::Handle;
 
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.43 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.44 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

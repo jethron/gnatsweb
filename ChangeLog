@@ -1,5 +1,10 @@
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl: Use CGI qw/-nosticky/; This prevents CGI.pm from
+	appending a bunch of .cgifields to every self_url().  AFAIK, we're
+	not using CGI.pm's sticky field features, so we can do w/o the
+	overhead and the unreasonably long URLs it produces.
+
 	* gnatsweb.pl: Changed bare calls to CGI.pm routines to qualified
 	calls (ie. submit(foo... becomes $q->submit(foo... ).  This allows
 	us to stop importing the :standard and :netscape extensions to
