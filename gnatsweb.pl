@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.42 2001/09/07 02:06:36 krid Exp $
+# $Id: gnatsweb.pl,v 1.43 2001/09/07 02:29:33 krid Exp $
 #
 use strict;
 
@@ -192,13 +192,13 @@ $gnats_info_top = 'http://sources.redhat.com/gnats/3_113_manual/';
 use CGI::Carp qw/fatalsToBrowser/;
 # 8/22/99 kenstir: CGI.pm-2.50's file upload is broken.
 # 9/19/99 kenstir: CGI.pm-2.55's file upload is broken.
-use CGI 2.56 qw/:standard :netscape/;
+use CGI 2.56;
 use Socket;
 use IO::Handle;
- 
+
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.42 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.43 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -313,12 +313,6 @@ sub gerror
 # [this is only set in edit_pr and the initial login section]
 sub client_exit
 {
-    ###### dtb
-    # when this came into my hands, the close(SOCK); statement was at the top
-    # of the sub, so that the client connection was *always* closed, though
-    # the exit() was suppressed.  not sure why, but it did have the effect of
-    # leaving locks behind when PR edits errorred out.
-    ###### dtb
   if (! defined($suppress_client_exit))
   {
     close(SOCK);
@@ -830,6 +824,10 @@ sub download_attachment
 {
   my $attachment_number = shift;
   my($pr) = $q->param('pr');
+
+  # strip out leading category (and any other non-digit trash) from $pr
+  $pr =~ s/\D//g;
+
   if(!$pr) { 
       warn("gnatsweb: download_attachment called with no PR number; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
       die "download_attachment called with no PR number"
@@ -1204,6 +1202,10 @@ sub view
 
   # $pr must be 'local' to be available to site callback
   local($pr) = $q->param('pr');
+
+  # strip out leading category (and any other non-digit trash) from $pr
+  $pr =~ s/\D//g;
+
   if(!$pr)
   {
     page_heading($page, 'Error');
@@ -1323,6 +1325,12 @@ sub edit
   #my $debug = 0;
 
   my($pr) = $q->param('pr');
+
+  # strip out leading category (and any other non-digit trash) from
+  # $pr, since it will unduly confuse gnats when we try to submit the
+  # edit
+  $pr =~ s/\D//g;
+
   if(!$pr)
   {
     page_heading($page, 'Error');
@@ -1481,6 +1489,12 @@ sub submitedit
   my $lock_end_reached;
 
   my($pr) = $q->param('pr');
+
+  # strip out leading category (and any other non-digit trash) from
+  # $pr, since it will unduly confuse gnats when we try to submit the
+  # edit
+  $pr =~ s/\D//g;
+
   if(!$pr)
   {
     error_page("You must specify a problem report number");
@@ -1617,14 +1631,21 @@ sub submitedit
     # HTTP Refresh header, so we have to complement the "clean" CGI.pm method
     # with the ugly hack below, with a HTTP-EQUIV in the HEAD to make things work.
     my $return_url = $q->param('return_url') || get_script_name();
-    my $refresh = 2;
+    # the refresh header chokes on the query-string if the
+    # params are separated by semicolons...
+    $return_url =~ s/\;/&/g;
+
+    my $refresh = 5;
     print_header(-Refresh => "$refresh; URL=$return_url");
     print "<HTML><HEAD><TITLE>$page</TITLE>"
           , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"$refresh; URL=$return_url\"></HEAD>";
     print "\n<BODY>\n";
     page_start_html($page);
     page_heading($page, 'Edit successful');
-    print "<p>Page will refresh in $refresh seconds...</p>\n";
+    print <<EOM;
+<p>You will be returned to <a href="$return_url">your previous page</a>
+in $refresh seconds...</p>
+EOM
   }
 
   page_footer($page);
@@ -2696,25 +2717,25 @@ sub main_page
   # Only include Create action if user is allowed to create PRs.
   # (only applicable if $no_create_without_edit flag is set)
   print one_line_form('Create Problem Report:',
-                      submit('cmd', 'create'))
+                      $q->submit('cmd', 'create'))
         if can_create();
   # Only include Edit action if user is allowed to edit PRs.
   # Note: include hidden 'cmd' so user can simply type into the textfield
   # and press Enter w/o clicking.
   print one_line_form('Edit Problem Report:',
-                      hidden(-name=>'cmd', -value=>'edit', -override=>1),
-                      submit('cmd', 'edit'),
+                      $q->hidden(-name=>'cmd', -value=>'edit', -override=>1),
+                      $q->submit('cmd', 'edit'),
                       '#',
-                      textfield(-size=>6, -name=>'pr'))
+                      $q->textfield(-size=>6, -name=>'pr'))
         if can_edit();
   print one_line_form('View Problem Report:',
-                      hidden(-name=>'cmd', -value=>'view', -override=>1),
-                      submit('cmd', 'view'),
+                      $q->hidden(-name=>'cmd', -value=>'view', -override=>1),
+                      $q->submit('cmd', 'view'),
                       '#',
-                      textfield(-size=>6, -name=>'pr'));
+                      $q->textfield(-size=>6, -name=>'pr'));
   print one_line_form('Query Problem Reports:',
-                      submit('cmd', 'query'),
-                      '&nbsp;', submit('cmd', 'advanced query'));
+                      $q->submit('cmd', 'query'),
+                      '&nbsp;', $q->submit('cmd', 'advanced query'));
   if ($site_gnatsweb_server_auth)
   {
     print one_line_form('Change Database:',
@@ -2722,15 +2743,15 @@ sub main_page
                                -values=>$global_list_of_dbs,
                                -multiple=>0,
 			       -size=>1),
-			submit('cmd', 'change database') );
+			$q->submit('cmd', 'change database') );
   }
   else
   {
     print one_line_form("Log Out / Change Database:&nbsp;",
-                      submit('cmd', 'logout'));
+                      $q->submit('cmd', 'logout'));
   }
   print one_line_form('Get Help:',
-                      submit('cmd', 'help'));
+                      $q->submit('cmd', 'help'));
 
   my $bot_buttons_html = cb('main_page_bottom_buttons') || '';
   print $bot_buttons_html;
@@ -3499,6 +3520,10 @@ sub change_database
     $global_prefs{'database'} = $q->param('new_db');
     my $global_cookie = create_global_cookie();
     my $url = $q->url();
+    # the refresh header chokes on the query-string if the
+    # params are separated by semicolons...
+    $url =~ s/\;/&/g;
+
     print_header(-Refresh => "0; URL=$url",
                      -cookie => [$global_cookie]),
           $q->start_html();
@@ -3518,6 +3543,10 @@ sub cmd_logout
                              -path => $global_cookie_path,
                              -expires => '-1d');
   my $url = $q->url();
+  # the refresh header chokes on the query-string if the
+  # params are separated by semicolons...
+  $url =~ s/\;/&/g;
+
   print_header(-Refresh => "0; URL=$url",
                -cookie => [$db_cookie]),
   $q->start_html();
@@ -3534,15 +3563,15 @@ sub cmd_login {
 	# first, do some sanity checking on the username
 	# user name must be something reasonable
 	# and must not be all digits (like a PR number...)
-      my $user = $q->param('user');
-      if ($user !~ /^[\w-]+$/ || $user !~ /[a-z]/i) {
-        if ($user =~ /\s/) {
-          $user = $user . ' (contains whitespace)';
-        }
-        print_header();
-        login_page(undef, 'Invalid User Name: "'.$user.'", please log in again');
-        exit();
-      }
+	my $user = $q->param('user');
+	if ($user !~ /^[\w-]+$/ || $user !~ /[a-z]/i) {
+	    if ($user =~ /\s/) {
+		$user = $user . ' (contains whitespace)';
+	    }
+	    print_header();
+	    login_page(undef, 'Invalid User Name: "'.$user.'", please log in again');
+	    exit();
+	}
     }
 
     my $global_cookie = create_global_cookie();
@@ -3563,6 +3592,10 @@ sub cmd_login {
                                #-path was not used for gnatsweb 2.5 cookies
                                -expires => '-1d');
     my $url = $q->param('return_url');
+    # the refresh header chokes on the query-string if the
+    # params are separated by semicolons...
+    $url =~ s/\;/&/g;
+
     # 11/27/99 kenstir: Try zero-delay refresh all the time.
     $url = $q->url() if (!defined($url));
     # 11/14/99 kenstir: For some reason doing cookies + redirect didn't
@@ -3764,9 +3797,9 @@ sub create_global_cookie
 
 # camouflage -
 #     If passed a scalar, camouflages it by XORing it with 19 and
-#     reversing the string.  If passed a hash reference with keys
-#     "user" and "password", it camouflages the values of these keys
-#     using the same algorithm.
+#     reversing the string.  If passed a hash reference with key
+#     "password", it camouflages the values of this key  using the
+#     same algorithm.
 #
 sub camouflage
 {

@@ -1,5 +1,20 @@
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl: Changed bare calls to CGI.pm routines to qualified
+	calls (ie. submit(foo... becomes $q->submit(foo... ).  This allows
+	us to stop importing the :standard and :netscape extensions to
+	CGI.pm.  Doing so should improve the startup time and decrease
+	memory footprint.
+
+	* gnatsweb.pl: Refresh headers choke on semicolon-separated
+	query-strings, so we change semicolons to ampersands in the URL
+	everywhere we use refresh.
+
+	* gnatsweb.pl (view, edit, submitedit, download_attachment): Added
+	code to strip non-digit characters from $pr.  Gnatsd sometimes
+	accepts category/number, and sometimes does the Wrong Thing, and I
+	thought it best to remove the possibility of problems.
+
 	* gnatsweb.pl (camouflage, set_pref): Removed camouflage()ing of
 	'user', since the first time I used this version of gnatsweb, it
 	became convinced that my username was 'ag`tavqw'.  This migration
