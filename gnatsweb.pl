@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.7 2001/07/15 20:02:01 yngves Exp $
+# $Id: gnatsweb.pl,v 1.8 2001/07/15 22:59:14 yngves Exp $
 #
 use strict;
 
@@ -27,6 +27,9 @@ $client_cmd_debug $reply_debug $access_level);
 # these vars are used for error handling in communications
 # with gnatsd
 use vars qw($client_would_have_exited $suppress_client_exit);
+
+# internal status variables
+use vars qw($print_header_done);
 
 # global variables containing most of the info from the gnats-adm
 # directory.  these should probably be rolled into one giant hash.
@@ -99,7 +102,7 @@ $no_create_without_access = undef;
 # mail domain for responsible field -- bare user-ids in responsible
 # fields will have this added to the end to create a sane mailto: link.
 # you must put the '@' sign at the beginning of the string
-$site_mail_domain = '@juniper.net';
+$site_mail_domain = '@yourdomain.here';
 
 # the maximum size posting we'll accept
 $site_post_max = 1024 * 1024;
@@ -171,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.7 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.8 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1102,10 +1105,45 @@ investigate the problem.</p>";
   page_end_html($page);
 }
 
+# Return a URL which will take one to the specified $pr and with a
+# specified $cmd.  For ease of use, when the user makes a successful edit,
+# we want to return to the URL he was looking at before he decided to edit
+# the PR.  The return_url param serves to store that info, and is included
+# if $include_return_url is specified.  Note that the return_url is saved
+# even when going into the view page, since the user might go from there
+# to the edit page.
+#
+sub get_pr_url
+{
+  my($cmd, $pr, $include_return_url) = @_;
+  my $url = $q->url() . "?cmd=$cmd&pr=$pr&database=$global_prefs{'database'}";
+  $url .= "&return_url=" . $q->escape($q->self_url())
+        if $include_return_url;
+  return $url;
+}
+
+# Return a URL to edit the given pr.  See get_pr_url().
+#
+sub get_editpr_url
+{
+  return get_pr_url('edit', @_);
+}
+
+# Return a URL to view the given pr.  See get_pr_url().
+#
 sub get_viewpr_url
 {
-  my $pr = shift;
-  $q->url() . "?cmd=view&pr=$pr&database=$global_prefs{'database'}";
+  return get_pr_url('view', @_);
+}
+
+# Same as script_name(), but includes 'database=xxx' param.
+#
+sub get_script_name
+{
+  my $url = $q->script_name();
+  $url .= "?database=$global_prefs{'database'}"
+        if defined($global_prefs{'database'});
+  return $url;
 }
 
 # Return a link which sends email regarding the current PR.
@@ -1161,9 +1199,10 @@ sub view
   page_heading($page, "View Problem Report: $pr", 1);
 
   print $q->start_form(),
-        hidden_db(),
-	hidden_debug(),
-        $q->hidden('pr', $pr);
+    hidden_db(),
+    hidden_debug(),
+    $q->hidden('pr', $pr),
+    $q->hidden('return_url');
 
   # print 'edit' and 'view audit-trail' buttons as appropriate, mailto link
   print "<span>";
@@ -1282,11 +1321,11 @@ sub edit
         $q->hidden(-name=>'Editor',
                    -value=>$db_prefs{'user'},
                    -override=>1), "\n",
-# XXX ??? !!! FIXME
         $q->hidden(-name=>'Last-Modified',
                    -value=>$fields{$LAST_MODIFIED_FIELD},
                    -override=>1), "\n",
         $q->hidden(-name=>'pr', -value=>$pr, -override=>1),
+        $q->hidden(-name=>'return_url'),
         "<hr>\n";
 
   print "<table>\n";
@@ -1416,15 +1455,28 @@ sub debug_print_fields
 sub submitedit
 {
   my $page = 'Edit PR Results';
-  page_start_html($page);
 
   my $debug = 0;
+  my $lock_end_reached;
+
+  # Local sub to report errors while editing.
+  # This allows us to postpone calling print_header().
+  my $err_sub = sub {
+    my($err_heading, $err_text) = @_;
+    print_header();
+    page_start_html($page);
+    page_heading($page, 'Error');
+    print "<h3>$err_heading</h3>";
+    print "<p>$err_text</p>" if $err_text;
+    page_footer($page);
+    page_end_html($page);
+    return;
+  };
 
   my($pr) = $q->param('pr');
   if(!$pr)
   {
-    page_heading($page, 'Error');
-    print "<h3>You must specify a problem report number</h3>";
+    &$err_sub("You must specify a problem report number");
     return;
   }
 
@@ -1472,12 +1524,11 @@ sub submitedit
 
     if($fields{$LAST_MODIFIED_FIELD} ne $oldfields{$LAST_MODIFIED_FIELD})
     {
-      page_heading($page, 'Error');
-      print "<h3>Sorry, PR $pr has been modified since you started editing it.</h3>\n",
-            "<p>Please return to the edit form, press the Reload button, ",
-            "then make your edits again.</p>\n";
-      print "<pre>Last-Modified was    '$fields{$LAST_MODIFIED_FIELD}'\n";
-      print "Last-Modified is now '$oldfields{$LAST_MODIFIED_FIELD}'</pre>\n";
+      &$err_sub("Sorry, PR $pr has been modified since you started editing it.",
+                "Please return to the edit form, press the Reload button, " .
+                "then make your edits again.\n" .
+                "<pre>Last-Modified was    '$fields{$LAST_MODIFIED_FIELD}'\n" .
+                "Last-Modified is now '$oldfields{$LAST_MODIFIED_FIELD}'</pre>");
       last LOCKED;
     }
 
@@ -1485,8 +1536,7 @@ sub submitedit
     {
 # dtb this appears to make it impossible to edit a PR with a blank
 # Responsible field.  this might not be the right thing to do...
-      page_heading($page, 'Error');
-      print "<h3>Responsible party is '$fields{$RESPONSIBLE_FIELD}', user is '$db_prefs{'user'}'!</h3>\n";
+      &$err_sub("Responsible party is '$fields{$RESPONSIBLE_FIELD}', user is '$db_prefs{'user'}'");
       last LOCKED;
     }
 
@@ -1517,9 +1567,8 @@ sub submitedit
       {
         if($fields{$fieldname."-Changed-Why"} =~ /^\s*$/)
         {
-          page_heading($page, 'Error');
-          print "<h3>Field '$fieldname' must have a reason for change</h3>",
-          "<p>Please press the 'Back' button of you browser, correct the problem and resubmit.</p>\n";
+          &$err_sub("Field '$fieldname' must have a reason for change",
+                    "Please press the 'Back' button of you browser, correct the problem and resubmit.");
           last LOCKED;
         }
       }
@@ -1539,12 +1588,30 @@ sub submitedit
     client_cmd("edit $pr");
 	last LOCKED if ($client_would_have_exited);
     client_cmd("$newpr\n.");
-    if (! $client_would_have_exited) {
-      page_heading($page, 'PR edited');
-      print "<p>The PR has been changed.</p>";
-    }
+
+    $lock_end_reached = 1;
   }
   unlockpr($pr);
+
+  if ( (! $client_would_have_exited) && $lock_end_reached) {
+    # We print out the "Edit successful" message after unlocking the PR. If the user hits
+    # the Stop button of the browser while submitting, the web server won't terminate the
+    # script until the next time the server attempts to output something to the browser.
+    # Since this is the first output after the PR was locked, we print it after the unlocking.
+    # Let user know the edit was successful. After a 2s delay, refresh back
+    # to where the user was before the edit. Internet Explorer does not honor the
+    # HTTP Refresh header, so we have to complement the "clean" CGI.pm method
+    # with the ugly hack below, with a HTTP-EQUIV in the HEAD to make things work.
+    my $return_url = $q->param('return_url') || get_script_name();
+    my $refresh = 2;
+    print_header(-Refresh => "$refresh; URL=$return_url");
+    print "<HTML><HEAD><TITLE>$page</TITLE>"
+          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"$refresh; URL=$return_url\"></HEAD>";
+    print "\n<BODY>\n";
+    page_start_html($page);
+    page_heading($page, 'Edit successful');
+    print "<p>Page will refresh in $refresh seconds...</p>\n";
+  }
 
   page_footer($page);
   page_end_html($page);
@@ -2161,10 +2228,10 @@ sub display_query_results
     print "<tr valign=top>\n";
     my $id = shift @{$_};
 
-    print "<td nowrap><a href=\"$script_name?cmd=view&pr=$id&database=$global_prefs{'database'}\">$id</a>"; 
+    print "<td nowrap><a href=\"" . get_viewpr_url($id, 1) . "\">$id</a>"; 
     if (can_edit())
     {
-      print " <a href=\"$script_name?cmd=edit&pr=$id&database=$global_prefs{'database'}\"><font size=-1>edit</font></a>";
+      print " <a href=\"" . get_editpr_url($id, 1) . "\"><font size=-1>edit</font></a>";
     }
     print "</td>";
 
@@ -2609,6 +2676,18 @@ sub cb
     $val = site_callback($reason, @args);
   }
   $val;
+}
+
+# print_header -
+#     Print HTTP header unless it's been printed already.
+#
+sub print_header
+{
+  # Protect against multiple calls.
+  return if $print_header_done;
+  $print_header_done = 1;
+
+  print $q->header(@_);
 }
 
 # page_start_html -
@@ -3711,7 +3790,6 @@ sub main
   }
   elsif($cmd eq 'submit edit')
   {
-    print $q->header();
     initialize();
 
     # Only include Edit action if user is allowed to Edit PRs.

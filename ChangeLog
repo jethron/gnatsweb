@@ -1,26 +1,52 @@
+2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: Change the example value of $site_mail_domain from
+	@juniper.net to something nonexistent.
+
+	* Implement redirects after edits (ported from 2.7beta): 
+	
+	gnatsweb.pl (get_pr_url): New subroutine. Returns a URL which
+	will take one to the specified $pr and with a specified $cmd.
+	(get_editpr_url, get_viewpr_url): Rewrite to use get_pr_url.
+	(get_script_name): New subroutine. Same as script_name(), but
+	includes 'database=xxx' parameter.
+	(view, edit): Pass hidden variable return_url.
+	(submitedit): New local subroutine err_sub. Makes it easier to
+	postpone calling print_header. Rewrite all error messages in
+	submitedit to use this routine.
+	(submitedit): After submitting edits, users are now redirected
+	back to the page where they were before the edit.
+	(display_query_results): Change to use get_viewpr_url and
+	get_editpr_url so that we get the return_url parameter as part of
+	the URL.
+	(print_header): New subroutine. Print HTTP header unless it's been
+	printed already.
+	(main): Don't call header() before calling submitedit(). Let
+	submitedit itself take care of printing the headers it needs.
+
 2001-07-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* test.pl: Don't use 'diff -u' during 'make test'; not everyone
-	  has GNU diff. Ported from 2.7beta.
+	has GNU diff. Ported from 2.7beta.
 
         * gnatsweb.pl (decode_attachment): Fix a problem where attachments
-	  containing a double newline in the body would be truncated
-	  during decoding. Fix due to Omar Rashad.
+	containing a double newline in the body would be truncated
+	during decoding. Fix due to Omar Rashad.
 	
 	* gnatsweb.pl (parsepr): Strip leading space characters from each
-	  line of the attachments. Fixes attachment handling, which has
-	  been broken almost since GNATS 4.0 development started.
+	line of the attachments. Fixes attachment handling, which has
+	been broken almost since GNATS 4.0 development started.
 
 	* gnatsweb.pl (download_attachment): Insert a conditional to send
-          the header based on HTTP_USER_AGENT. MS Internet Explorer 5.5
-          would attempt to save downloaded attachments under the same name
-          as the Gnatsweb script file, typically gnatsweb.pl. This is
-          because MSIE handles the HTTP header "Content-Disposition:
-          attachment" wrongly. It needs "file" instead of "attachment".
+        the header based on HTTP_USER_AGENT. MS Internet Explorer 5.5
+        would attempt to save downloaded attachments under the same name
+        as the Gnatsweb script file, typically gnatsweb.pl. This is
+        because MSIE handles the HTTP header "Content-Disposition:
+        attachment" wrongly. It needs "file" instead of "attachment".
 
 	* gnatsweb.pl (submitedit): Check whether fields that are
-	  specified in dbconfig as requiring a 'Reason Changed' have the
-	  reason specified.
+	specified in dbconfig as requiring a 'Reason Changed' have the
+	reason specified.
 
 2001-07-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
