@@ -1,3 +1,10 @@
+2001-10-11  Yngve Svendsen  <yngves@gnu.org>
+
+	* gnatsweb.pl (popup_or_scrolling_menu): Use both username and
+	  full name in the Responsible dialog. 
+	- (parse_responsible): New responsible_complete hash.  Contains
+	  both username and full name.
+
 2001-09-21  Dirk Bergstrom  <dirk@juniper.net>
 
 	* gnatsweb.pl (main_page): add a '$q->' to a CGI.pm call that i

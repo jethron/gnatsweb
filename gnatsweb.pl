@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.59 2001/09/22 00:49:16 krid Exp $
+# $Id: gnatsweb.pl,v 1.60 2001/10/11 21:06:07 yngves Exp $
 #
 use strict;
 
@@ -42,7 +42,7 @@ use vars qw($suppress_main);
 # could cache all this hooey...
 use vars qw(%category_notify @submitter_id %submitter_contact
 %submitter_notify @responsible %responsible_address %category_desc
-%fielddata @fieldnames %responsible_fullname);
+%responsible_complete %fielddata @fieldnames %responsible_fullname);
 
 # the information from the user cookies.
 # db_prefs just has username & password
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.59 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.60 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -486,6 +486,9 @@ sub popup_or_scrolling_menu
   my $labels;
   if ($_[0] eq "Category") {
       $labels = \%category_desc;
+  }
+  elsif ($_[0] eq "Responsible") {
+    $labels = \%responsible_complete;
   }
 
   if ($#{$_[1]} >= $popup_menu_becomes_obnoxious)
@@ -3057,6 +3060,7 @@ sub parse_responsible
     my($person, $fullname, $address) = split(/:/);
     push(@responsible, $person);
     $responsible_fullname{$person} = $fullname;
+    $responsible_complete{$person} = $person . ' - ' . $fullname;
     $responsible_address{$person} = $address || $person;
   }
 }
