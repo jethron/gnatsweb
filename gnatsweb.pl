@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.74 2001/10/30 12:46:46 yngves Exp $
+# $Id: gnatsweb.pl,v 1.75 2001/11/01 22:58:23 krid Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.74 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.75 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1312,7 +1312,7 @@ sub view
 
   page_heading($page, "View Problem Report: $pr");
 
-  print $q->start_form(),
+  print $q->start_form(-method=>'get'),
     hidden_db(),
     hidden_debug(),
     $q->hidden('pr', $pr),
@@ -2776,7 +2776,7 @@ sub one_line_form
   my $valign = 'baseline';
   return $q->Tr({-valign=>$valign},
                 $q->td($q->b($label)),
-                $q->td($q->start_form(), hidden_debug(),
+                $q->td($q->start_form(-method=>'get'), hidden_debug(),
 		       hidden_db(), @form_body, $q->end_form()));
 }
 

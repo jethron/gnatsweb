@@ -1,3 +1,15 @@
+2001-11-01  Dirk Bergstrom  <dirk@juniper.net>
+
+	* gnatsweb.pl (one_line_form, view): Change form submission from
+	POST to GET.  Postdata expires from cache after some time (i
+	believe it's browser-dependent), and this can cause loss of data
+	in the following scenario: user clicks the create button on the
+	main page, spends half an hour entering PR data, hits submit, and
+	there's an error; user hits "back", but is told that the create
+	form is postdata, and it has expired.  all the data they entered
+	is lost, and much frustration ensues.  this can also happen with
+	editing and query submission.
+
 2001-10-30  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (get_mailto_link): Remove special handling
