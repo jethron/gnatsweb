@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.9 2001/07/15 23:12:22 yngves Exp $
+# $Id: gnatsweb.pl,v 1.10 2001/07/15 23:23:25 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.9 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.10 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2272,6 +2272,10 @@ sub display_query_results
   }
   print "</table>",
         $q->end_form();
+
+  # Provide a URL which someone can use to bookmark this query.
+  my $url = $q->self_url();
+  print $q->p(qq{<a href="$url">View for bookmarking</a>\n});
 
   # Allow the user to store this query.  Need to repeat params as hidden
   # fields so they are available to the 'store query' handler.

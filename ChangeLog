@@ -1,5 +1,9 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb-pl (display_query_results): Added a 'View for
+	bookmarking' link, which reloads the same query so that you can
+	bookmark it in your browser. Ported from 2.x branch.
+	
 	* gnatsweb.pl (submitedit): Modifying the CC list (X-GNATS-Notify
 	header) was not working if X-GNATS-Notify existed but was empty.
 	Problem turned out to be a couple of extraneous spaces in the
@@ -8,7 +12,7 @@
 	* gnatsweb.pl: Change the example value of $site_mail_domain from
 	@juniper.net to something nonexistent.
 
-	* Implement redirects after edits (ported from 2.7beta): 
+	* Implement redirects after edits (ported from 2.x branch): 
 	
 	gnatsweb.pl (get_pr_url): New subroutine. Returns a URL which
 	will take one to the specified $pr and with a specified $cmd.
@@ -32,7 +36,7 @@
 2001-07-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* test.pl: Don't use 'diff -u' during 'make test'; not everyone
-	has GNU diff. Ported from 2.7beta.
+	has GNU diff. Ported from 2.x branch.
 
         * gnatsweb.pl (decode_attachment): Fix a problem where attachments
 	containing a double newline in the body would be truncated
@@ -290,11 +294,11 @@
 	
         * gnatsweb.pl (help_page): If present, return the gnatsweb.html
 	document installed with Gnatsweb, stripped with send_html, as
-	help text. Ported from Gnatsweb 2.7 beta.
+	help text. Ported from Gnatsweb 2.x branch.
 
 	* gnatsweb.pl (send_html): New subroutine that strips off
 	everything outside <BODY> and </BODY> in an HTML document and
-	returns the contents. Ported from Gnatsweb 2.7 beta.
+	returns the contents. Ported from Gnatsweb 2.x branch.
 
         * gnatsweb.html: Clean up HTML, fix spelling, remove some <I>'s
 	and <B>'s that made the text less readable. Some slight
