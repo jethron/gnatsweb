@@ -1,5 +1,16 @@
 2001-07-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (parsepr): Strip leading space characters from each
+	  line of the attachments. Fixes attachment handling, which has
+	  been broken almost since GNATS 4.0 development started.
+
+	* gnatsweb.pl (download_attachment): Insert a conditional to send
+          the header based on HTTP_USER_AGENT. MS Internet Explorer 5.5
+          would attempt to save downloaded attachments under the same name
+          as the Gnatsweb script file, typically gnatsweb.pl. This is
+          because MSIE handles the HTTP header "Content-Disposition:
+          attachment" wrongly. It needs "file" instead of "attachment".
+
 	* gnatsweb.pl (submitedit): Check whether fields that are
 	  specified in dbconfig as requiring a 'Reason Changed' have the
 	  reason specified.

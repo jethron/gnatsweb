@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.5 2001/07/15 15:23:03 yngves Exp $
+# $Id: gnatsweb.pl,v 1.6 2001/07/15 17:55:29 yngves Exp $
 #
 use strict;
 
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.5 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.6 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -798,9 +798,15 @@ sub download_attachment
   my(%fields) = readpr($pr);
   my $array_ref = $fields{'attachments'};
   my $hash_ref = $$array_ref[$attachment_number];
+  my $disp;
+
+  # Internet Explorer 5.5 does not handle "content-disposition: attachment"
+  # in the expected way. It needs a content-disposition of "file".
+  ($ENV{'HTTP_USER_AGENT'} =~ "MSIE 5.5") ? ($disp = 'file') : ($disp = 'attachment');
+  # Now serve the attachment, with the appropriate headers.
   print $q->header(-type => 'application/octet-stream',
-                   -content_disposition => "attachment; filename=\"$$hash_ref{'filename'}\""),
-        $$hash_ref{'data'};
+                   -content_disposition => "$disp; filename=\"$$hash_ref{'filename'}\""),
+  $$hash_ref{'data'};
 }
 
 # Add the given (gnatsweb-encoded) attachment to the %fields hash.
@@ -3058,6 +3064,8 @@ sub parsepr
     foreach my $attachment (@attachments) {
       warn "att=>$attachment<=\n" if $debug;
       $any_attachments = 1;
+      # Strip leading spaces on each line of the attachment
+      $attachment =~ s/^[ \t]+//mg;
       add_decoded_attachment_to_pr(\%fields, decode_attachment($attachment));
     }
   }
