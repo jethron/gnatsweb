@@ -1,3 +1,9 @@
+2001-07-01  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (decode_attachment): Fix a problem where attachments
+	  containing a double newline in the body would be truncated
+	  during decoding.  Fix due to Omar Rashad.
+
 ==========  gnatsweb 2.8.2 released ====================================
 
 2001-06-26  Yngve Svendsen  <yngve.svendsen@clustra.com>

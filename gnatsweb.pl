@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.4 2001/07/01 17:46:36 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.5 2001/07/01 21:57:31 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -105,7 +105,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.8.2';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.4 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.5 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -251,7 +251,7 @@ sub decode_attachment
   my $hash_ref = {'original_attachment' => $att};
 
   # Split the envelope from the body.
-  my ($envelope, $body) = split(/\n\n/, $att);
+  my ($envelope, $body) = split(/\n\n/, $att, 2);
   return $hash_ref unless ($envelope && $body);
 
   # Split mbox-like headers into (header, value) pairs, with a leading
