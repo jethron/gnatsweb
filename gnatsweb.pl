@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.29 2001/11/21 12:12:44 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.30 2001/11/21 12:26:02 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -114,14 +114,13 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '2.9.3';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.29 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.30 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
 
 # where to get help -- a web site with translated info documentation
-#$gnats_info_top = 'http://www.hyperreal.org/info/gnuinfo/index?(gnats)';
-$gnats_info_top = 'http://sources.redhat.com/gnats/gnats_toc.html';
+$gnats_info_top = 'http://www.gnu.org/software/gnats/gnats_toc.html';
 
 # bits in %fieldnames has (set=yes not-set=no)
 $MULTILINE    = 1;   # whether field is multi line

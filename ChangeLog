@@ -9,6 +9,10 @@
 	  occurrences of spaces with "&nbsp;" and a space.  This makes
 	  browsers render indented code correctly.  Thanks to Brad Garcia.
 
+	* INSTALL, TROUBLESHOOTING, gnatsweb.html, gnatsweb.pl: Minor
+	  changes to account for the move of GNATS infrastructure to
+	  savannah.
+	
 2001-11-20  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (submitnewpr): We now include a Reply-To header in
