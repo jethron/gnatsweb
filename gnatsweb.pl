@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.78 2001/11/03 13:19:16 yngves Exp $
+# $Id: gnatsweb.pl,v 1.79 2001/11/19 22:12:12 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.78 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.79 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -487,6 +487,12 @@ sub print_stacktrace {
     return 'In: ' . join(' <= ', @stacktrace);
 }
 
+sub multiselect_menu
+{
+  my $size = @{$_[1]} < 4 ? @{$_[1]} : 4;
+  return $q->scrolling_list(-name=>$_[0], -values=>$_[1], -size=>$size,
+                            -multiple=>'true', -default=>$_[2]);
+}
 
 sub popup_or_scrolling_menu
 {
@@ -1019,7 +1025,7 @@ sub sendpr
 
     $field_number++;
 
-    # Get default value.
+    # Get default value(s).
     my $default = fieldinfo($_, 'default');
 
     my @values = fieldinfo($_, 'values');
@@ -1039,12 +1045,9 @@ sub sendpr
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
     {
-      my $size = @{$values[0]} < 4 ? @{$values[0]} : 4;
-      my $defaultsref = parse_multienum($fields{$_}, $_);
-      
-      print $q->scrolling_list(-name=>$_, -values=>@values, -size=>$size,
-                               -multiple=>'true', -default=>$default),
-      "</td>\n</tr>\n";
+      my $defaultsref = parse_multienum($default, $_);
+      print multiselect_menu($_, @values, $defaultsref);
+            "</td>\n</tr>\n";
     }
     elsif (fieldinfo($_, 'fieldtype') eq "multitext")
     {
@@ -1511,11 +1514,8 @@ sub edit
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
     {
-      my $size = @{$values[0]} < 4 ? @{$values[0]} : 4;
       my $defaultsref = parse_multienum($fields{$_}, $_);
-      
-      print $q->scrolling_list(-name=>$_, -values=>@values, -size=>$size,
-                               -multiple=>'true', -default=>$defaultsref),
+      print multiselect_menu($_, @values, $defaultsref);
       "</td>\n</tr>\n";
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multitext')
@@ -1781,7 +1781,7 @@ sub query_page
 
   foreach (@fieldnames) 
   {
-    if (fieldinfo($_, 'fieldtype') =~ 'enum')
+    if (fieldinfo($_, 'fieldtype') =~ /enum/)
     {
       print "<tr><td>$_:</td>\n<td>";
       my $value_list=fieldinfo($_, 'values');
@@ -3150,11 +3150,8 @@ sub unparse_multienum
   my $separator = substr $1, 0, 1;
   
   # Prepare the string of separated values.
-  foreach my $value (@values)
-  {
-    $valstring .= $value . $separator;
-  }
-  chop $valstring;  # Got one separator too many in previous loop.
+  $valstring = join($separator, @values);
+
   return $valstring;
 }
 

@@ -1,3 +1,13 @@
+2001-11-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: A bit of cleanup, based on suggestions from Dirk
+	  Bergstrom:
+	- (multiselect_menu): New subroutine.  Returns a
+	  multiselect menu.
+	- (edit, sendpr): Use it.
+	- (query_page): Use // around regexp.
+	- (unparse_multienum): Use join instead of foreach loop.
+
 2001-11-03  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Initial check-in of multienum support code.
