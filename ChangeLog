@@ -1,3 +1,9 @@
+2001-09-10  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* CUSTOMIZE.cb: Callback documentation finished.
+
+	* gnatsweb.pl (sendpr): Removed get_default_value callback hook.
+
 2001-09-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (main): Support cmd callbacks.

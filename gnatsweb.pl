@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.51 2001/09/09 21:30:35 yngves Exp $
+# $Id: gnatsweb.pl,v 1.52 2001/09/10 16:41:21 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.51 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.52 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -903,8 +903,7 @@ sub sendpr
         $q->reset(-name=>'reset')),
         "<hr>\n",
         "<table>";
-  my $def_email = $global_prefs{'email_addr'}
-        || cb('get_default_value', 'email') || '';
+  my $def_email = $global_prefs{'email_addr'} || '';
   print "<tr>\n<td width=\"20%\"><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'email',
                       -default=>$def_email,
