@@ -3,7 +3,7 @@
 # gnats-test.pl -
 #      Test code for gnats-lib.pl
 #
-# $Id: test.pl,v 1.3 2001/07/15 20:08:49 yngves Exp $
+# $Id: test.pl,v 1.4 2001/08/16 22:19:00 yngves Exp $
 
 #-----------------------------------------------------------------------------
 # test harness setup
@@ -74,7 +74,8 @@ exit $errors if $errors;
 #     Simple query.  Results used for parsepr/unparsepr test
 
 $test = 'query';
-@query_results = client_cmd("sql2");
+client_cmd("qfmt sql2");
+@query_results = client_cmd("quer");
 sum($test, $#query_results + 1);
 
 #-----------------------------------------------------------------------------
@@ -103,7 +104,8 @@ foreach my $mypr (@query_results) {
     print LOG "test: $test\n";
     my %fields = readpr($mypr);
     my $reconstructed_pr = unparsepr('test', %fields);
-    my @pr_lines = client_cmd("full $mypr");
+    client_cmd("qfmt full");    
+    my @pr_lines = client_cmd("quer $mypr");
     my $orig_pr = join("\n", @pr_lines);
     my $ok = 1;
     if ($orig_pr ne $reconstructed_pr) {

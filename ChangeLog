@@ -1,3 +1,8 @@
+2001-08-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* test.pl: Change query commands to work with gnatsd v4 syntax.
+	  Testing now runs, but fails on parse/unparse. May need a rewrite.
+
 2001-08-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Make the $suppress_main variable global - it has to
