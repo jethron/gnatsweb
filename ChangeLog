@@ -1,3 +1,8 @@
+2001-09-21  Dirk Bergstrom  <dirk@juniper.net>
+
+	* gnatsweb.pl (main_page): add a '$q->' to a CGI.pm call that i
+	missed on 2001-09-6.
+
 2001-09-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Various very minor changes to get rid of strict

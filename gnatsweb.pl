@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.58 2001/09/12 12:37:38 yngves Exp $
+# $Id: gnatsweb.pl,v 1.59 2001/09/22 00:49:16 krid Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.58 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.59 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2747,7 +2747,7 @@ sub main_page
   if ($site_gnatsweb_server_auth)
   {
     print one_line_form('Change Database:',
-		        scrolling_list(-name=>'new_db',
+		        $q->scrolling_list(-name=>'new_db',
                                -values=>$global_list_of_dbs,
                                -multiple=>0,
 			       -size=>1),
