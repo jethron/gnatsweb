@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.37 2001/08/23 00:00:19 yngves Exp $
+# $Id: gnatsweb.pl,v 1.38 2001/09/06 23:57:23 krid Exp $
 #
 use strict;
 
@@ -20,7 +20,7 @@ $site_button_foreground $site_button_background $site_stylesheet
 $popup_menu_becomes_obnoxious $scrolling_menu_default_size
 $site_background $use_temp_db_prefs_cookie $global_cookie_expires
 $global_cookie_path $textwidth $site_allow_remote_debug
-$attachment_delimiter $gnats_info_top);
+$attachment_delimiter $gnats_info_top %site_pr_submission_address);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -108,6 +108,14 @@ $no_create_without_access = '';
 # you must put the '@' sign at the beginning of the string
 $site_mail_domain = '@yourdomain.here';
 
+# hash of addresses that your site uses for submission of PRs
+# if this is defined for a given database, the edit and view pages
+# will include a link "submit a follup by email" -- a mailto: this
+# address and the Reply-To address of the PR.
+#%site_pr_submission_address = ('default'  => 'bugs@example.com',
+#			        'other_db' => 'other-bugs@example.com');
+%site_pr_submission_address = ();
+
 # the maximum size posting we'll accept
 $site_post_max = 1024 * 1024;
 
@@ -190,7 +198,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.37 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.38 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1175,7 +1183,10 @@ sub get_script_name
   return $url;
 }
 
-# Return a link which sends email regarding the current PR.
+# Return links which send email regarding the current PR.
+# first link goes to intereted parties, second link goes to
+# PR submission address and Reply-To (ie. it gets tacked on to
+# the audit trail).
 sub get_mailto_link
 {
   my($pr,%fields) = @_;
@@ -1194,8 +1205,16 @@ sub get_mailto_link
     $body =~ s/$ampsand/%2526/g ;
   }
 
-  return "<a href=\"mailto:$mailto?Subject=$subject&Body=$body\">"
-        . "send email to interested parties</a>\n";
+  my $reply = "<a href=\"mailto:$mailto?Subject=$subject&Body=$body\">" .
+    "send email to interested parties</a>\n";
+
+  if (defined($site_pr_submission_address{ $global_prefs{'database'} })) {
+      # include a link to email followup
+      $reply .= "or <a href=\"mailto:$site_pr_submission_address{ $global_prefs{'database'} },$fields{'Reply-To'}" .
+	"?subject=$subject\">send email followup to audit-trail</a>\n";
+  }
+
+  return $reply;
 }
 
 sub view

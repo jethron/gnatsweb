@@ -1,3 +1,12 @@
+2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
+
+	* gnatsweb.pl (get_mailto_link): Added a new config parameter,
+	%site_pr_submission_address.  If set for the current database,
+	get_mailto_link() adds a mailto: link ("submit followup via
+	email") that goes to the local PR submission address and the PR's
+	Reply-To address.  The subject is set so that the message gets
+	tacked on to the PR's audit trail.
+
 2001-09-02  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* test.pl: Remove parse/unparse tests.  These would be very hard
