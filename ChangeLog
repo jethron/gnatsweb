@@ -1,5 +1,8 @@
 2001-08-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (parse_categories): No longer exclude 'pending' from
+	  the category search list. This restriction made little sense.
+
 	* gnatsweb.pl: Move the initial declaraion of $GNATS_VERS from the
 	  sub initialize to the outermost block so that main_page can
 	  access it.

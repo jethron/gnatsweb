@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.33 2001/08/19 18:37:59 yngves Exp $
+# $Id: gnatsweb.pl,v 1.34 2001/08/19 19:09:35 yngves Exp $
 #
 use strict;
 
@@ -190,7 +190,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.33 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.34 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2976,8 +2976,6 @@ sub parse_categories
   {
     my($cat, $desc, $resp, $notify) = split(/:/);
     $category_desc{$cat} = $cat . ' - ' . $desc;
-    # Exclude administrative category 'pending'.
-    next if($cat eq 'pending');
     push(@category, $cat);
     $category_notify{$cat} = $notify;
   }
