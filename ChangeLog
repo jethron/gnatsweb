@@ -1,5 +1,9 @@
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl (datemenu, edit): Removed datemenu(), and the one
+	(unreachable) reference to it.  It was unused, and probably
+	justifiably so, given the robust date parsing abilities in gnatsd.
+
 	* gnatsweb.pl (display_query_results): Strip empty params out of
 	$url for the "View for bookmarking" link.
 
