@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.7 2001/09/08 15:18:56 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.8 2001/09/10 09:11:04 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -108,7 +108,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.0';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.7 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.8 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -2290,7 +2290,7 @@ EOF
   my $banner_fontsize2 = "font-size: 8pt; ";
 
   my($row, $row2, $banner);
-  my $url = "$script_name";
+  my $url = $sn;
   $url .= "?database=$global_prefs{'database'}"
         if defined($global_prefs{'database'});
 
