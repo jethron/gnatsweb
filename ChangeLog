@@ -1,5 +1,10 @@
 2002-10-25  Yngve Svendsen  <yngve.svendsen@sun.com>
 
+	* gnatsweb.pl (submitnewpr): Remove return statement -- the call
+	  client_cmd("$text.") will exit after leaving an error message
+	  because $client_would_have_exited has not been set to 1.
+	  Spotted and fixed by Lars Henriksen.
+	
 	* gnatsweb.pl (edit, sendpr, view): Get rid of the blank row after
 	"Reporter's E-mail". Takes up space and separating mail headers
 	and GNATS fields has no meaning for users of the interface.
