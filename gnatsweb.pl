@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.10 2001/10/05 21:12:11 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.11 2001/10/05 21:21:25 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -108,7 +108,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.10 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.11 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -1763,7 +1763,7 @@ sub display_query_results
     @sorted_prs = sort by_field @presplit_prs;
   }
 
-  print "\n<table border=1>\n";
+  print "\n<table border=1 cellspacing=0 cellpadding=1>\n";
 
   # Print table header which allows sorting by some columns.
   # While printing the headers, temporarily override the 'sortby' param

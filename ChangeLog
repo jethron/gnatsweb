@@ -1,5 +1,8 @@
 2001-10-05  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (display_query_results): Cosmetics -- use
+	  cellspacing 0 in query results table.
+
 	* gnatsweb.pl (sendpr, edit, query_page, parse_categories,
 	  parse_responsible): We now use both the category name and
 	  description and the responsible name and full name in dialogs on
