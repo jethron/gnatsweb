@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.118 2002/11/23 21:32:37 yngves Exp $
+# $Id: gnatsweb.pl,v 1.119 2002/11/25 22:31:13 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.4';
-my $REVISION = (split(/ /, '$Revision: 1.118 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.119 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3552,7 +3552,7 @@ sub unparsepr
     my $attachment_data = $$hash_ref{'original_attachment'};
     # Deleted attachments leave empty hashes behind.
     next unless defined($attachment_data);
-    $fields{$UNFORMATTED_FIELD} .= $attachment_delimiter . $attachment_data;
+    $fields{$UNFORMATTED_FIELD} .= $attachment_delimiter . $attachment_data . "\n";
   }
   warn "unparsepr 2 =>$fields{$UNFORMATTED_FIELD}<=\n" if $debug;
 
