@@ -1,5 +1,10 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: (page_heading): Set the width of the table
+	containing the page heading and database, username and access
+	level to 100%. Opera would display a too narrow table when the
+	width wasn't explicitly set.
+
 	* gnatsweb.pl (main): Add an explicit link to the automatic
         redirection page. Fix due to Mark Kuchel. Ported from 2.x branch.
 

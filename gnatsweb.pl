@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.13 2001/07/15 23:53:52 yngves Exp $
+# $Id: gnatsweb.pl,v 1.14 2001/07/15 23:59:20 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.13 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.14 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2839,7 +2839,7 @@ sub page_heading
     $rightcol = '&nbsp;';
   }
 
-  print $q->table($q->Tr($q->td({-nowrap}, $q->h1({-style=>'font-weight: normal'}, $leftcol)),
+  print $q->table({-width=>'100%'}, $q->Tr($q->td({-nowrap}, $q->h1({-style=>'font-weight: normal'}, $leftcol)),
                          # this column serves as empty expandable filler
                          $q->td({-width=>'100%'}, '&nbsp;'),
                          $q->td({-nowrap}, $rightcol)));
