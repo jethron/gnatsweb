@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.81 2001/11/21 12:53:56 yngves Exp $
+# $Id: gnatsweb.pl,v 1.82 2001/11/29 19:00:10 yngves Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.81 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.82 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1054,7 +1054,7 @@ sub sendpr
     elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
     {
       my $defaultsref = parse_multienum($default, $_);
-      print multiselect_menu($_, @values, $defaultsref);
+      print multiselect_menu($_, @values, $defaultsref),
             "</td>\n</tr>\n";
     }
     elsif (fieldinfo($_, 'fieldtype') eq "multitext")
@@ -1526,7 +1526,7 @@ sub edit
     elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
     {
       my $defaultsref = parse_multienum($fields{$_}, $_);
-      print multiselect_menu($_, @values, $defaultsref);
+      print multiselect_menu($_, @values, $defaultsref),
       "</td>\n</tr>\n";
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multitext')

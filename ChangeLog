@@ -1,3 +1,8 @@
+2001-11-29  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (sendpr, edit): Fix syntax error that prevented
+	  table cell and row end tags from being printed.
+
 2001-11-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* CUSTOMIZING.vars, TROUBLESHOOTING, INSTALL, gnatsweb.html,
