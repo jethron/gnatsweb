@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.26 2001/11/20 20:14:27 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.27 2001/11/20 20:29:17 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.3-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.26 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.27 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -743,7 +743,7 @@ EOT
   # Return the user to the page they were viewing when they pressed
   # 'create'.
   my $return_url = $q->param('return_url') || get_script_name();
-  my $refresh = 2;
+  my $refresh = 5;
   print_header(-Refresh => "$refresh; URL=$return_url",
                -cookie => create_global_cookie());
   # Workaround for MSIE:
@@ -766,6 +766,8 @@ your report to be processed.  When it is, you will receive
 an automated message about it, containing the Problem Report
 number, and the developer who has been assigned to
 investigate the problem.</p>";
+
+  print "<p>Page will refresh in $refresh seconds...</p>\n";
 
   page_footer($page);
   page_end_html($page);

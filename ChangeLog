@@ -1,7 +1,10 @@
 2001-11-20  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
-	* gnatsweb.pl: Added redirect after a new PR is submitted (this
-	  proved to be surprisingly hard):
+	* gnatsweb.pl (submitnewpr): Tell user that the page will refresh.
+	  Set refresh delay to 5 seconds.
+
+	* gnatsweb.pl: Add redirect after a new PR is submitted (this
+	  turned out to be surprisingly hard):
 	- (sendpr): Pass the return_url parameter through to the results
 	  page.
 	- (submitnewpr): Postpone call to page_start_html until we're sure
