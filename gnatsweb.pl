@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.38 2001/09/06 23:57:23 krid Exp $
+# $Id: gnatsweb.pl,v 1.39 2001/09/07 01:53:22 krid Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.38 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.39 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2335,6 +2335,10 @@ sub display_query_results
 
   # Provide a URL which someone can use to bookmark this query.
   my $url = $q->self_url();
+  # strip empty params out of $url.  in a gnats db with many
+  # fields, the url query-string will become very long.  this is a
+  # problem, since IE5 truncates query-strings at ~2048 characters.
+  $url =~ s/\w+=;//g;
   print $q->p(qq{<a href="$url">View for bookmarking</a>\n});
 
   # Allow the user to store this query.  Need to repeat params as hidden
@@ -2382,18 +2386,34 @@ sub store_query
   my(@cookie_names) = $q->cookie();
   if (@cookie_names >= 20) {
     error_page('Cannot store query -- too many cookies',
-               "Gnatsweb cannot store the query as another cookie because"
+               "Gnatsweb cannot store this query as another cookie because"
                . "there already are "
                . scalar(@cookie_names)
                . " cookies being passed to gnatsweb.  There is a maximum"
                . " of 20 cookies per server or domain as specified in"
-               . " http://home.netscape.com/newsref/std/cookie_spec.html");
+               . " <a href=\"http://home.netscape.com/newsref/std/cookie_spec.html\">"
+               . "http://home.netscape.com/newsref/std/cookie_spec.html</a>");
     exit();
   }
 
   # Don't save certain params.
   $q->delete('cmd');
   my $query_string = $q->query_string();
+
+  # strip empty params out of $query_string.  in a gnats db with many
+  # fields, the query-string will become very long, and may exceed the
+  # 4K limit for cookies.
+  $query_string =~ s/\w+=;//g;
+
+  if (length($query_string . $global_cookie_path . "gnatsweb-query-$queryname") > 4050) {
+    # this cookie is going to be longer than 4K, so we'll have to punt
+    error_page('Cannot store query -- cookie too large',
+               "Gnatsweb cannot store this query as a cookie because"
+               . " it would exceed the maximum of 4K per cookie, as specified in"
+               . " <a href=\"http://home.netscape.com/newsref/std/cookie_spec.html\">"
+               . "http://home.netscape.com/newsref/std/cookie_spec.html</a>");
+  exit();
+  }
 
   # Have to generate the cookie before printing the header.
   my $new_cookie = $q->cookie(-name => "gnatsweb-query-$queryname",

@@ -1,5 +1,13 @@
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl (display_query_results): Strip empty params out of
+	$url for the "View for bookmarking" link.
+
+	* gnatsweb.pl (store_query): Strip empty params out of
+	$query_string before building cookie, to help keep it under the 4K
+	limit.  Check (approx) length of cookie, error if it looks like
+	it's going to be over 4K.
+
 	* gnatsweb.pl (get_mailto_link): Added a new config parameter,
 	%site_pr_submission_address.  If set for the current database,
 	get_mailto_link() adds a mailto: link ("submit followup via
