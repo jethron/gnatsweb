@@ -19,7 +19,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb-site-example.pl,v 1.6 2001/10/17 21:25:38 yngves Exp $
+# $Id: gnatsweb-site-example.pl,v 1.7 2002/07/26 14:14:40 yngves Exp $
 #
 
 # GNATS host.
@@ -128,7 +128,7 @@ sub site_callback {
                                                  'State','Arrival-Date'
                                                  ]);
             client_cmd("rset");
-            client_cmd('qfmt "%s|%d|%s|%d|%d|%{%Y-%m-%d %H:%M:%S %Z}D" ' . 
+            client_cmd('qfmt "%s^_%d^_%s^_%d^_%d^_%{%Y-%m-%d %H:%M:%S %Z}D" ' . 
                        'builtinfield:Number Category Synopsis Responsible State Arrival-Date');
 			client_cmd("expr State~\"open\"");
             my(@query_results) = client_cmd("quer");
@@ -151,7 +151,7 @@ sub site_callback {
                                                  'State','Arrival-Date'
                                                  ]);
             client_cmd("rset");
-            client_cmd('qfmt "%s|%d|%s|%d|%d|%{%Y-%m-%d %H:%M:%S %Z}D" ' . 
+            client_cmd('qfmt "%s^_%d^_%s^_%d^_%d^_%{%Y-%m-%d %H:%M:%S %Z}D" ' . 
                        'builtinfield:Number Category Synopsis Responsible State Arrival-Date');
 			client_cmd("expr ((! builtinfield:State[type]=\"closed\"))");
 			my(@query_results) = client_cmd("quer");

@@ -1,3 +1,9 @@
+2002-07-26  Yngve Svendsen  <yngvesv@math.ntnu.no>
+
+	* gnatsweb-site-example.pl (site_callback): Change qfmt field
+	separators in accordance with the new usage of octal charcter 037
+	as field separator.
+
 2002-06-04  Dirk Bergstrom  <dirk@juniper.net>
 
 	* gnatsweb.pl (mark_urls): Changed the regexes so it no longer
