@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.19 2001/10/20 22:39:21 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.20 2001/10/20 22:40:22 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.19 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.20 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -497,7 +497,7 @@ sub sendpr
   # &submitnewpr.
   unshift(@responsible, '<default>');
 
-  print multipart_form_start(-name=>'editPrForm'), "\n",
+  print multipart_form_start(-name=>'sendPrForm'), "\n",
         hidden_db(),
 	$q->p($q->submit('cmd', 'submit'),
 	" or ",
