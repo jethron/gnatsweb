@@ -1,3 +1,10 @@
+2001-10-05  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (sendpr, edit, query_page, parse_categories,
+	  parse_responsible): We now use both the category name and
+	  description and the responsible name and full name in dialogs on
+	  the create, edit and query pages.  Thanks to Glenn Henshaw.
+
 2001-09-24  Franz Sirl  <Franz.Sirl-kernel@lauterbach.com>
 	
 	* gnatsweb.pl: Spaces in HREFs must be encoded.

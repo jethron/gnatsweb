@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.9 2001/09/25 13:45:45 gerald Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.10 2001/10/05 21:12:11 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -107,8 +107,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.9.0';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.9 $ '))[1];
+$VERSION = '2.9.1-dev';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.10 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -472,13 +472,36 @@ sub sendpr
 
     if ($fieldnames{$_} & $ENUM)
     {
-      print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
-            $intro,
-            $q->popup_menu(-name=>$_,
-                           -values=>\@$lc_fieldname,
-                           -default=>$default);
-      print "</td>\n</tr>\n";
+      if ($lc_fieldname eq "category")
+      {
+        print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
+        $intro,
+        $q->popup_menu(-name=>$_,
+                       -values=>\@$lc_fieldname,
+                       -labels=>\%category_desc,
+                       -default=>$default);
+        print "</td>\n</tr>\n";
+      }
+      elsif ($lc_fieldname eq "responsible")
+      {
+        print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
+        $intro,
+        $q->popup_menu(-name=>$_,
+                       -values=>\@$lc_fieldname,
+                       -labels=>\%responsible_fullname,
+                       -default=>$fields{$_});
+        print "</td>\n</tr>\n";
+      } else
+      {  
+        print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
+        $intro,
+        $q->popup_menu(-name=>$_,
+                       -values=>\@$lc_fieldname,
+                       -default=>$default);
+        print "</td>\n</tr>\n";
+      }
     }
+
     elsif ($fieldnames{$_} & $MULTILINE)
     {
       my $rows = 4;
@@ -908,12 +931,36 @@ sub edit
     {
       my @values = cb('edit_pr', $fields{'Category'}, $lc_fieldname);
       @values = @$lc_fieldname unless (defined($values[0]));
-      print "<tr>\n<td><b>$_:</b></td>\n<td>",
-            $intro,
-            $q->popup_menu(-name=>$_,
-                           -values=>\@values,
-                           -default=>$fields{$_});
-      print "</td>\n</tr>\n";
+      if ($lc_fieldname eq "category")
+      {
+        print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
+        $intro,
+        $q->popup_menu(-name=>$_,
+                       -values=>\@values,
+                       -labels=>\%category_desc,
+                       -default=>$fields{$_});
+        print "</td>\n</tr>\n";
+        print "</td>\n</tr>\n";
+      }
+      elsif ($lc_fieldname eq "responsible")
+      {
+        print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
+        $intro,
+        $q->popup_menu(-name=>$_,
+                       -values=>\@values,
+                       -labels=>\%responsible_fullname,
+                       -default=>$fields{$_});
+        print "</td>\n</tr>\n";
+      }
+      else
+      {  
+        print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
+        $intro,
+        $q->popup_menu(-name=>$_,
+                       -values=>\@$lc_fieldname,
+                       -default=>$fields{$_});
+        print "</td>\n</tr>\n";
+      }
     }
     elsif ($fieldnames{$_} && ($fieldnames{$_} & $MULTILINE))
     {
@@ -1283,15 +1330,16 @@ sub query_page
   page_heading($page, 'Query Problem Reports', 1);
   print_stored_queries();
   print $q->start_form(),
-        hidden_db(),
-	$q->submit('cmd', 'submit query'),
-        "<hr>",
-	"<table>\n",
-	"<tr>\n<td>Category:</td>\n<td>",
-	$q->popup_menu(-name=>'category',
-		       -values=>\@category,
-		       -default=>$category[0]),
-	"</td>\n</tr>\n<tr>\n<td>Severity:</td>\n<td>",
+  hidden_db(),
+  $q->submit('cmd', 'submit query'),
+  "<hr>",
+  "<table>\n",
+  "<tr>\n<td>Category:</td>\n<td>",
+  $q->popup_menu(-name=>'category',
+                 -values=>\@category,
+                 -labels=>\%category_desc,
+                 -default=>$category[0]),
+  "</td>\n</tr>\n<tr>\n<td>Severity:</td>\n<td>",
 	$q->popup_menu(-name=>'severity',
 	               -values=>\@severity,
 		       -default=>$severity[0]),
@@ -1302,6 +1350,7 @@ sub query_page
 	"</td>\n</tr>\n<tr>\n<td>Responsible:</td>\n<td>",
 	$q->popup_menu(-name=>'responsible',
 		       -values=>\@responsible,
+               -labels=>\%responsible_fullname,
 		       -default=>$responsible[0]),
 	"</td>\n</tr>\n<tr>\n<td>State:</td>\n<td>",
 	$q->popup_menu(-name=>'state',
@@ -2444,6 +2493,7 @@ sub parse_categories
   @category = ("all");
   %category_notify = ();
   %category_responsible = ();
+  %category_desc = ();
 
   foreach $_ (sort @lines)
   {
@@ -2453,6 +2503,7 @@ sub parse_categories
     push(@category, $cat);
     $category_responsible{$cat} = $resp;
     $category_notify{$cat} = $notify;
+    $category_desc{$cat} = $cat . ' - ' . $desc;
   }
 }
 
@@ -2490,7 +2541,7 @@ sub parse_responsible
   {
     my($person, $fullname, $address) = split(/:/);
     push(@responsible, $person);
-    $responsible_fullname{$person} = $fullname;
+    $responsible_fullname{$person} = $person . ' - ' . $fullname;
     $responsible_address{$person} = $address || $person;
   }
 }
