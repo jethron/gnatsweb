@@ -1,11 +1,11 @@
-#!/usr/bin/perl -w
+#!/Usr/bin/perl -w
 #
 # Gnatsweb - web front-end to gnats
 #
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.54 2001/09/12 10:36:15 yngves Exp $
+# $Id: gnatsweb.pl,v 1.55 2001/09/12 11:21:39 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.54 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.55 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2305,12 +2305,10 @@ sub display_query_results
       # map them back into strings.
       if ($fieldtypes[$whichfield] eq 'enum')
       {
-                                my $enumvals = fieldinfo($ufields[$whichfield], 'values');
-                                $fieldcontents = $$enumvals[$fieldcontents - 1] || 'invalid';
+        my $enumvals = fieldinfo($ufields[$whichfield], 'values');
+        $fieldcontents = $$enumvals[$fieldcontents - 1] || 'invalid';
       }
       $fieldcontents = $q->escapeHTML($fieldcontents);
-#dtb took out the extra call to escapeHTML, which seemed totally unnecessary
-#      $fieldcontents = nonempty($q->escapeHTML($fieldcontents));
       $fieldcontents = nonempty($fieldcontents);
 
       if ($ufields[$whichfield] =~ /responsible/i) {

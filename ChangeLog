@@ -1,5 +1,9 @@
 2001-09-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb-site-example.pl: Fix problems with 'open' and 'not
+	  closed' examples by switching to custom query format instead of
+	  sql2.
+
 	* CUSTOMIZE.cb, CUSTOMIZE.vars: Update in accordance with the
 	  changes below.  Make layout a smidgen clearer.
 
@@ -9,7 +13,7 @@
 
 	* gnatsweb.pl (login_page): Add a callback which allows printing
 	  of a welcome message on the login page.
-	- (gnatsweb-site-example.pl): Use it.
+	- gnatsweb-site-example.pl: Use it.
 
 2001-09-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
 

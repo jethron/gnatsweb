@@ -2,7 +2,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site-example.pl,v 1.4 2001/09/12 10:36:15 yngves Exp $
+# $Id: gnatsweb-site-example.pl,v 1.5 2001/09/12 11:21:39 yngves Exp $
 
 # GNATS host.
 $site_gnats_host = 'localhost';
@@ -106,18 +106,15 @@ sub site_callback {
             my $heading = 'Query Results';
             page_start_html($page);
             page_heading($page, $heading);
-            $q->param(-name=>'columns',-values=>["Category","Synopsis",
-                "Confidential","Severity","Priority","Responsible","State",
-                "Class","Submitter-Id","Arrival-Date","Originator","Release",
-                "Last-Modified","Closed-Date","Quarter","Keywords","Date-Required"
+            $q->param(-name=>'columns',-values=>['Category','Synopsis','Responsible',
+                                                 'State','Arrival-Date'
                                                  ]);
             client_cmd("rset");
-            client_cmd("qfmt sql2");
+            client_cmd('qfmt "%s|%d|%s|%d|%d|%{%Y-%m-%d %H:%M:%S %Z}D" ' . 
+                       'builtinfield:Number Category Synopsis Responsible State Arrival-Date');
 			client_cmd("expr State~\"open\"");
-
             my(@query_results) = client_cmd("quer");
             display_query_results(@query_results);
-
             page_footer($page);
             page_end_html($page);
             exit;
@@ -132,18 +129,15 @@ sub site_callback {
 			my $heading = 'Query Results';
 			page_start_html($page);
 			page_heading($page, $heading);
-            $q->param(-name=>'columns',-values=>["Category","Synopsis",
-                "Confidential","Severity","Priority","Responsible","State",
-                "Class","Submitter-Id","Arrival-Date","Originator","Release",
-                "Last-Modified","Closed-Date","Quarter","Keywords","Date-Required"
+            $q->param(-name=>'columns',-values=>['Category','Synopsis','Responsible',
+                                                 'State','Arrival-Date'
                                                  ]);
-			client_cmd("rset");
-			client_cmd("qfmt sql2");
+            client_cmd("rset");
+            client_cmd('qfmt "%s|%d|%s|%d|%d|%{%Y-%m-%d %H:%M:%S %Z}D" ' . 
+                       'builtinfield:Number Category Synopsis Responsible State Arrival-Date');
 			client_cmd("expr ((! builtinfield:State[type]=\"closed\"))");
-			
 			my(@query_results) = client_cmd("quer");
 			display_query_results(@query_results);
-			
 			page_footer($page);
 			page_end_html($page);
 			exit;
