@@ -1,3 +1,9 @@
+2001-11-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (query): Support queries on Submitter-ID.
+	- (parse_submitters): Construct $submitter_fullname for use on the
+	  query page.
+
 2001-11-03  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (delete_stored_query): Use refresh, not redirect,

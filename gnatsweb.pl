@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.23 2001/11/03 11:50:03 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.24 2001/11/15 00:08:52 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -112,8 +112,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.9.3-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.23 $ '))[1];
+$VERSION = '2.9.1';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.24 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -795,8 +795,19 @@ sub get_mailto_link
 {
   my($pr,%fields) = @_;
   my $mailto  = $q->escape(scalar(interested_parties($pr, 1, %fields)));
-  my $subject = $q->escape("Re: $fields{'Category'}/$pr: $fields{'Synopsis'}");
+  my $subject = $q->escape("Re: $fields{'Category'}/$pr");
   my $body    = $q->escape(get_viewpr_url($pr));
+
+  # MSIE users fork Outlook and Outlook Express,
+  # they need semicolons and the &'s used to view-pr need more quoting
+  if ($ENV{'HTTP_USER_AGENT'} =~ /MSIE/)
+  {
+    my $ecomma     = $q->escape(",");
+    my $esemicolon = $q->escape(";");
+    my $ampsand    = $q->escape("&");
+    $mailto =~ s/$ecomma/$esemicolon/g ;
+    $body =~ s/$ampsand/%2526/g ;
+  }
 
   return "<a href=\"mailto:$mailto?Subject=$subject&Body=$body\">"
         . "send email to interested parties</a>\n";
@@ -1409,6 +1420,11 @@ sub query_page
 		       -values=>\@responsible,
                -labels=>\%responsible_fullname,
 		       -default=>$responsible[0]),
+    "</td>\n</tr>\n<tr>\n<td>Submitter-ID:</td>\n<td>",
+    $q->popup_menu(-name=>'submitter_id',
+               -values=>\@submitter_id,
+               -labels=>\%submitter_fullname,
+               -default=>$submitter_id[0]),
 	"</td>\n</tr>\n<tr>\n<td>State:</td>\n<td>",
 	$q->popup_menu(-name=>'state',
 		       -values=>\@state,
@@ -2123,12 +2139,8 @@ sub delete_stored_query
 
     # Return the user to the page they were viewing when they pressed
     # 'delete stored query'.
-    my $return_url = $q->param('return_url') || get_script_name();
-    print $q->header(-Refresh => "0; URL=$return_url",
-                     -cookie => $expire_cookies);
-    # Workaround for MSIE:
-    print "<HTML><HEAD><TITLE></TITLE>"
-          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"0; URL=$return_url\"></HEAD>";
+    print $q->redirect(-cookie => $expire_cookies,
+                       -location => $q->param('return_url'));
   }
 }
 
@@ -2600,6 +2612,7 @@ sub parse_submitters
     my($submitter, $full_name, $type, $response_time, $contact, $notify)
           = split(/:/);
     push(@submitter_id, $submitter);
+    $submitter_fullname{$submitter} = $submitter . ' - ' . $full_name;
     $submitter_contact{$submitter} = $contact;
     $submitter_notify{$submitter} = $notify;
   }
