@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.29 2001/08/18 15:32:51 yngves Exp $
+# $Id: gnatsweb.pl,v 1.30 2001/08/18 15:57:13 yngves Exp $
 #
 use strict;
 
@@ -178,7 +178,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.29 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.30 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1686,7 +1686,7 @@ sub query_page
       push (@lcfields, field2param ($_));
     }
   }
-  my(@columns) = split(' ', $global_prefs{'columns'});
+  my(@columns) = split(' ', $global_prefs{'columns'} || '');
   @columns = @lcfields unless @columns;
   print $q->scrolling_list(-name=>'columns',
                            -values=>\@lcfields,
@@ -2086,10 +2086,10 @@ sub submitquery
 
   $format .= "\" ".${NUMBER_FIELD}." ".join (" ", @ucfields);
 
-  client_cmd("expr $expr");
+  client_cmd("expr $expr") if $expr;
   client_cmd("qfmt $format");
 
-  my(@query_results) = client_cmd ("quer");
+  my(@query_results) = client_cmd("quer");
 
   display_query_results(@query_results);
   page_footer($page);

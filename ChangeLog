@@ -1,5 +1,13 @@
 2001-08-18  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitquery): Make issuing of the client command
+	  EXPR conditional.  Certain slightly unusual queries
+	  would result in the client command EXPR being sent with no
+	  parameter, generating a gnatsd error.
+
+	* gnatsweb.pl (query_page): Avoid use strict-related warning if
+	  $global_prefs{'columns'} was undefined.
+
 	* gnatsweb.pl (print_stored_queries): Filter out stored queries
 	  for other databases than the current one.  Change due to
 	  Paul-Andre Panon.
@@ -7,7 +15,7 @@
 2001-08-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* test.pl: Change query commands to work with gnatsd v4 syntax.
-	  Testing now runs, but fails on parse/unparse. May need a rewrite.
+	  Testing now runs, but fails on parse/unparse.  May need a rewrite.
 
 2001-08-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
