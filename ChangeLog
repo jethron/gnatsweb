@@ -1,5 +1,15 @@
 2001-07-18  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (view, edit): Removed the check for non-digit
+	characters introduced below. It is no longer needed since we now
+	treat CODE_NO_PRS_MATCHED as an error.
+
+	* gnatsweb.pl (store_query): Add checking of query name before we
+	attempt to store it. According to
+	http://home.netscape.com/newsref/std/cookie_spec.html, cookie
+	names must not contain commas, semicolons or spaces, and they must
+	not be blank.
+
 	* gnatsweb.pl: New variables $print_header_done,
 	$page_start_html_done and $page_heading_done to be used to
 	ensure that we don't print headers, headings and banners twice.

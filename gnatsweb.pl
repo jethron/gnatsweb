@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.19 2001/07/17 23:17:00 yngves Exp $
+# $Id: gnatsweb.pl,v 1.20 2001/07/18 08:32:25 yngves Exp $
 #
 use strict;
 
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.19 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.20 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1194,13 +1194,6 @@ sub view
     return;
   }
 
-  if($pr =~ /\D/)
-  {
-    page_heading($page, 'Error');
-    print "<h3>Invalid PR number</h3>";
-    return;
-  }
-
   # %fields must be 'local' to be available to site callback
   local(%fields) = readpr($pr);
 
@@ -1317,13 +1310,6 @@ sub edit
   {
     page_heading($page, 'Error');
     print "<h3>You must specify a problem report number</h3>";
-    return;
-  }
-
-  if($pr =~ /\D/)
-  {
-    page_heading($page, 'Error');
-    print "<h3>Invalid PR number</h3>";
     return;
   }
 
@@ -2329,7 +2315,13 @@ sub store_query
 {
   my $debug = 0;
   my $queryname = $q->param('queryname');
-
+  if (!$queryname || ($queryname =~ /[;|,|\s]+/) ) {
+    error_page('Illegal query name',
+               "You tried to store the query with an illegal name. "
+               . "Legal names are not blank and do not contain the symbols "
+               . "';' (semicolon), ',' (comma) or the space character.");
+    exit();
+  }
   # First make sure we don't already have too many cookies.
   # See http://home.netscape.com/newsref/std/cookie_spec.html for
   # limitations -- 20 cookies; 4k per cookie.
