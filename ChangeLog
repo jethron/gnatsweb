@@ -1,5 +1,10 @@
 2001-09-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* NEWS: Updated for version 2.9.0.
+
+	* Makefile: Update tarball target to no longer be Sente-specific
+	  and to accomodate the NEWS file.
+
 	* gnatsweb.pl: Change $VERSION to 2.9.0.
 
 	* gnats.pm (get_reply): Make the error text for CODE_GNATS_LOCKED
