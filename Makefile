@@ -1,19 +1,20 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.4 2001/09/08 23:54:16 yngves Exp $
+# $Id: Makefile,v 1.5 2001/09/09 11:59:02 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site.pl
 OTHER_FILES =	ChangeLog INSTALL Makefile README TODO \
 		test.pl gnatsweb.html gnatsweb-site-sente.pl
 INSTALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
+TARBALL_ALL =   $(INSTALL_CGI) $(OTHER_FILES)
 PERL =		perl
 
 default:
 	@echo "usage:"
 	@echo
 	@echo '    make test'
-	@echo '    make install CGI_DIR=/home/httpd/cgi-bin'
+	@echo '    make install CGI_DIR=/usr/local/apache/cgi-bin'
 	@echo
 	@false
 
@@ -24,7 +25,7 @@ install:
 	if [ -z "$(CGI_DIR)" ]; then \
 		echo 'The CGI_DIR macro is required:'; \
 		echo ''; \
-		echo '    make install CGI_DIR=/home/httpd/cgi-bin'; \
+		echo '    make install CGI_DIR=/usr/local/apache/cgi-bin'; \
 		echo ''; \
 		exit 1; \
 	else \
@@ -42,7 +43,7 @@ VERSION := $(shell $(PERL) -e '$$suppress_main=1; do "gnatsweb.pl"; print $$VERS
 REMOVE_PRIVATE_STUFF = $(PERL) -p -i -e 'undef $$_ if /EXCLUDE THIS LINE/;'
 
 no-debug-statements:
-	if egrep -s 'debug = 1' gnatsweb.pl; then \
+	if egrep -s '$$debug = 1' gnatsweb.pl; then \
 		echo '*** get rid of those debugging stmts, bonehead ***'; \
 		exit 1; \
 	else :; \
@@ -51,16 +52,14 @@ no-debug-statements:
 tarball: no-debug-statements
 	rm -rf gnatsweb-$(VERSION)
 	mkdir gnatsweb-$(VERSION)
-	tar -cvf - $(INSTALL_CGI) $(OTHER_FILES) \
+	tar -cvf - $(TARBALL_ALL) \
 		| (cd gnatsweb-$(VERSION); tar xf -)
 	$(REMOVE_PRIVATE_STUFF) gnatsweb-$(VERSION)/gnatsweb-site-sente.pl
-	tar -czf $$HOME/gnatsweb-$(VERSION).tar.gz gnatsweb-$(VERSION)
+	tar -cf - gnatsweb-$(VERSION) | gzip > $$HOME/gnatsweb-$(VERSION).tar.gz 
 	rm -rf gnatsweb-$(VERSION)
-	ncftpput -f ~/.ncftp/ftp.senteinc.com /public_ftp/gnatsweb \
-		$$HOME/gnatsweb-$(VERSION).tar.gz
 	@echo
-	@echo release is at:
-	@echo "  ftp://ftp.senteinc.com/gnatsweb/gnatsweb-$(VERSION).tar.gz"
+	@echo release is ready as:
+	@echo "  gnatsweb-$(VERSION).tar.gz"
 	@echo
 
 contrib: no-debug-statements test

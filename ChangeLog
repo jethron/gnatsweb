@@ -1,5 +1,10 @@
 2001-09-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* Makefile (tarball, default, no-debug-statements): Misc. fixes.
+
+	* gnatsweb.pl: $VERSION now global, so that we can use it in the
+	  Makefile.
+
 	* gnatsweb.pl (client_init): Trap attempts to use a nonexisting
 	$site_gnats_host.
 

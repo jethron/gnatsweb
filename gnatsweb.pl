@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.48 2001/09/08 23:54:16 yngves Exp $
+# $Id: gnatsweb.pl,v 1.49 2001/09/09 11:59:02 yngves Exp $
 #
 use strict;
 
@@ -20,7 +20,8 @@ $site_button_foreground $site_button_background $site_stylesheet
 $popup_menu_becomes_obnoxious $scrolling_menu_default_size
 $site_background $use_temp_db_prefs_cookie $global_cookie_expires
 $global_cookie_path $textwidth $site_allow_remote_debug
-$attachment_delimiter $gnats_info_top %site_pr_submission_address);
+$attachment_delimiter $gnats_info_top %site_pr_submission_address
+$VERSION);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -197,8 +198,8 @@ use Socket;
 use IO::Handle;
 
 # Version number + RCS revision number
-my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.48 $ '))[1];
+$VERSION = '3.98';
+my $REVISION = (split(/ /, '$Revision: 1.49 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
