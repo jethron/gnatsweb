@@ -1,3 +1,23 @@
+==========  Gnatsweb 4.0 released ======================================
+
+2003-07-29  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* Makefile: update OTHER_FILES and INSTALL_CGI.
+
+	* README: Emphasize that Gnatsweb 4.0 needs GNATS 4.  Be specific
+	about CGI.pm versions.  Fix typos.  Change 2002 to 2003 in the
+	copyright notice -- there were no official releases in 2002.
+
+	* gnatsweb-site-example.pl, test.pl: Change 2002 to 2003 in the
+        copyright notice -- there were no official releases in 2002.
+
+	* gnatsweb.pl: Change 2002 to 2003 in the copyright notice --
+	there were no official releases in 2002.  Change $VERSION to 4.00.
+
+	* NEWS: Add.
+
+	* BETA, TODO: Remove.
+	
 2003-05-06  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl (edit): Change check for whether field value is a

@@ -1,6 +1,6 @@
 # Makefile for Gnatsweb
 #
-# Copyright 1998, 1999, 2001, 2002
+# Copyright 1998, 1999, 2001, 2003
 # - The Free Software Foundation Inc.
 #
 # This file is part of GNU Gnatsweb 
@@ -20,13 +20,13 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: Makefile,v 1.11 2002/11/23 21:32:37 yngves Exp $
+# $Id: Makefile,v 1.11.2.1 2003/07/29 12:24:22 yngves Exp $
 #
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site.pl gnatsweb.html
-OTHER_FILES =	BETA COPYING ChangeLog CUSTOMIZE CUSTOMIZE.cb CUSTOMIZE.vars \
-		INSTALL Makefile README TODO TROUBLESHOOTING test.pl \
+OTHER_FILES =	COPYING ChangeLog CUSTOMIZE CUSTOMIZE.cb CUSTOMIZE.vars \
+		INSTALL NEWS Makefile README TROUBLESHOOTING test.pl \
 		gnatsweb-site-example.pl 
 INSTALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
 TARBALL_ALL =   $(INSTALL_CGI) $(OTHER_FILES)

@@ -1,3 +1,25 @@
+July 29, 2003           Gnatsweb 4.00
+
+This is the final release of Gnatsweb 4.00.  This release has its
+roots in Gnatsweb 2.x, but has been almost completely rewritten to
+support GNATS 4.0.  Visually, it is similar to the later Gnatsweb 2.x
+releases, but almost everything has changed under the hood.  We do not
+list all the changes from 2.x here -- suffice it to say that virtually
+every feature of GNATS 4.0 is supported.  For reference as to what
+changed during the 4.0 beta series, we include the contents of the
+former BETA file below.
+
+The most inportant changes from beta 4:
+- The value of the Submitter-Id field is now made persistent by using
+the value for this field that is stored in the global cookie when
+setting up the Create PR page.
+- Fixed a bug where Audit-Trail entries were being added even though
+no audited fields had changed.  This had to do with whitespace being
+added to certain fields on edits.
+- mailto:-URLs should work a tad better in the Opera web
+browser/e-mail client.
+
+
 November 23, 2002           Gnatsweb 3.99.4 (4.0 beta 4)
 
 Almost a year since the last beta.  We are still waiting for GNATS 4.0
@@ -47,3 +69,4 @@ This version has one major limitation -- it does not support GNATS 4
 MultiEnum fields.  This should not be a serious problem for most
 sites, since no fields in the default GNATS 4 configuration are of
 this type.  Support for MultiEnum fields is coming in the next beta.
+
