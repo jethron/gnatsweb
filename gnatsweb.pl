@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.115 2002/10/27 22:33:18 yngves Exp $
+# $Id: gnatsweb.pl,v 1.116 2002/10/31 22:47:00 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.115 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.116 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -473,6 +473,8 @@ sub get_reply
     elsif($state == $CODE_NO_PRS_MATCHED)
     {
       gerror("Return code: $state - $text");
+      page_footer('Error');
+      page_end_html('Error');
       client_exit();
       push(@rettext, $text);
     }
@@ -488,6 +490,8 @@ sub get_reply
       }
       gerror("Return code: $state - $text");
       warn("gnatsweb: gnatsd error $state-$text; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
+      page_footer('Error');
+      page_end_html('Error');
       client_exit();
       push(@rettext, $text);
     }
@@ -1386,8 +1390,7 @@ sub view
 
   if(!$pr)
   {
-    page_heading($page, 'Error');
-    print "<h3>You must specify a problem report number</h3>";
+    error_page("You must specify a problem report number");
     return;
   }
 
@@ -1509,8 +1512,7 @@ sub edit
 
   if(!$pr)
   {
-    page_heading($page, 'Error');
-    print "<h3>You must specify a problem report number</h3>";
+    error_page("You must specify a problem report number");
     return;
   }
 
@@ -2694,10 +2696,7 @@ sub submit_stored_query
   }
   if ($err)
   {
-    print_header(),
-          $q->start_html('Error'),
-          $q->h3($err),
-          $q->end_html();
+    error_page($err);
   }
   else
   {
@@ -2740,10 +2739,7 @@ sub delete_stored_query
   }
   if ($err)
   {
-    print_header(),
-          $q->start_html('Error'),
-          $q->h3($err),
-          $q->end_html();
+    error_page($err);
   }
   else
   {

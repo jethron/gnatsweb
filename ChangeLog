@@ -1,3 +1,13 @@
+2002-10-31  Yngve Svendsen  <yngve.scary@trick.or.treat>
+
+	* gnatsweb.pl (view, edit, submit_stored_query,
+	delete_stored_query): Call error_page() instead of printing out
+	errors ourselves.  The stored query error printing didn't even
+	work at all.
+
+	* gnatsweb.pl (get_reply): Call page_footer and page_end_html
+	after calls to gerror().  Fixes PR 399.
+
 2002-10-29  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.html: Mention that required fields on the Create PR
