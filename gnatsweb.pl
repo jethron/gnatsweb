@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.45 2001/09/07 18:44:16 krid Exp $
+# $Id: gnatsweb.pl,v 1.46 2001/09/07 18:59:17 krid Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.45 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.46 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1165,8 +1165,14 @@ sub get_script_name
 # the audit trail).
 sub get_mailto_link
 {
+  my $sub_mailto;
   my($pr,%fields) = @_;
-  my $mailto  = $q->escape(scalar(interested_parties($pr, %fields)));
+  my $int_mailto  = $q->escape(scalar(interested_parties($pr, %fields)));
+  if (defined($site_pr_submission_address{ $global_prefs{'database'} }))
+  {
+    $sub_mailto  = $q->escape($site_pr_submission_address{$global_prefs{'database'}} .
+			      ',' . $fields{'Reply-To'});
+  }
   my $subject = $q->escape("Re: $fields{$CATEGORY_FIELD}/$pr");
   my $body    = $q->escape(get_viewpr_url($pr));
 
@@ -1177,16 +1183,17 @@ sub get_mailto_link
     my $ecomma     = $q->escape(",");
     my $esemicolon = $q->escape(";");
     my $ampsand    = $q->escape("&");
-    $mailto =~ s/$ecomma/$esemicolon/g ;
+    $int_mailto =~ s/$ecomma/$esemicolon/g ;
+    $sub_mailto =~ s/$ecomma/$esemicolon/g ;
     $body =~ s/$ampsand/%2526/g ;
   }
 
-  my $reply = "<a href=\"mailto:$mailto?Subject=$subject&Body=$body\">" .
+  my $reply = "<a href=\"mailto:$int_mailto?Subject=$subject&Body=$body\">" .
     "send email to interested parties</a>\n";
 
-  if (defined($site_pr_submission_address{ $global_prefs{'database'} })) {
+  if ($sub_mailto) {
       # include a link to email followup
-      $reply .= "or <a href=\"mailto:$site_pr_submission_address{ $global_prefs{'database'} },$fields{'Reply-To'}" .
+      $reply .= "or <a href=\"mailto:$sub_mailto" .
 	"?subject=$subject\">send email followup to audit-trail</a>\n";
   }
 

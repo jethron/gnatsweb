@@ -1,5 +1,8 @@
 2001-09-07  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl (get_mailto_link): rewritten to properly html-escape
+	the followup mailto: link contents.
+
 	* gnatsweb.pl (help_page): Changed bare calls to p() & a() to
 	$q->p() style calls.  Missed these yesterday.
 
