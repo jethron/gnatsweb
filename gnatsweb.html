@@ -24,7 +24,11 @@
 		<LI><A HREF="#qmatches">Query Results Page</A></LI> 
 	 </UL> 
 	 <P> For more information about GNATS, see the
-		<A HREF="http://www.gnu.org/software/gnats/">GNATS home page</A>. </P><HR> 
+		<A HREF="http://www.gnu.org/software/gnats/">GNATS home page</A>.</P>
+	 <P>Please note that newer versions of GNATS allows a great degree of
+		customization, such as addition of custom fields, etc. This help file describes
+		default installations of Gnatsweb and for customized installtions, it may not
+		be accurate.</P><HR> 
 	 <H2><A NAME="login">Login Page</A></H2> 
 	 <P>The login page is used to login to the GNATS system. The first time
 		Gnatsweb is used, this page is presented. After the first time, the
@@ -118,7 +122,7 @@
 			 responsible for the problem category.</DD> 
 		  <DT><B>Priority:</B> (combobox)</DT> 
 		  <DD>Like severity, this is merely a guess at the priority level of the
-			 problem.</DD>
+			 problem.</DD> 
 		  <DT><B>Quarter:</B> (textbox)</DT> 
 		  <DD>What quarter the PR falls into.</DD> 
 		  <DT><B>Class:</B> (combobox)</DT> 
@@ -141,7 +145,7 @@
 			 better.</DD> 
 		  <DT><B>Description:</B> (multi-line textbox)</DT> 
 		  <DD>A full description of the problem. Good descriptions become good
-			 solutions. Bad descriptions make problems hard to solve.</DD>
+			 solutions. Bad descriptions make problems hard to solve.</DD> 
 		  <DT><B>File Attachments:</B> (textbox and button)</DT> 
 		  <DD>Used for uploading a file to the GNATS database together with the
 			 PR. Text files, pictures, anything that is relevant for the problem.</DD> 
@@ -229,34 +233,45 @@
 			 HREF="#qmatches">Query Results Page</A>. This selects a previously stored
 			 query. If no queries have been stored, this field is not displayed.</DD> 
 		  <DT><B>Category:</B> (combobox)</DT> 
-		  <DD>This will select <I>all</I> or a specific category to search.</DD> 
+		  <DD>This will select <I>any</I> or a specific category to search.</DD> 
 		  <DT><B>Severity:</B> (combobox)</DT> 
-		  <DD>This will select <I>all</I> or a specific severity to search.</DD> 
+		  <DD>This will select <I>any</I> or a specific severity to search.</DD> 
 		  <DT><B>Priority:</B> (combobox)</DT> 
-		  <DD>This will select <I>all</I> or a specific priority to search.</DD> 
+		  <DD>This will select <I>any</I> or a specific priority to search.</DD> 
 		  <DT><B>Responsible:</B> (combobox)</DT> 
-		  <DD>This will select <I>all</I> or a specific responsible to
+		  <DD>This will select <I>any</I> or a specific responsible to
 			 search.</DD> 
 		  <DT><B>State:</B> (combobox)</DT> 
-		  <DD>This will select <I>all</I> or a specific state to search.</DD> 
+		  <DD>This will select <I>any</I> or a specific state to search.</DD> 
 		  <DT><B>Ignore Closed</B> (checkbox)</DT> 
 		  <DD>This selects whether or not to ignore closed problem reports
 			 (ignore is on by default).</DD> 
 		  <DT><B>Class:</B> (combobox)</DT> 
-		  <DD>This will select <I>all</I> or a specific class to search.</DD> 
+		  <DD>This will select <I>any</I> or a specific class to search.</DD>
+		  <DT><B>Submitter-Id:</B> (combobox)</DT> 
+		  <DD>This will select <I>any</I> or a specific submitter-id to
+			 search.</DD>
+		  <DT><B>Originated by You</B> (checkbox)</DT> 
+		  <DD>Allows you to limit queries to reports originated by yourself. Note
+			 that Originator and Submitter-Id are different fields.</DD> 
 		  <DT><B>Synopsis Search:</B> (textbox)</DT> 
 		  <DD>This will search the synopsis field for the text entered.</DD> 
 		  <DT><B>Multi-line Text Search:</B> </DT> 
-		  <DD>This will search all the multi-line text fields for the text
+		  <DD>This will search any the multi-line text fields for the text
 			 entered.</DD> 
 		  <DT><B>Column Display:</B> (multi-select listbox)</DT> 
 		  <DD>This selects the columns to be displayed in the query results
 			 table. The selection is stored by the web browser, so the next time a query is
 			 requested, the columns selected for the previous query will be selected by
 			 default.</DD>
-		  <DT><B>Display Current Date</B> (checkbox)</DT>
-		  <DD>This selects whether or not to display the current date and time on the
-	              query results page. (This is on by default).</DD>
+		  <DT><B>Sort By:</B> (combobox)</DT> 
+		  <DD>Selects which field to sort search results by.</DD> 
+		  <DT><B>Reverse Order:</B> (checkbox)</DT> 
+		  <DD>Allows you to reverse the sort order. Highest-numbered PRs first,
+			 for instance.</DD> 
+		  <DT><B>Display: Current Date</B> (checkbox)</DT> 
+		  <DD>This selects whether or not to display the current date and time on
+			 the query results page. (This is on by default).</DD> 
 		  <DT><B>Submit query</B> (button)</DT> 
 		  <DD>This submits the query and the <A HREF="#qmatches">Query Results
 			 Page</A> is displayed.</DD> 
@@ -335,10 +350,10 @@
 		all closed problem reports.</P> 
 	 <H3>Display</H3> 
 	 <P>This sub-section is a multi-select listbox that is used to set the
-		displayable columns in the <A HREF="#qmatches">Query Results Page</A>.</P>
-         <P>Below this is a checkbox entitled "Display Current Date". This checkbox controls
-		whether or not the current date will be displayed on the query results page.
-		(This is on by default).</P><HR>
+		displayable columns in the <A HREF="#qmatches">Query Results Page</A>.</P> 
+	 <P>Below this is a row entitled "Display". The checkbox "Current Date" in
+		this row controls whether or not the current date will be displayed on the
+		query results page. (This is on by default).</P><HR> 
 	 <H2><A NAME="qmatches">Query Results Page</A></H2> 
 	 <P>The problem report table displayed shows the problem report numbers as
 		links to the <A HREF="#view">View Problem Report Page</A>. In order to sort the
@@ -346,7 +361,7 @@
 	 <P>Near the bottom of the page is a link marked "View for bookmarking".
 		Normally, specific Gnatsweb pages can't be bookmarked, but by clicking on this
 		link and using the bookmark function of your browser, you can get a bookmark
-		for this particular page.</P>
+		for this particular page.</P> 
 	 <P>Below the bookmarking link is a text entry field and a button to store a
 		query selection. Stored queries are accessible from the <A HREF="#query">Query
 		Problem Reports Page</A> or the <A HREF="#advquery">Advanced Query Problem

@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.103 2002/10/11 23:05:00 yngves Exp $
+# $Id: gnatsweb.pl,v 1.104 2002/10/12 11:10:31 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.103 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.104 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1818,7 +1818,7 @@ sub query_page
   {
     if (fieldinfo($_, 'fieldtype') =~ /enum/)
     {
-      print "<tr><td>$_:</td>\n<td>";
+      print "<tr><td valign=top>$_:</td>\n<td>";
       my $value_list=fieldinfo($_, 'values');
       my @values=('any', @$value_list);
       if (fieldinfo($_, 'fieldtype') eq 'enum')
@@ -1831,21 +1831,25 @@ sub query_page
         print $q->scrolling_list(-name=>$_, -values=>\@values, -size=>$size,
                                  -multiple=>'true', -defaults=>$values[0]);
       }
-      print "</td>\n</tr>\n";
+      if ($_ eq $STATE_FIELD)
+      {
+        print "<br />",
+              $q->checkbox_group(-name=>'ignoreclosed',
+                                 -values=>['Ignore Closed'],
+                                 -defaults=>['Ignore Closed']);
+      }
+      elsif ($_ eq $SUBMITTER_ID_FIELD)
+      {
+        print "<br />",
+              $q->checkbox_group(-name=>'originatedbyme',
+                                 -values=>['Originated by You'],
+                                 -defaults=>[]);
+      }
+      "</td>\n</tr>\n";
     }
   }
   
   print
-        "<tr><td></td><td>",
-        $q->checkbox_group(-name=>'ignoreclosed',
-                       -values=>['Ignore Closed'],
-                       -defaults=>['Ignore Closed']),
-        "</td>\n</tr>\n",
-        "<tr><td></td><td>",
-        $q->checkbox_group(-name=>'originatedbyme',
-                       -values=>['Originated by You'],
-                       -defaults=>[]),
-        "</td>\n</tr>\n",
         "<tr>\n<td>$SYNOPSIS_FIELD Search:</td>\n<td>",
         $q->textfield(-name=>$SYNOPSIS_FIELD,-size=>25),
         "</td>\n</tr>\n",
@@ -1883,13 +1887,14 @@ sub query_page
                            -size=>1),
         "<br />",
         $q->checkbox_group(-name=>'reversesort',
-                           -values=>['Descending Order'],
+                           -values=>['Reverse Order'],
                            -defaults=>[]),
-        "</td>\n</tr>\n",
-        "<tr>\n<td></td>\n<td>",
+        "</td>\n</tr>\n";
+
+  print "<tr valign=top>\n<td>Display:</td>\n<td>",
         $q->checkbox_group(-name=>'displaydate',
-               -values=>['Display Current Date'],
-               -defaults=>['Display Current Date']),
+               -values=>['Current Date'],
+               -defaults=>['Current Date']),
         "</td>\n</tr>\n",
         "</table>\n",
         "<hr>\n",
@@ -2051,15 +2056,15 @@ sub advanced_query_page
                            -size=>1),
         "<br />",
         $q->checkbox_group(-name=>'reversesort',
-                           -values=>['Descending Order'],
+                           -values=>['Reverse Order'],
                            -defaults=>[]),
-        "</td>\n</tr>\n",
-        "<tr>\n<td colspan=2>\n",
+        "</td>\n</tr>\n";
+  print "<tr valign=top>\n<td>Display:</td>\n<td>",
         $q->checkbox_group(-name=>'displaydate',
-               -values=>['Display Current Date'],
-               -defaults=>['Display Current Date']),
+                           -values=>['Current Date'],
+                           -defaults=>['Current Date']),
         "</td>\n</tr>\n",
-    "</td>\n</tr>\n</table>\n";
+        "</td>\n</tr>\n</table>\n";
   print "<div>&nbsp;</div>\n";
   ### Wrapup
 

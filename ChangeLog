@@ -1,5 +1,17 @@
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.html: Change the description of the Query Page to match
+	  the new layout and describe a few previously left-out fields.
+
+	* gnatsweb.pl (query_page): Place the "Originated by You" and
+	  "Ignore Closed" checkboxes together with the Submitter-Id and
+	  State listboxes resp.  Use valign=top in the left-column cells.
+	  Change the placement of the "Display Current Date" checkbox.
+	  Change the designation "Descending Order" to "Reverse Order".
+	- (advanced_query_page): Change the placement of the "Display
+	  Current Date" checkbox.  Change the designation "Descending
+	  Order" to "Reverse Order".
+
 	* gnatsweb.pl (get_mailto_link): Quote the URL in the body twice
 	  for all non-Netscape browsers.
 
