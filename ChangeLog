@@ -1,5 +1,7 @@
 2001-09-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: $global_cookie_expires was being defined twice.
+
 	* Makefile (tarball, default, no-debug-statements): Misc. fixes.
 
 	* gnatsweb.pl: $VERSION now global, so that we can use it in the
