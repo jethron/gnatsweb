@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.18 2001/07/16 13:56:56 yngves Exp $
+# $Id: gnatsweb.pl,v 1.19 2001/07/17 23:17:00 yngves Exp $
 #
 use strict;
 
@@ -27,9 +27,6 @@ $client_cmd_debug $reply_debug $access_level);
 # these vars are used for error handling in communications
 # with gnatsd
 use vars qw($client_would_have_exited $suppress_client_exit);
-
-# internal status variables
-use vars qw($print_header_done);
 
 # global variables containing most of the info from the gnats-adm
 # directory.  these should probably be rolled into one giant hash.
@@ -174,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.18 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.19 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -267,10 +264,20 @@ my $CODE_FILE_ERROR = 640;
 
 $| = 1; # flush output after each print
 
+# A couple of internal status variables:
+# Have the HTTP header, start_html, heading already been printed?
+my $print_header_done = 0;
+my $page_start_html_done = 0;
+my $page_heading_done = 0;
+
 sub gerror
 {
   my($text) = @_;
-  print "<h2>Error:</h2>\n<b>$text\n</b>\n";
+  my $page = 'Error';
+  print_header();
+  page_start_html($page);
+  page_heading($page, 'Error');
+  print "<p>$text\n</p>\n";
 }
 
 # Close the client socket and exit.  The exit can be suppressed by:
@@ -391,7 +398,9 @@ sub get_reply
     }
     elsif($state == $CODE_NO_PRS_MATCHED)
     {
-      # nothing
+      gerror("Return code: $state - $text");
+      client_exit();
+      push(@rettext, $text);
     }
     elsif($state >= 400 && $state <= 799)
     {
@@ -403,7 +412,7 @@ sub get_reply
 	    $text = " Access denied (login again & check usercode/password)";
        }
       }
-      gerror("Return code:$state - $text");
+      gerror("Return code: $state - $text");
       warn("gnatsweb: gnatsd error $state-$text; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
       client_exit();
       push(@rettext, $text);
@@ -436,7 +445,7 @@ sub print_stacktrace {
 sub popup_or_scrolling_menu
 {
   my $size=$_[3];
-  if (defined $size)
+  if (!(defined $size))
   {
     $size = $scrolling_menu_default_size;
    }
@@ -807,7 +816,7 @@ sub download_attachment
   # in the expected way. It needs a content-disposition of "file".
   ($ENV{'HTTP_USER_AGENT'} =~ "MSIE 5.5") ? ($disp = 'file') : ($disp = 'attachment');
   # Now serve the attachment, with the appropriate headers.
-  print $q->header(-type => 'application/octet-stream',
+  print_header(-type => 'application/octet-stream',
                    -content_disposition => "$disp; filename=\"$$hash_ref{'filename'}\""),
   $$hash_ref{'data'};
 }
@@ -1318,9 +1327,9 @@ sub edit
     return;
   }
 
-  page_heading($page, "Edit Problem Report: $pr", 1);
-
   my(%fields) = readpr($pr);
+
+  page_heading($page, "Edit Problem Report: $pr", 1);
 
   # Trim Responsible for compatibility. XXX ??? !!! FIXME
   $fields{$RESPONSIBLE_FIELD} = trim_responsible($fields{$RESPONSIBLE_FIELD});
@@ -2345,7 +2354,7 @@ sub store_query
                               -value => $query_string,
                               -path => $global_cookie_path,
                               -expires => '+10y');
-  print $q->header(-cookie => $new_cookie);
+  print_header(-cookie => $new_cookie);
 
   # Now print the page.
   my $page = 'Query Saved';
@@ -2431,7 +2440,7 @@ sub submit_stored_query
   }
   if ($err)
   {
-    print $q->header(),
+    print_header(),
           $q->start_html('Error'),
           $q->h3($err),
           $q->end_html();
@@ -2444,7 +2453,7 @@ sub submit_stored_query
           . '&' . $query_string;
     if ($debug)
     {
-      print $q->header(),
+      print_header(),
             $q->start_html(),
             $q->pre("debug: query_url: $query_url\n");
     }
@@ -2477,7 +2486,7 @@ sub delete_stored_query
   }
   if ($err)
   {
-    print $q->header(),
+    print_header(),
           $q->start_html('Error'),
           $q->h3($err),
           $q->end_html();
@@ -2752,6 +2761,10 @@ sub page_start_html
   my $title = shift;
   my $debug = 0;
 
+  # Protect against multiple calls.
+  return if $page_start_html_done;
+  $page_start_html_done = 1;
+
   # Allow site callback to override html.
   my $html = cb('page_start_html', $title);
   if ($html)
@@ -2836,6 +2849,10 @@ sub page_start_html
 sub page_heading
 {
   my($title, $heading, $display_user_info) = @_;
+
+  # Protect against multiple calls.
+  return if $page_heading_done;
+  $page_heading_done = 1;
 
   # Allow site callback to override html.
   my $html = cb('page_heading', $title, $heading);
@@ -3441,7 +3458,7 @@ sub change_database
     $global_prefs{'database'} = $q->param('new_db');
     my $global_cookie = create_global_cookie();
     my $url = $q->url();
-    print $q->header(-Refresh => "0; URL=$url",
+    print_header(-Refresh => "0; URL=$url",
                      -cookie => [$global_cookie]),
           $q->start_html();
     print $q->h3("hold on...redirecting"),
@@ -3461,7 +3478,7 @@ sub cmd_login {
 	    if ($user =~ /\s/) {
 		$user = $user . ' (contains whitespace)';
 	    }
-	    print $q->header();
+	    print_header();
 	    login_page(undef, 'Invalid User Name: "'.$user.'", please log in again');
 	    exit();
 	}
@@ -3486,7 +3503,7 @@ sub cmd_login {
     #print $q->redirect(-location => $url,
     #                   -cookie => [$global_cookie, $db_cookie]);
     # So, this is sort of a lame replacement; a zero-delay refresh.
-    print $q->header(-Refresh => "0; URL=$url",
+    print_header(-Refresh => "0; URL=$url",
                      -cookie => [$global_cookie, $db_cookie, $expire_old_cookie]),
           $q->start_html();
     my $debug = 0;
@@ -3701,7 +3718,7 @@ sub main
   $q = new CGI;
   if ($q->cgi_error())
   {
-    print $q->header(-status=>$q->cgi_error());
+    print_header(-status=>$q->cgi_error());
           $q->start_html('Error');
     page_heading('Initialization failed', 'Error');
     print $q->h3('Request not processed: ', $q->cgi_error());
@@ -3734,7 +3751,7 @@ sub main
   {
     # We don't have username/password/database; give login page then
     # redirect to the url they really want (self_url).
-    print $q->header();
+    print_header();
     login_page($q->self_url());
     exit();
   }
@@ -3768,7 +3785,7 @@ sub main
   elsif($cmd eq 'login again')
   {
     # User is specifically requesting to login again.
-    print $q->header();
+    print_header();
     login_page();
     exit();
   }
@@ -3776,7 +3793,7 @@ sub main
   {
     # User is submitting a new PR.  Store cookie because email address may
     # have changed.  This facilitates entering bugs the next time.
-    print $q->header(-cookie => create_global_cookie());
+    print_header(-cookie => create_global_cookie());
     initialize();
 
     # Only include Create action if user is allowed to create PRs.
@@ -3790,7 +3807,7 @@ sub main
   {
     # User is querying.  Store cookie because column display list may
     # have changed.
-    print $q->header(-cookie => create_global_cookie());
+    print_header(-cookie => create_global_cookie());
     initialize();
     submitquery();
     exit();
@@ -3804,7 +3821,7 @@ sub main
   }
   elsif($cmd eq 'create')
   {
-    print $q->header();
+    print_header();
     initialize();
 
     # Only include Create action if user is allowed to create PRs.
@@ -3815,19 +3832,19 @@ sub main
   }
   elsif($cmd eq 'view')
   {
-    print $q->header();
+    print_header();
     initialize();
     view(0);
   }
   elsif($cmd eq 'view audit-trail')
   {
-    print $q->header();
+    print_header();
     initialize();
     view(1);
   }
   elsif($cmd eq 'edit')
   {
-    print $q->header();
+    print_header();
     initialize();
 
     # Only include Edit action if user is allowed to Edit PRs.
@@ -3846,31 +3863,31 @@ sub main
   }
   elsif($cmd eq 'query')
   {
-    print $q->header();
+    print_header();
     initialize();
     query_page();
   }
   elsif($cmd eq 'advanced query')
   {
-    print $q->header();
+    print_header();
     initialize();
     advanced_query_page();
   }
   elsif($cmd eq 'store query')
   {
-    print $q->header();
+    print_header();
     initialize();
     store_query();
   }
   elsif($cmd eq 'help')
   {
-    print $q->header();
+    print_header();
     initialize();
     help_page();
   }
   else
   {
-    print $q->header();
+    print_header();
     initialize();
     main_page();
   }

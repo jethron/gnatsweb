@@ -1,3 +1,21 @@
+2001-07-18  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: New variables $print_header_done,
+	$page_start_html_done and $page_heading_done to be used to
+	ensure that we don't print headers, headings and banners twice.
+	(print_header, page_start_html, page_heading): Use these
+	variables.
+	- All direct calls to CGI.pm's header function replaced by calls
+	  to print_header.
+	- (gerror): Rewritten to output headers, heading and banner.
+	- (get_reply): We now treat the return code CODE_NO_PRS_MATCHED as
+	  an error. Otherwise, users would be able to edit nonexistent
+	  PRs. This has the unfortunate side-effect of outputting an error
+	  when there are no matches to a query, but I consider that a
+	  small price to pay. Tweaked error code formatting.
+	- (popup_or_scrolling_menu): Inserted missing '!' in if statement.
+	- (edit): Switched order of page_heading and readpr.
+
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (page_heading): Use -nowrap=>'1' instead of plain
