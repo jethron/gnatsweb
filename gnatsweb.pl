@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.57 2001/09/12 11:47:56 yngves Exp $
+# $Id: gnatsweb.pl,v 1.58 2001/09/12 12:37:38 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.57 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.58 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1050,7 +1050,7 @@ sub submitnewpr
   foreach $key ($q->param)
   {
     my $val = $q->param($key);
-    if(fieldinfo ($key, 'fieldtype') eq 'multitext')
+    if((fieldinfo ($key, 'fieldtype') || '') eq 'multitext')
     {
       $val = fix_multiline_val($val);
     }
@@ -1163,12 +1163,12 @@ sub get_script_name
 }
 
 # Return links which send email regarding the current PR.
-# first link goes to intereted parties, second link goes to
+# first link goes to interested parties, second link goes to
 # PR submission address and Reply-To (ie. it gets tacked on to
 # the audit trail).
 sub get_mailto_link
 {
-  my $sub_mailto;
+  my $sub_mailto = '';
   my($pr,%fields) = @_;
   my $int_mailto  = $q->escape(scalar(interested_parties($pr, %fields)));
   if (defined($site_pr_submission_address{ $global_prefs{'database'} }))
@@ -2277,7 +2277,7 @@ sub display_query_results
 		       @presplit_prs);
   } else {
     # sort alphabetically
-    @sorted_prs = sort({$a->[$sortbyfieldnum] cmp $b->[$sortbyfieldnum]}
+    @sorted_prs = sort({($a->[$sortbyfieldnum] || '') cmp ($b->[$sortbyfieldnum] ||'')}
 		       @presplit_prs);
 
   }

@@ -1,5 +1,8 @@
 2001-09-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: Various very minor changes to get rid of strict
+	  warnings.
+
 	* gnatsweb-site-example.pl: Fix problems with 'open' and 'not
 	  closed' examples by switching to custom query format instead of
 	  sql2.
