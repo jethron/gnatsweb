@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.25 2001/08/08 09:13:06 yngves Exp $
+# $Id: gnatsweb.pl,v 1.26 2001/08/08 11:53:24 yngves Exp $
 #
 use strict;
 
@@ -76,17 +76,17 @@ $site_gnats_port = 1529;
 # have the web server do authentication (against an htpasswd file,
 # LDAP server, or some third-party system).  this will set the
 # REMOTE_USER environment variable with the correct user id.  with
-# this switch set, the "login again" button is replaced by a "change
+# this switch set, the "logout" button is replaced by a "change
 # database" button.
 $site_gnatsweb_server_auth = 0;
 
-# or does it merely ignore the gnats password?
-# the gnats network mode is quite cavalier about passwords, and some
-# sites may elect not to use gnats passwords.  if so, there's no point
-# in gnatsweb asking for them.  if this switch is set, the "login again"
-# page does not prompt for a password.
-# this means that anyone can pretend to be anyone, but since the gnats
-# command line tools are hardly more secure, it's not a big deal...
+# or does it merely ignore the gnats password?  the gnats network mode
+# is quite cavalier about passwords, and some sites may elect not to
+# use gnats passwords.  if so, there's no point in gnatsweb asking for
+# them.  if this switch is set, the login page does not prompt for a
+# password.  this means that anyone can pretend to be anyone, but
+# since the gnats command line tools are hardly more secure, it's not
+# a big deal...
 $site_no_gnats_passwords = 1;
 
 # set a minimum access level for access to the create function
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.25 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.26 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2692,8 +2692,8 @@ sub main_page
   }
   else
   {
-    print one_line_form('Login Again:',
-                      submit('cmd', 'login again'));
+    print one_line_form("Log Out / Change Database:&nbsp;",
+                      submit('cmd', 'logout'));
   }
   print one_line_form('Get Help:',
                       submit('cmd', 'help'));
@@ -2842,7 +2842,7 @@ EOF
         if can_create();
   $row2 .= qq(<TD><A HREF="$url&cmd=query" STYLE="$buttonstyle">QUERY</A></TD>);
   $row2 .= qq(<TD><A HREF="$url&cmd=advanced%20query" STYLE="$buttonstyle">ADV. QUERY</A></TD>);
-  $row2 .= qq(<TD><A HREF="$url&cmd=login%20again" STYLE="$buttonstyle">LOGIN AGAIN</A></TD>);
+  $row2 .= qq(<TD><A HREF="$url&cmd=logout" STYLE="$buttonstyle">LOG OUT</A></TD>);
   $row2 .= qq(<TD><A HREF="$url&cmd=help" STYLE="$buttonstyle">HELP</A></TD>);
   $row2 .= qq(</TR>\n);
   $row2 .= qq(</TABLE>\n</TD>\n</TR>);
@@ -3471,10 +3471,30 @@ sub change_database
     print_header(-Refresh => "0; URL=$url",
                      -cookie => [$global_cookie]),
           $q->start_html();
-    print $q->h3("hold on...redirecting"),
+    print $q->h3("Hold on... Redirecting...<br>".
+                 "In case it does not work automatically, please follow ".
+                 "<a href=\"$url\">this link</a>."),
     $q->end_html();
 }
 
+# clear the db_prefs cookie containing username and password and take
+# the user back to the login page
+sub cmd_logout
+{
+  my $db = $global_prefs{'database'};
+  my $db_cookie = $q->cookie(-name => "gnatsweb-db-$db",
+                             -value => 'does not matter',
+                             -path => $global_cookie_path,
+                             -expires => '-1d');
+  my $url = $q->url();
+  print_header(-Refresh => "0; URL=$url",
+               -cookie => [$db_cookie]),
+  $q->start_html();
+  print $q->h3("Hold on... Redirecting...<br>".
+               "In case it does not work automatically, please follow ".
+               "<a href=\"$url\">this link</a>."),
+  $q->end_html();
+}
 
 # execute the login, after the user submits from the login page
 #
@@ -3483,15 +3503,15 @@ sub cmd_login {
 	# first, do some sanity checking on the username
 	# user name must be something reasonable
 	# and must not be all digits (like a PR number...)
-	my $user = $q->param('user');
-	if ($user !~ /^[\w-]+$/ || $user !~ /[a-z]/i) {
-	    if ($user =~ /\s/) {
-		$user = $user . ' (contains whitespace)';
-	    }
-	    print_header();
-	    login_page(undef, 'Invalid User Name: "'.$user.'", please log in again');
-	    exit();
-	}
+      my $user = $q->param('user');
+      if ($user !~ /^[\w-]+$/ || $user !~ /[a-z]/i) {
+        if ($user =~ /\s/) {
+          $user = $user . ' (contains whitespace)';
+        }
+        print_header();
+        login_page(undef, 'Invalid User Name: "'.$user.'", please log in again');
+        exit();
+      }
     }
 
     my $global_cookie = create_global_cookie();
@@ -3793,11 +3813,10 @@ sub main
   {
     cmd_login();
   }
-  elsif($cmd eq 'login again')
+  elsif($cmd eq 'logout')
   {
-    # User is specifically requesting to login again.
-    print_header();
-    login_page();
+    # User is logging out.
+    cmd_logout();
     exit();
   }
   elsif($cmd eq 'submit')

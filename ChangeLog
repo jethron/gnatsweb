@@ -1,5 +1,17 @@
 2001-08-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: ($VERSION): Change to 3.97 -- we're nearly
+	  4.0 feature-complete now.
+
+	* gnatsweb.pl: Replace the Login Again functionality with a Log
+	  Out function:
+	- Replace all occurences of "login again" with "logout".
+	- (main_page): Change the "Login Again" label to "Log Out / Change
+	  Database".
+	- (cmd_logout): New subroutine. Clears the db_prefs cookie and
+	  redirects the user to the login page.
+	- (main): Call cmd_logout instead of going directly to login_page.
+
 	* gnatsweb.pl: Add a navigation bar just below the page banner:
 	- $site_button_background and $site_button_foreground. New
 	  variables initialized to black and white resp.
