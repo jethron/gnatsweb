@@ -2,7 +2,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site-sente.pl,v 1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: gnatsweb-site-sente.pl,v 1.2 2001/07/01 21:11:27 yngves Exp $
 
 # Gnats host.
 $site_gnats_host = 'gnats.senteinc.com';
@@ -145,7 +145,7 @@ sub sente_view_postlude
     $html .= '<tr align=left valign=top><td>'
         . $common_html
         . $q->hidden(-name=>'Responsible', -value=>$user, -override=>1)
-        . $q->hidden(-name=>'Responsible-Why',
+        . $q->hidden(-name=>'Responsible-Changed-Why',
                      -value=>$reason{'mine'},
                      -override=>1)
         . $q->submit(-name=>'unused', -value=>'mine')
@@ -159,7 +159,7 @@ sub sente_view_postlude
     $html .= '<tr align=left valign=top><td>'
         . $common_html
         . $q->hidden(-name=>'State', -value=>'analyzed', -override=>1)
-        . $q->hidden(-name=>'State-Why',
+        . $q->hidden(-name=>'State-Changed-Why',
                      -value=>$reason{'analyzed'},
                      -override=>1)
         . $q->submit(-name=>'unused', -value=>'analyzed')

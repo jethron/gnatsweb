@@ -1,6 +1,6 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: Makefile,v 1.2 2001/07/01 21:11:27 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site-sente.pl

@@ -1,3 +1,121 @@
+2001-06-26  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (help_page): Fix a serious security hole where an
+	attacker would be able to read any file on the system or run any
+	command to which the web server process user had access to by
+	submitting a rogue help_file parameter in the URL.  help_file is
+	now hardcoded to 'gnatsweb.html'.
+
+2001-04-05  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (query_page): Shift 'number' out of the array of
+	selectable column names (@fieldnames) to prevent user from
+	selecting it. That would cause the 'number' column to be
+	repeated twice, since NUMBER_FIELD is explicitly added to the
+	search format in submitquery. The best solution would be to
+	remove the explicit addition, but that messes up column sorting.
+	However, since the only drawback of the current fix is that we
+	force the inclusion of PR numbers in the query results listing,
+	this doesn't seem to matter much.
+	
+        * gnatsweb.pl (help_page): If present, return the gnatsweb.html
+	document installed with Gnatsweb, stripped with send_html, as
+	help text. Ported from Gnatsweb 2.7 beta.
+
+	* gnatsweb.pl (send_html): New subroutine that strips off
+	everything outside <BODY> and </BODY> in an HTML document and
+	returns the contents. Ported from Gnatsweb 2.7 beta.
+
+        * gnatsweb.html: Clean up HTML, fix spelling, remove some <I>'s
+	and <B>'s that made the text less readable. Some slight
+	rephrasing in order to clarify things.
+
+2001-04-04  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (display_query_results): Use the provided 'nonempty'
+	routine to pad empty cells with &nbsp;'s instead of the if used in
+	the last checkin. This only takes care of the cases where the empty
+	cells are not at the end of a row.  
+
+	* gnatsweb.pl (display_query_results): When there are one or more
+	empty cells at the end of a query result row, the remaining cells
+	are padded with &nbsp;'s.
+
+2001-03-29  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (display_query_results): Add an if clause in order to 
+        print an &nbsp; if a field is empty. This is needed because most
+	browsers won't render the border of an empty field.
+
+	* gnatsweb.pl: Make output more amenable to CSS stylesheet formatting. 
+        Add paragraph tags and enclose stuff that doesn't belong inside 
+        paragraphs in DIV tags. Use heading tags instead of font size tags for 
+        headings. Also correct some rather bad HTML problems with missing 
+        endtags for paragraph and table tags all over the place. These caused 
+        Netscape Navigator to refuse to use stylesheet styling in query results 
+        table cells. This should also improve browser rendering performance.
+	Improved HTML source code formatting by adding lots of \n's
+
+	* gnatsweb.pl (main_page): Remove Matt's and Kenneth's e-mail
+	addresses. They do not seem to be valid anymore.
+
+	* gnatsweb.pl (main_page): Collect the two query buttons on one
+	line in order to conserve vertical space.
+
+2001-03-24  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+
+	* gnatsweb.pl (login_page_javascript): Use correct <SCRIPT LANGUAGE>.
+	Fix the Javascript code and improve the warning messages if cookies
+	are not enabled.
+
+2001-03-22  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (display_query_results): Apply escapeHTML to
+	$fieldcontents before printing.
+
+2001-03-21  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+
+	* gnatsweb.pl ($VERSION): Bump to 3.95.
+
+2001-03-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: New configuration variable $site_stylesheet.
+	(page_start_html): Use it.
+
+2001-03-11  Tommi Virtanen  <tv@debian.org>
+
+	* gnatsweb.pl (decode_attachment): Editing bugs with attached files 
+	used to bomb out trying to chomp a constant string.
+
+2000-02-08  Tom Tromey  <tromey@cygnus.com>
+
+	Turn URLs in PR text into real URLs:
+	* cgi-bin/gnatsweb.pl (mark_urls): New function.
+	(view): Use it.
+	(edit): Likewise.
+
+2001-02-03  Mark Kuchel <mark@kuchel.net>
+            Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+
+	* gnatsweb.pl (login_page_javascript): Properly warn about cookies
+	being required, both if Javascript is enabled and if it is disabled.
+
+2001-01-22  Mark Kuchel <mark@kuchel.net>
+
+	* gnatsweb.pl (main): Generate proper cookie paths.
+
+2001-01-11  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+	
+	* gnatsweb.pl (help_page): Simplify the welcome text and make it
+	more generic.
+	
+2000-12-29  Mark Kuchel <mark@kuchel.net>
+            Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+
+	* gnatsweb.pl (main): Add an explicit link to the automatic
+	redirection page.
+
+==========  Starting immediately, we have to use GNU ChangeLogs =====
 
 ==========  gnatsweb 2.6 released ===================================
 
