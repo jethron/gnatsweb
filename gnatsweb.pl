@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.98 2002/09/17 16:02:06 yngves Exp $
+# $Id: gnatsweb.pl,v 1.99 2002/09/17 16:26:56 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.98 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.99 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1337,14 +1337,13 @@ sub view
 {
   my($viewaudit, $tmp) = @_;
 
-  my $page = 'View PR';
-  page_start_html($page);
-
   # $pr must be 'local' to be available to site callback
   local($pr) = $q->param('pr');
-
   # strip out leading category (and any other non-digit trash) from $pr
   $pr =~ s/\D//g;
+
+  my $page = "View PR $pr";
+  page_start_html($page);
 
   if(!$pr)
   {
@@ -1460,17 +1459,16 @@ sub view
 #
 sub edit
 {
-  my $page = 'Edit PR';
-  page_start_html($page);
-
-  #my $debug = 0;
-
   my($pr) = $q->param('pr');
-
   # strip out leading category (and any other non-digit trash) from
   # $pr, since it will unduly confuse gnats when we try to submit the
   # edit
   $pr =~ s/\D//g;
+  my $page = "Edit PR $pr";
+  page_start_html($page);
+
+  #my $debug = 0;
+
 
   if(!$pr)
   {

@@ -1,5 +1,8 @@
 2002-09-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (edit, view): Include PR number in page title.
+	  Patch by Robert Lupton the Good.
+
 	* gnatsweb.pl (login_page): Add missing comma to print statement.
 	  Fix by Robert Lupton the Good.
 
