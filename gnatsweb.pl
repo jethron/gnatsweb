@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.21 2001/07/25 22:34:01 yngves Exp $
+# $Id: gnatsweb.pl,v 1.22 2001/08/07 13:15:19 yngves Exp $
 #
 use strict;
 
@@ -94,7 +94,7 @@ $site_no_gnats_passwords = 1;
 #  to submit PRs)
 # value must be a valid gnatsd.h access level, see %LEVEL_TO_CODE below.
 #$no_create_without_access = 'edit';
-$no_create_without_access = undef;
+$no_create_without_access = '';
 
 # mail domain for responsible field -- bare user-ids in responsible
 # fields will have this added to the end to create a sane mailto: link.
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.21 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.22 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1496,8 +1496,9 @@ sub submitedit
     foreach my $key ($q->param)
     {
       my $val = $q->param($key);
+      my $ftype = fieldinfo($key, 'fieldtype') || '';
       if($key =~ /-Changed-Why/
-         || (fieldinfo($key, 'fieldtype') eq 'multitext'))
+         || ($ftype eq 'multitext'))
       {
         $val = fix_multiline_val($val);
       }
@@ -1559,7 +1560,10 @@ sub submitedit
     # 'Reason Changed' have the reason specified:
     foreach my $fieldname (keys %fields)
     {
-      if ( ($fields{$fieldname} ne $oldfields{$fieldname}) && (fieldinfo($fieldname, 'flags') & $REASONCHANGE) )
+      my $newvalue = $fields{$fieldname} || '';
+      my $oldvalue = $oldfields{$fieldname} || '';
+      my $fieldflags = fieldinfo($fieldname, 'flags') || 0;
+      if ( ($newvalue ne $oldvalue) && ( $fieldflags & $REASONCHANGE) )
       {
         if($fields{$fieldname."-Changed-Why"} =~ /^\s*$/)
         {
@@ -1568,7 +1572,7 @@ sub submitedit
           last LOCKED;
         }
       }
-      if ($fields{$fieldname} eq $oldfields{$fieldname} && exists $fields{$fieldname."-Changed-Why"} )
+      if ($newvalue eq $oldvalue && exists $fields{$fieldname."-Changed-Why"} )
       {
         delete $fields{$fieldname."-Changed-Why"};
       }
@@ -2122,14 +2126,17 @@ sub param2field
     my $munged_field;
     my $name = shift;
     $name =~ s/_/-/g;
-    my $test_name = lc($name);
     foreach my $field (@fieldnames) {
-	($munged_field = $field) =~ s/_/-/g;
-	if ($test_name eq lc($munged_field)) {
-	    return $field
-	}
+      if ($name eq 'PR') {
+        return 'Number';
+      }
+      else {
+        ($munged_field = $field) =~ s/_/-/g;
+        if (lc($name) eq lc($munged_field)) {
+          return $field;
+        }
+      }
     }
-    warn("gnatsweb: param2field() error: no match for '$name'; user=$db_prefs{'user'}, db=$global_prefs{'database'}; stacktrace: ", print_stacktrace());
 
     # if we get here, $name is not a gnats field, so just
     # programmatically un-munge it
@@ -2618,9 +2625,9 @@ sub one_line_form
 sub can_create
 {
     if (exists($LEVEL_TO_CODE{$no_create_without_access})) {
-	return ($LEVEL_TO_CODE{$access_level} >= $LEVEL_TO_CODE{$no_create_without_access});
+      return ($LEVEL_TO_CODE{$access_level} >= $LEVEL_TO_CODE{$no_create_without_access});
     } else {
-	return 1;
+      return 1;
     }
 }
 
@@ -3696,17 +3703,18 @@ sub main
   }
 
   if ($site_allow_remote_debug) {
-      # check for debug flag in query string.
-      if ($q->param('debug') eq 'cmd') {
+    my $debugparam = $q->param('debug') || '';
+    # check for debug flag in query string.
+    if ($debugparam eq 'cmd') {
 	  $client_cmd_debug = 1;
-      }
-      if ($q->param('debug') eq 'reply') {
+    }
+    if ($debugparam eq 'reply') {
 	  $reply_debug = 1;
-      }
-      if ($q->param('debug') eq 'all') {
+    }
+    if ($debugparam eq 'all') {
 	  $reply_debug = 1;
 	  $client_cmd_debug = 1;
-      }
+    }
   }
 
   $script_name = $q->script_name;
