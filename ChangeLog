@@ -1,5 +1,8 @@
 2001-08-07  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (download_attachment): Fix a syntax error which
+	prevented attachment downloading from working properly.
+
 	* Cleanup to get rid of strict warnings:
 	gnatsweb.pl: Change initial definition of
 	$no_create_without_access from undef to ''.
