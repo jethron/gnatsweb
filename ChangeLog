@@ -1,3 +1,9 @@
+2002-10-25  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl (edit, sendpr, view): Get rid of the blank row after
+	"Reporter's E-mail". Takes up space and separating mail headers
+	and GNATS fields has no meaning for users of the interface.
+
 2002-10-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (main): Allow passwordless logins in order to

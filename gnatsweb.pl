@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.110 2002/10/14 23:02:31 yngves Exp $
+# $Id: gnatsweb.pl,v 1.111 2002/10/25 08:07:47 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.110 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.111 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1033,10 +1033,7 @@ sub sendpr
   print "<tr>\n<td width=\"20%\"><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'email',
                       -default=>$def_email,
-                      -size=>$textwidth), "</td>\n</tr>\n",
-        # a blank row, to separate header info from PR info
-        "<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
-
+                      -size=>$textwidth), "</td>\n</tr>\n";
   # keep count of field number, so that javascript hooks can
   # have a way to access fields with dashes in their names
   # they'll need to use PrForm.elements[fieldNumber].value
@@ -1404,8 +1401,6 @@ sub view
         "\n<table>";
   print "\n<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
         $q->tt(make_mailto($fields{'Reply-To'})), "</td>\n</tr>\n",
-        # a blank row, to separate header info from PR info
-        "\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
   foreach (@fieldnames)
   {
@@ -1531,8 +1526,6 @@ sub edit
                       -default=>$fields{'Reply-To'},
                       -size=>$textwidth),
         "</td>\n</tr>\n";
-        # a blank row, to separate header info from PR info
-  print "<tr><td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
   # keep count of field number, so that javascript hooks can
   # have a way to access fields with dashes in their names
