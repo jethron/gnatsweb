@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.28 2001/08/16 11:27:24 yngves Exp $
+# $Id: gnatsweb.pl,v 1.29 2001/08/18 15:32:51 yngves Exp $
 #
 use strict;
 
@@ -178,7 +178,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.28 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.29 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2401,7 +2401,13 @@ sub print_stored_queries
   {
     if ($cookie =~ /gnatsweb-query-(.*)/)
     {
-      $stored_queries{$1} = $q->cookie($cookie);
+      my $query_key = $1;
+      my $query_param = $q->cookie($cookie);
+      # extract queries relevant to the current database:
+      if ($query_param =~ /database=$global_prefs{'database'}/ )
+      {
+        $stored_queries{$query_key} = $query_param;
+      }
     }
   }
   if (%stored_queries)
