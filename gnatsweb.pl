@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.13 2001/10/05 22:22:16 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.14 2001/10/06 19:06:25 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -31,7 +31,6 @@ $site_banner_foreground = '#ffffff';
 $site_button_foreground = '#ffffff';
 $site_button_background = '#000000';
 
-
 # Page background color -- not used unless defined.
 #$site_background = '#c0c0c0';
 
@@ -39,6 +38,12 @@ $site_button_background = '#000000';
 # link all generated pages to an external stylesheet. Both absolute
 # and relative URLs are supported.
 #$site_stylesheet='http://url.of/stylesheet';
+
+# When $include_audit_trail is set to 1, the Audit-Trail will be
+# visible by default in the View PR screen.  Sites that expect large
+# Audit-Trails, i.e. lot of mail back and forth etc., will want to set
+# this to 0.
+$include_audit_trail = 1;
 
 # Have the HTTP header, start_html, heading already been printed?
 my $print_header_done = 0;
@@ -108,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.13 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.14 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -2175,6 +2180,9 @@ sub can_edit
 sub main_page
 {
   my $page = 'Main';
+
+  my $viewcmd = $include_audit_trail ? 'view audit-trail' : 'view';
+
   print_header();
   page_start_html($page);
   page_heading($page, 'Main Page', 1);
@@ -2196,7 +2204,7 @@ sub main_page
                       textfield(-size=>6, -name=>'pr'))
         if can_edit();
   print one_line_form('View Problem Report:',
-                      hidden(-name=>'cmd', -value=>'view', -override=>1),
+                      hidden(-name=>'cmd', -value=>$viewcmd, -override=>1),
                       one_line_submit('unused', 'view', 1),
                       '#',
                       textfield(-size=>6, -name=>'pr'));
