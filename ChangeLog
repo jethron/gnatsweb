@@ -1,5 +1,10 @@
 2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* TROUBLESHOOTING: New document.
+
+	* INSTALL: Update, expand, correct. Mention troubleshooting
+	  document.
+
 	* gnatsweb.pl (advanced_query_page): Use cellspacing=0.
 
 	* gnatsweb.pl (sendpr): Change name of form from editPrForm to
