@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.30 2001/11/21 12:26:02 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.31 2001/11/26 10:59:48 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -114,7 +114,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '2.9.3';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.30 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.31 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -685,6 +685,7 @@ sub submitnewpr
   my(@errors) = validate_new_pr(%fields);
   if (@errors)
   {
+    print_header();
     page_start_html($page);
     page_heading($page, 'Error');
     print "<h3>Your problem report has not been sent.</h3>\n",
@@ -715,6 +716,7 @@ EOT
   # Allow debugging
   if($debug)
   {
+    print_header();
     page_start_html($page);
     print "<h3>debugging -- PR NOT SENT</h3>",
           $q->pre($q->escapeHTML($text)),
@@ -726,6 +728,7 @@ EOT
   # Send the message
   if(!open(MAIL, "|$site_mailer"))
   {
+    print_header();
     page_start_html($page);
     page_heading($page, 'Error');
     print "<h3>Error invoking $site_mailer</h3>";
@@ -734,11 +737,12 @@ EOT
   print MAIL $text;
   if(!close(MAIL))
   {
+    print_header();
     page_start_html($page);
     page_heading($page, 'Error');
     print "<h3>Bad pipe to $site_mailer</h3>";
     exit;
-  }
+   }
 
   # Return the user to the page they were viewing when they pressed
   # 'create'.
