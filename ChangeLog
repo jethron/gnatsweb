@@ -1,3 +1,10 @@
+2002-02-22  Dirk Bergstrom  <dirk@juniper.net>
+
+	* gnatsweb.pl (sendpr, validate_new_pr, submitnewpr, view, edit,
+	submitedit, parsepr, interested_parties): Remove X-GNATS-Notify
+	from gnatsweb.  it's not supported by gnatsd, so it's just
+	confusing users.
+
 2002-02-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (submitquery): Use exact matching when querying on

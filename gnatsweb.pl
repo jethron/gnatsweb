@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.89 2002/02/09 22:29:52 yngves Exp $
+# $Id: gnatsweb.pl,v 1.90 2002/02/23 00:09:54 krid Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.89 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.90 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1010,9 +1010,6 @@ sub sendpr
         $q->textfield(-name=>'email',
                       -default=>$def_email,
                       -size=>$textwidth), "</td>\n</tr>\n",
-        "<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>\n",
-        $q->textfield(-name=>'X-GNATS-Notify',
-                      -size=>$textwidth), "</td>\n</tr>",
         # a blank row, to separate header info from PR info
         "<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
@@ -1123,8 +1120,6 @@ sub validate_new_pr
   # validate email fields
   $err = validate_email_field('E-mail Address', $fields{'email'}, 'required');
   push(@errors, $err) if $err;
-  $err = validate_email_field('X-GNATS-Notify', $fields{'X-GNATS-Notify'});
-  push(@errors, $err) if $err;
 
   # XXX ??? !!! FIXME
   # validate some other fields
@@ -1201,7 +1196,7 @@ sub submitnewpr
   my $text = unparsepr('send', %fields);
   $text = <<EOT . $text;
 To: bugs
-CC: $fields{'X-GNATS-Notify'}
+CC:
 Subject: $fields{$SYNOPSIS_FIELD}
 From: $fields{'email'}
 Reply-To: $fields{'email'}
@@ -1374,8 +1369,6 @@ sub view
         "\n<table>";
   print "\n<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
         $q->tt(make_mailto($fields{'Reply-To'})), "</td>\n</tr>\n",
-        "<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>",
-        $q->tt(mark_urls($fields{'X-GNATS-Notify'})), "</td>\n</tr>",
         # a blank row, to separate header info from PR info
         "\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
@@ -1502,11 +1495,6 @@ sub edit
   print "<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'Reply-To',
                       -default=>$fields{'Reply-To'},
-                      -size=>$textwidth),
-        "</td>\n</tr>\n";
-  print "<tr><td><b>CC these people<br>on PR status email:</b></td>\n<td>",
-        $q->textfield(-name=>'X-GNATS-Notify',
-                      -default=>$fields{'X-GNATS-Notify'},
                       -size=>$textwidth),
         "</td>\n</tr>\n";
         # a blank row, to separate header info from PR info
@@ -1711,22 +1699,18 @@ sub submitedit
       last LOCKED;
     }
 
-    # If X-GNATS-Notify or Reply-To changed, we need to splice the
-    # change into the envelope.
-    foreach ('Reply-To', 'X-GNATS-Notify')
+    # If Reply-To changed, we need to splice the change into the envelope.
+    if($fields{'Reply-To'} ne $oldfields{'Reply-To'})
     {
-      if($fields{$_} ne $oldfields{$_})
+      if ($fields{'envelope'} =~ /^'Reply-To':/m)
       {
-        if ($fields{'envelope'} =~ /^$_:/m)
-        {
-          # Replace existing header with new one.
-          $fields{'envelope'} =~ s/^$_:.*$/$_: $fields{$_}/m;
-        }
-        else
-        {
-          # Insert new header at end (blank line).  Keep blank line at end.
-          $fields{'envelope'} =~ s/^$/$_: $fields{$_}\n/m;
-        }
+        # Replace existing header with new one.
+        $fields{'envelope'} =~ s/^'Reply-To':.*$/'Reply-To': $fields{'Reply-To'}/m;
+      }
+      else
+      {
+        # Insert new header at end (blank line).  Keep blank line at end.
+        $fields{'envelope'} =~ s/^$/'Reply-To': $fields{'Reply-To'}\n/m;
       }
     }
 
@@ -3048,8 +3032,7 @@ sub page_start_html
         if defined($site_background);
   push(@args, -style=>{-src=>$site_stylesheet})
         if defined($site_stylesheet);
-  push(@args, @extra_head_args)
-        if defined @extra_head_args;
+  push(@args, @extra_head_args);
   print $q->start_html(@args);
 
   # Add the page banner. The $site_banner_text is linked back to the
@@ -3473,7 +3456,7 @@ sub parsepr
     # 8/25/99 ehl: Grab these fields only out of the envelope, not
     # any other multiline field.
     if($hdrmulti eq "envelope" &&
-       ($hdr eq "Reply-To" || $hdr eq "From" || $hdr eq "X-GNATS-Notify"))
+       ($hdr eq "Reply-To" || $hdr eq "From"))
     {
       $arg = fix_email_addrs($arg);
       $fields{$hdr} = $arg;
@@ -3644,7 +3627,6 @@ sub interested_parties
   @people = ();
   foreach $list ($fields{'Reply-To'},
                  $fields{$RESPONSIBLE_FIELD},
-                 $fields{'X-GNATS-Notify'},
                  $category_notify{$fields{$CATEGORY_FIELD}},
                  $submitter_contact{$fields{$SUBMITTER_ID_FIELD}},
                  $submitter_notify{$fields{$SUBMITTER_ID_FIELD}})
@@ -3995,6 +3977,7 @@ sub init_prefs
   if (! %cvals) {
     $global_no_cookies = 1;
   }
+
   %global_prefs = ();
   set_pref('database', \%global_prefs, \%cvals);
   set_pref('email', \%global_prefs, \%cvals);
