@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.96 2002/08/10 17:30:32 gerald Exp $
+# $Id: gnatsweb.pl,v 1.97 2002/09/17 13:20:42 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.96 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.97 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1837,42 +1837,65 @@ sub query_page
                        -values=>['Ignore Closed'],
                        -defaults=>['Ignore Closed']),
         "</td>\n</tr>\n",
+        "<tr><td></td><td>",
+        $q->checkbox_group(-name=>'originatedbyme',
+                       -values=>['Originated by You'],
+                       -defaults=>[]),
+        "</td>\n</tr>\n",
         "<tr>\n<td>Synopsis Search:</td>\n<td>",
         $q->textfield(-name=>'synopsis',-size=>25),
         "</td>\n</tr>\n",
         "<tr>\n<td>Multi-line Text Search:</td>\n<td>",
         $q->textfield(-name=>'multitext',-size=>25),
         "</td>\n</tr>\n",
-        "<tr><td></td><td>",
-        $q->checkbox_group(-name=>'originatedbyme',
-                       -values=>['Originated by You'],
-                       -defaults=>[]),
-        "</td>\n</tr>\n",
         "<tr valign=top>\n<td>Column Display:</td>\n<td>";
 
-  # 30/Mar/2001 yngves
-  # The 'number' field is always first in the @fieldnames array.
-  # If users were allowed to select it in this list, the PR number
-  # would appear twice in the Query Results table. We prevent this
-  # by shifting 'number' out of the array.
-  shift(@fieldnames);
-
+  # We operate internally with parameter names, not real-world
+  # fieldnames (see dtb's comment in field2param()).  This is for
+  # backward compatibility and should be dealt with properly at some
+  # point by making Gnatsweb use the fieldnames set in dbconfig
+  # exclusively (XXX ??? !!! FIXME).  We want to use real fieldnames
+  # in the query page, so we construct a hash of (param , fieldname)
+  # pairs to use in the scrolling_list. We also construct an array of
+  # param names (@lcfields) which is fed to the scrolling_list in
+  # order to keep the "natural" order of the fields. Merely using
+  # keys() would cause fields to be listed in arbitrary order.
   my @lcfields;
+  my %labels;
   foreach (@fieldnames)
   {
     if (fieldinfo($_, 'fieldtype') ne 'multitext')
     {
-      push (@lcfields, field2param ($_));
+      my $param = field2param($_);
+      $labels{$param} = $_;
+      push (@lcfields, field2param($_));
     }
   }
+
   my(@columns) = split(' ', $global_prefs{'columns'} || '');
-  @columns = @lcfields unless @columns;
+  @columns = keys(%labels) unless @columns;
+
+  # The 'number' field is always first in the @lcfields array. If
+  # users were allowed to select it in this list, the PR number would
+  # appear twice in the Query Results table. We prevent this by
+  # shifting 'number' out of the array.
+  my(@sh_lcfields) = @lcfields;
+  shift(@sh_lcfields);
+
   print $q->scrolling_list(-name=>'columns',
-                           -values=>\@lcfields,
+                           -values=>\@sh_lcfields,
+                           -labels=>\%labels,
                            -defaults=>\@columns,
                            -multiple=>1,
                            -size=>5),
-        "</td>\n</tr>\n",
+        "</td>\n</tr>\n";
+
+  print "<tr valign=top>\n<td>Sort By:</td>\n<td>",
+        $q->scrolling_list(-name=>'sortby',
+                           -values=>\@fieldnames,
+                           -multiple=>0,
+                           -size=>1),
+         "</td>\n</tr>\n",
         "<tr>\n<td></td>\n<td>",
         $q->checkbox_group(-name=>'displaydate',
                -values=>['Display Current Date'],
@@ -2015,35 +2038,61 @@ sub advanced_query_page
   print "</table>\n";
   print "<div>&nbsp;</div>\n";
 
-  ### Column selection
-  # 30/Mar/2001 yngves
-  # The 'number' field is always first in the @fieldnames array.
-  # If users were allowed to select it in this list, the PR number
-  # would appear twice in the Query Results table. We prevent this
-  # by shifting 'number' out of the array.
-  shift(@fieldnames);
+  print "<table border=1 cellspacing=0 bgcolor=$cell_bg>\n",
+        "<caption>Display</caption>\n",
+        "<tr valign=top>\n<td>Display these columns:</td>\n<td>";
 
+  # We operate internally with parameter names, not real-world
+  # fieldnames (see dtb's comment in field2param()).  This is for
+  # backward compatibility and should be dealt with properly at some
+  # point by making Gnatsweb use the fieldnames set in dbconfig
+  # exclusively (XXX ??? !!! FIXME).  We want to use real fieldnames
+  # in the query page, so we construct a hash of (param , fieldname)
+  # pairs to use in the scrolling_list. We also construct an array of
+  # param names (@lcfields) which is fed to the scrolling_list in
+  # order to keep the "natural" order of the fields. Merely using
+  # keys() would cause fields to be listed in arbitrary order.
   my @lcfields;
+  my %labels;
   foreach (@fieldnames)
   {
     if (fieldinfo($_, 'fieldtype') ne 'multitext')
     {
-      push (@lcfields, field2param ($_));
+      my $param = field2param($_);
+      $labels{$param} = $_;
+      push (@lcfields, field2param($_));
     }
   }
-  my(@columns) = split(' ', $global_prefs{'columns'});
-  @columns = @lcfields unless @columns;
-  print "<table border=1 cellspacing=0 bgcolor=$cell_bg>\n",
-        "<caption>Display</caption>\n",
-        "<tr valign=top>\n<td>Display these columns:</td>\n<td>",
-        $q->scrolling_list(-name=>'columns',
-                           -values=>\@lcfields,
+
+  my(@columns) = split(' ', $global_prefs{'columns'} || '');
+  @columns = keys(%labels) unless @columns;
+
+  # The 'number' field is always first in the @lcfields array. If
+  # users were allowed to select it in this list, the PR number would
+  # appear twice in the Query Results table. We prevent this by
+  # shifting 'number' out of the array.
+  my(@sh_lcfields) = @lcfields;
+  shift(@sh_lcfields);
+
+  print $q->scrolling_list(-name=>'columns',
+                           -values=>\@sh_lcfields,
+                           -labels=>\%labels,
                            -defaults=>\@columns,
-                           -multiple=>1),
-    "</td>\n</tr>\n<tr>\n<td colspan=2>",
+                           -multiple=>1,
+                           -size=>5),
+        "</td>\n</tr>\n";
+
+  print "<tr valign=top>\n<td>Sort By:</td>\n<td>",
+        $q->scrolling_list(-name=>'sortby',
+                           -values=>\@fieldnames,
+                           -multiple=>0,
+                           -size=>1),
+         "</td>\n</tr>\n",
+        "<tr>\n<td colspan=2>\n",
         $q->checkbox_group(-name=>'displaydate',
-			   -values=>['Display Current Date'],
-			   -defaults=>['Display Current Date']),
+               -values=>['Display Current Date'],
+               -defaults=>['Display Current Date']),
+        "</td>\n</tr>\n",
     "</td>\n</tr>\n</table>\n";
   print "<div>&nbsp;</div>\n";
   ### Wrapup

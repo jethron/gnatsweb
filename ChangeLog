@@ -1,3 +1,12 @@
+2002-09-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (query_page, advanced_query_page): Add `sort by'
+	  functionality, based on patch by Robert Lupton the Good.
+	- Move `Originated by You' checkbox so it appears just beneath
+	  `Ignore Closed'.
+	- Use real dbconfig fieldnames in the list boxes instead of lower
+	  case or builtin fieldnames.
+
 2002-08-10  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
 
 	* gnatsweb.pl (server_reply): Use <br /> instead of <br> for
