@@ -5,19 +5,21 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.31 2001/08/19 11:42:17 yngves Exp $
+# $Id: gnatsweb.pl,v 1.32 2001/08/19 18:22:06 yngves Exp $
 #
 use strict;
 
 # static global configuration switches and values.  set at the top of
 # this program, but overridable in gnatsweb-site.pl
-use vars qw($site_gnats_host $site_gnats_port $site_gnatsweb_server_auth
-$site_no_gnats_passwords $no_create_without_access $site_mail_domain
-$site_post_max $description_in_view $help_page_path $site_banner_text
-$site_banner_background $site_banner_foreground $site_button_foreground
-$site_button_background $site_stylesheet $popup_menu_becomes_obnoxious
-$scrolling_menu_default_size $site_background $global_cookie_path
-$global_cookie_expires $textwidth $site_allow_remote_debug
+use vars qw($site_gnats_host $site_gnats_port
+$site_gnatsweb_server_auth $site_no_gnats_passwords
+$no_create_without_access $site_mail_domain $site_post_max
+$description_in_view $help_page_path $site_banner_text
+$site_banner_background $site_banner_foreground
+$site_button_foreground $site_button_background $site_stylesheet
+$popup_menu_becomes_obnoxious $scrolling_menu_default_size
+$site_background $use_temp_db_prefs_cookie $global_cookie_expires
+$global_cookie_path $textwidth $site_allow_remote_debug
 $attachment_delimiter $gnats_info_top);
 
 # dynamic configuration switches, set during initial gnatsd
@@ -141,6 +143,16 @@ $scrolling_menu_default_size = 3;
 #$site_background = '#c0c0c0';
 $site_background = undef;
 
+# Use temporary cookie for login information?  Gnatsweb stores login
+# information in the db_prefs cookie in the user's browser.  With
+# $use_temp_db_prefs_cookie set to 1, the cookie is stored in the
+# browser, not on disk.  Thus, the cookie gets deleted when the user
+# exits the browser, improving security.  Otherwise, the cookie will
+# remain active until the expiration date specified by
+# $global_cookie_expires arrives.
+$use_temp_db_prefs_cookie = 0;
+$global_cookie_expires = '+30d';
+
 # What to use as the -path argument in cookies.  Using '' (or omitting
 # -path) causes CGI.pm to pass the basename of the script.  With that
 # setup, moving the location of gnatsweb.pl causes it to see the old
@@ -178,7 +190,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.31 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.32 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -3526,10 +3538,17 @@ sub cmd_login {
 
     my $global_cookie = create_global_cookie();
     my $db = $global_prefs{'database'};
-    my $db_cookie = $q->cookie(-name => "gnatsweb-db-$db",
-                               -value => camouflage(\%db_prefs),
-                               -path => $global_cookie_path,
-                               -expires => $global_cookie_expires);
+
+    # Have to generate the cookie before printing the header.
+    my %cookie_hash = (
+                       -name => "gnatsweb-db-$db",
+                       -value => camouflage(\%db_prefs),
+                       -path => $global_cookie_path
+                       );
+    %cookie_hash = (%cookie_hash, -expires => $global_cookie_expires)
+          unless $use_temp_db_prefs_cookie;
+    my $db_cookie = $q->cookie(%cookie_hash);
+
     my $expire_old_cookie = $q->cookie(-name => 'gnatsweb',
                                -value => 'does not matter',
                                #-path was not used for gnatsweb 2.5 cookies

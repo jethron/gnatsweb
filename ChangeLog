@@ -1,5 +1,12 @@
 2001-08-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl ($use_temp_db_prefs_cookie): New variable.  If this
+	  is set, the db_prefs cookie is set without an expiry date,
+	  generating a browser-stored cookie limited to the current
+	  session.  This improves security.
+	- (cmd_login): Set cookie expiry only if $use_temp_db_prefs_cookie
+	  is false.
+
         * gnatsweb.pl (camouflage): New subroutine. If passed a scalar,
           camouflages it by XORing it with 19 and reversing the string.
           If passed a hash reference with keys "user" and "password", it
