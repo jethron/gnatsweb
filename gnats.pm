@@ -13,7 +13,7 @@ use Carp;
 
 # Version stuff
 $VERSION = '0.1';
-$REVISION = (split(/ /, '$Revision: 1.1.2.2 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.2.3 $ '))[1];
 
 use Exporter ();
 @ISA = qw(Exporter);

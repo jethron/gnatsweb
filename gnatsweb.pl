@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.2 2001/07/01 17:31:32 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.3 2001/07/01 17:38:05 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -97,24 +97,22 @@ else
 use CGI::Carp qw/fatalsToBrowser/;
 # 8/22/99 kenstir: CGI.pm-2.50's file upload is broken.
 # 9/19/99 kenstir: CGI.pm-2.55's file upload is broken.
-use CGI 2.56 qw/:standard/;
-#use CGI 2.56 ();
-#use CGI::Pretty qw/:standard/;
+use CGI 2.56 qw(-oldstyle_urls :all);
 use gnats qw/client_init client_exit client_cmd/;
 
 # Debugging fresh code.
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.8.0';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.2 $ '))[1];
+$VERSION = '2.8.1';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.3 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
 
 # where to get help -- a web site with translated info documentation
 #$gnats_info_top = 'http://www.hyperreal.org/info/gnuinfo/index?(gnats)';
-$gnats_info_top = 'http://sourceware.cygnus.com/gnats/gnats_toc.html';
+$gnats_info_top = 'http://sources.redhat.com/gnats/gnats_toc.html';
 
 # bits in %fieldnames has (set=yes not-set=no)
 $MULTILINE    = 1;   # whether field is multi line
@@ -2088,14 +2086,16 @@ sub one_line_submit
   my($name, $value, $exclude_hidden_input) = @_;
   my $html = '';
 
-  # This was the basic old implementation which doesn't use Javascript,
-  # but takes up too much vertical space.
-  #$q->submit($name,$value);
+  # This is a basic implementation which doesn't use Javascript, but       
+  # takes up more vertical space. Requiring JavaScript is unacceptable
+  # for many sites. For sites where this is OK, comment the following 
+  # line, then uncomment the subsequent 4 lines.
+  $html .= $q->submit($name,$value); 
 
-  $html .= $q->hidden($name, $value)
-        unless $exclude_hidden_input;
-  $html .= qq{<input type="button" value="$value"
-               onclick="this.form.cmd.value = '$value'; submit()">};
+#  $html .= $q->hidden($name, $value)
+#        unless $exclude_hidden_input;
+#  $html .= qq{<input type="button" value="$value"
+#               onclick="this.form.cmd.value = '$value'; submit()">};
   return $html;
 }
 
@@ -2136,7 +2136,6 @@ sub main_page
                       '#',
                       textfield(-size=>6, -name=>'pr'));
   print one_line_form('Query Problem Reports:',
-                      hidden(-name=>'cmd', -value=>'query', -override=>1),
                       one_line_submit('cmd', 'query', 1),
                       '&nbsp;',
                       one_line_submit('cmd', 'advanced query', 1));
@@ -2425,8 +2424,8 @@ sub parse_categories
   foreach $_ (sort @lines)
   {
     my($cat, $desc, $resp, $notify) = split(/:/);
-    # Exclude administrative category 'pending'.
-    next if($cat eq 'pending');
+    # Uncomment to exclude administrative category 'pending'.
+    # next if($cat eq 'pending');
     push(@category, $cat);
     $category_responsible{$cat} = $resp;
     $category_notify{$cat} = $notify;

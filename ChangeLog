@@ -1,3 +1,27 @@
+==========  gnatsweb 2.8.1 released ====================================
+	
+2001-06-04  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* Remove the last vestige of sourceware.cygnus.com from the help
+	  URL and change version number to 2.8.1
+
+	* INSTALL: Clarified item 5, it should now be abundantly clear
+	  that you need a gnats-db.conf file even if you have only a
+	  single database.
+
+	* gnatsweb.pl (parse_categories): No longer exclude 'pending' from
+	  the category search list. This restriction made little sense.
+
+	* gnatsweb.pl: use CGI.pm with oldstyle URLs. Otherwise,
+	  redirection back to the query page after submitting edits won't
+	  work.
+
+	* gnatsweb.pl (one_line_submit): Gnatsweb 2.8.0 actually required
+	  JavaScript for the main menu to work. This had been added to
+	  Gnatsweb 2.7 beta in order to preserve vertical space. Requiring
+	  JavaScript is unacceptable for many sites, so we revert to the
+	  old style.
+
 ==========  gnatsweb 2.8.0 released ====================================
 
 2001-05-02  Yngve Svendsen  <yngve.svendsen@clustra.com>

@@ -43,13 +43,18 @@ Quick start for the impatient
 
            make test USERNAME=anon PASSWORD=pw DATABASE=db_alias
 
-       If you have a default "out-of-the-box" Gnats configuration, use
-       'gnats-db' as the db_alias. If you have a multiple-database
-       configuration, use one of the alias names for your database,
-       as defined in /etc/gnats-db.conf. If you are using multiple
-       databases and haven't set up a gnats-db.conf file make sure you
-       read section C of the Gnats manual, entitled "Multiple Databases
-       on one host"
+       Before you run this test, you need to set up a file
+       /etc/gnats-db.conf, containing a list of databases on your
+       server, and their alias names.  The GNATS manual is
+       unfortunately not clear about this, but even if you have only a
+       single database on your machine, you need a gnats-db.conf
+       file.  Read appendix C of the Gnats manual, entitled "Multiple
+       Databases on one host" for more information on the format of
+       this file.  Again, the information in appendix C applies even
+       if you have only a single database.
+
+       The db_alias value in the make test command line should be one
+       of the alias names defined in gnats-db.conf.
 
        Note: no PRs are modified during the tests.  The database alias,
        username and password must be valid, and the database must contain
