@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.8 2001/07/15 22:59:14 yngves Exp $
+# $Id: gnatsweb.pl,v 1.9 2001/07/15 23:12:22 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.8 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.9 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1546,10 +1546,10 @@ sub submitedit
     {
       if($fields{$_} ne $oldfields{$_})
       {
-        if ($fields{'envelope'} =~ /^$_: /m)
+        if ($fields{'envelope'} =~ /^$_:/m)
         {
           # Replace existing header with new one.
-          $fields{'envelope'} =~ s/^$_: .*$/$_: $fields{$_}/m;
+          $fields{'envelope'} =~ s/^$_:.*$/$_: $fields{$_}/m;
         }
         else
         {

@@ -1,5 +1,10 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitedit): Modifying the CC list (X-GNATS-Notify
+	header) was not working if X-GNATS-Notify existed but was empty.
+	Problem turned out to be a couple of extraneous spaces in the
+	field substitution regexps.
+
 	* gnatsweb.pl: Change the example value of $site_mail_domain from
 	@juniper.net to something nonexistent.
 
