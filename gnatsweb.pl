@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.20 2001/10/20 22:40:22 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.21 2001/10/23 11:16:16 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -112,8 +112,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.9.1';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.20 $ '))[1];
+$VERSION = '2.9.2';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.21 $ '))[1];
 
 # width of text fields
 $textwidth = 60;

@@ -1,3 +1,11 @@
+==========  Gnatsweb 2.9.2 released ====================================
+
+2001-10-23  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: Change $VERSION to 2.9.2.
+
+	* NEWS: Update for 2.9.2.
+
 2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* TROUBLESHOOTING: Add 'Getting help' section.  Polish.
