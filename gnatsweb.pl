@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.6 2001/07/15 17:55:29 yngves Exp $
+# $Id: gnatsweb.pl,v 1.7 2001/07/15 20:02:01 yngves Exp $
 #
 use strict;
 
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.6 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.7 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -691,7 +691,7 @@ sub decode_attachment
   my $hash_ref = {'original_attachment' => $att};
 
   # Split the envelope from the body.
-  my ($envelope, $body) = split(/\n\n/, $att);
+  my ($envelope, $body) = split(/\n\n/, $att, 2);
   return $hash_ref unless ($envelope && $body);
 
   # Split mbox-like headers into (header, value) pairs, with a leading
@@ -3065,7 +3065,7 @@ sub parsepr
       warn "att=>$attachment<=\n" if $debug;
       $any_attachments = 1;
       # Strip leading spaces on each line of the attachment
-      $attachment =~ s/^[ \t]+//mg;
+      $attachment =~ s/^[ ]//mg;
       add_decoded_attachment_to_pr(\%fields, decode_attachment($attachment));
     }
   }

@@ -1,5 +1,9 @@
 2001-07-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+        * gnatsweb.pl (decode_attachment): Fix a problem where attachments
+	  containing a double newline in the body would be truncated
+	  during decoding. Fix due to Omar Rashad.
+	
 	* gnatsweb.pl (parsepr): Strip leading space characters from each
 	  line of the attachments. Fixes attachment handling, which has
 	  been broken almost since GNATS 4.0 development started.
