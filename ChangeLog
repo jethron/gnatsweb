@@ -1,5 +1,8 @@
 2001-10-15  Yngve Svendsen  <yngves@gnu.org>
 
+	* INSTALL: Change the treatment of access control to take into
+	  account the new 'listdb' level.
+
 	* CUSTOMIZE.vars: Document the $include_audit_trail variable.
 
 2001-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>

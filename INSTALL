@@ -45,19 +45,23 @@ Quick start for the impatient
       don't need to maintain a GNATS user database since any login
       name is accepted.
 
-   b. Grant restricted access only (such as 'view' or 'none') to the
-      web server in the gnatsd.host_access file.  Grant higher access
-      to individual users by adding username/password entries in the
+   b. Grant restricted access only to the web server in the
+      gnatsd.host_access file.  Grant higher access to individual
+      users by adding username/password entries in the
       gnats-adm/gnatsd.access file or the global gnatsd.access file by
-      default located in /usr/local/etc/gnats.
+      default located in /usr/local/etc/gnats.  The web server must
+      have at least 'listdb' access.  If the web server is running on
+      the same machine as the GNATS server, the following line needs
+      to be added to gnatsd.host_access:
+
+        localhost:listdb:
 
       If you want more restrictions than provided by those solutions,
       consider restricting access to your web server, or the
       particular CGI directory where you plan to install gnatsweb.
 
-      For more information about GNATS access control databases, see
-      Appendix C, `Controlling access to databases' of the GNATS 4
-      manual.
+      For more information about GNATS access control, see Appendix C,
+      `Controlling access to databases' of the GNATS 4 manual.
 
 3. If your GNATS server is on the same host as your web server, skip
    this step for now.  If not, edit 'gnatsweb-site.pl', the site
