@@ -1,0 +1,20 @@
+
+                               Gnatsweb
+                        Web interface to GNATS
+               The GNU Problem Report Management System
+
+                        Customizing Gnatsweb 4
+
+
+Gnatsweb customization
+======================
+
+Gnatsweb was designed with customization in mind. It provides two
+primary mechanisms for this:
+
+- Configuration variables
+- Callback hooks in the code
+
+The use of Gnatsweb configuration variables is described in the file
+CUSTOMIZE.vars, and callback hooks are documented in CUSTOMIZE.cb.
+
