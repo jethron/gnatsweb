@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.3 2001/07/01 17:38:05 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.4 2001/07/01 17:46:36 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -104,8 +104,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.8.1';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.3 $ '))[1];
+$VERSION = '2.8.2';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.4 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -2003,7 +2003,7 @@ sub delete_stored_query
 sub send_html
 {
   my $file = shift;
-  open(HTML, "$file") || die "Can't open $file: $!";
+  open(HTML, "<$file") || die "Can't open $file: $!";
   undef $/; # slurp file whole
   my $html = <HTML>;
   close(HTML);
@@ -2017,7 +2017,7 @@ sub send_html
 
 sub help_page
 {
-  my $html_file = $q->param('help_file') || 'gnatsweb.html';
+  my $html_file = 'gnatsweb.html';
   my $page      = $q->param('help_title') || 'Help';
   my $heading   = $page;
   page_start_html($page);

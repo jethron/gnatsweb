@@ -1,5 +1,10 @@
-Current Version: 2.8.1
+Current Version: 2.8.2
 See the file ChangeLog for the details of all changes.
+
+Changes from 2.8.1 to 2.8.2
+* Fixed serious security hole allowing a attacker to read files and
+  execute commands remotely on the gnatsweb server. See ChangeLog for
+  the full monty.
 
 Changes from 2.8.0 to 2.8.1
 * Redirect after submitting edits wasn't working on systems with a

@@ -1,3 +1,13 @@
+==========  gnatsweb 2.8.2 released ====================================
+
+2001-06-26  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (help_page): Fix a serious security hole where an
+	attacker would be able to read any file on the system or run any
+	command to which the web server process user had access to by
+	submitting a rogue help_file parameter in the URL. help_file is
+	now hardcoded to 'gnatsweb.html'.
+
 ==========  gnatsweb 2.8.1 released ====================================
 	
 2001-06-04  Yngve Svendsen  <yngve.svendsen@clustra.com>
