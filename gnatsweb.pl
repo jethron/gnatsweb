@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.3 2001/07/07 22:49:14 yngves Exp $
+# $Id: gnatsweb.pl,v 1.4 2001/07/07 23:34:47 yngves Exp $
 #
 use strict;
 
@@ -170,8 +170,8 @@ use Socket;
 use IO::Handle;
  
 # Version number + RCS revision number
-my $VERSION = '3.95';
-my $REVISION = (split(/ /, '$Revision: 1.3 $ '))[1];
+my $VERSION = '3.96';
+my $REVISION = (split(/ /, '$Revision: 1.4 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field

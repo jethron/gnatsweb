@@ -1,3 +1,7 @@
+2001-07-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* $VERSION increased to 3.96.
+
 2001-07-08  Dirk Bergstrom  <dirk@juniper.net>
 
 	* gnatsweb.pl: now runs with "use strict;". while combing though
