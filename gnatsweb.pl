@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.60 2001/10/11 21:06:07 yngves Exp $
+# $Id: gnatsweb.pl,v 1.61 2001/10/11 21:23:14 yngves Exp $
 #
 use strict;
 
@@ -17,11 +17,11 @@ $no_create_without_access $site_mail_domain $site_post_max
 $description_in_view $help_page_path $site_banner_text
 $site_banner_background $site_banner_foreground
 $site_button_foreground $site_button_background $site_stylesheet
-$popup_menu_becomes_obnoxious $scrolling_menu_default_size
-$site_background $use_temp_db_prefs_cookie $global_cookie_expires
-$global_cookie_path $textwidth $site_allow_remote_debug
-$attachment_delimiter $gnats_info_top %site_pr_submission_address
-$VERSION);
+$include_audit_trail $popup_menu_becomes_obnoxious
+$scrolling_menu_default_size $site_background
+$use_temp_db_prefs_cookie $global_cookie_expires $global_cookie_path
+$textwidth $site_allow_remote_debug $attachment_delimiter
+$gnats_info_top %site_pr_submission_address $VERSION);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -141,6 +141,12 @@ $site_button_foreground = '#ffffff';
 #$site_stylesheet='http://url.of/stylesheet';
 $site_stylesheet = undef;
 
+# When $include_audit_trail is set to 1, the Audit-Trail will be
+# visible by default in the View PR screen.  Sites that expect large
+# Audit-Trails, i.e. lot of mail back and forth etc., will want to set
+# this to 0.
+$include_audit_trail = 1;
+
 # when we have more than this many items, use a scrolling list
 # instead of a popup
 $popup_menu_becomes_obnoxious = 20;
@@ -198,7 +204,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.60 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.61 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1152,7 +1158,8 @@ sub get_editpr_url
 #
 sub get_viewpr_url
 {
-  return get_pr_url('view', @_);
+  my $viewcmd = $include_audit_trail ? 'view audit-trail' : 'view';
+  return get_pr_url($viewcmd, @_);
 }
 
 # Same as script_name(), but includes 'database=xxx' param.
@@ -2211,7 +2218,6 @@ sub display_query_results
   my($field, %fields);
 
   my $num_matches = scalar(@query_results);
-
   my $heading = sprintf("%s %s found",
                         $num_matches ? $num_matches : "No",
                         ($num_matches == 1) ? "match" : "matches");
@@ -2717,6 +2723,9 @@ sub can_edit
 sub main_page
 {
   my $page = 'Main';
+
+  my $viewcmd = $include_audit_trail ? 'view audit-trail' : 'view';
+
   page_start_html($page);
   page_heading($page, 'Main Page');
 
@@ -2740,7 +2749,7 @@ sub main_page
                       $q->textfield(-size=>6, -name=>'pr'))
         if can_edit();
   print one_line_form('View Problem Report:',
-                      $q->hidden(-name=>'cmd', -value=>'view', -override=>1),
+                      $q->hidden(-name=>'cmd', -value=>$viewcmd, -override=>1),
                       $q->submit('cmd', 'view'),
                       '#',
                       $q->textfield(-size=>6, -name=>'pr'));

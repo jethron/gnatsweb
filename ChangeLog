@@ -1,5 +1,10 @@
 2001-10-11  Yngve Svendsen  <yngves@gnu.org>
 
+	* gnatsweb.pl: New config variable $include_audit_trail which
+	  controls whether the Audit-Trail will be shown by default in the
+	  View PR screen.
+	  (main_page, get_viewpr_url): Use it.
+
 	* gnatsweb.pl (popup_or_scrolling_menu): Use both username and
 	  full name in the Responsible dialog. 
 	- (parse_responsible): New responsible_complete hash.  Contains
