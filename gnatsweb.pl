@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.15 2001/07/16 00:04:43 yngves Exp $
+# $Id: gnatsweb.pl,v 1.16 2001/07/16 00:06:08 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.15 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.16 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1182,6 +1182,13 @@ sub view
   {
     page_heading($page, 'Error');
     print "<h3>You must specify a problem report number</h3>";
+    return;
+  }
+
+  if($pr =~ /\D/)
+  {
+    page_heading($page, 'Error');
+    print "<h3>Invalid PR number</h3>";
     return;
   }
 
