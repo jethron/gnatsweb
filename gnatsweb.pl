@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.72 2001/10/20 22:50:28 yngves Exp $
+# $Id: gnatsweb.pl,v 1.73 2001/10/23 09:18:42 yngves Exp $
 #
 
 use strict;
@@ -147,7 +147,7 @@ $description_in_view = 0;
 $help_page_path = './gnatsweb.html';
 
 # Name you want in the page banner and banner colors.
-$site_banner_text = 'foo inc. gnatsweb';
+$site_banner_text = 'GNU Gnatsweb';
 $site_banner_background = '#000000';
 $site_banner_foreground = '#ffffff';
 $site_button_background = '#000000';
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.72 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.73 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

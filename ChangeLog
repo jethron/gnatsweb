@@ -1,3 +1,7 @@
+2001-10-23  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl ($site_banner_text): Say 'GNU Gnatsweb'.
+
 2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* TROUBLESHOOTING: New document.
