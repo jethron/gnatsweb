@@ -1,8 +1,26 @@
+==========  Gnatsweb 2.9.1 released ====================================
+
+2001-10-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: Change $VERSION to 2.9.1.
+
+	* INSTALL: Clarify some points, expand treatment of gnatsd access
+	  permissions.  Mention CGI.pm and MIME::Base64 and how to install
+	  them.  Include a section on what to do when problems arise.
+	  TROUBLESHOOTING: New document describing how to troubleshoot
+	  Gnatsweb.
+
+	* gnatsweb.pl (split_csl): New subroutine. Splits comma-separated
+	  e-mail addresses in such a way that commas in quotes aren't
+	  considered separators.  Thanks to Arno Unkrig.
+	  (fix_email_addrs): Use it.
+	  (interested_parties): Likewise.
+
 2001-10-08  Yngve Svendsen  <yngves@gnu.org>
 
-	* gnatsweb.html: Document the Display Current Date checkbox in the
-	query pages.
-
+    * gnatsweb.html: Document the Display Current Date checkbox in the
+    query pages.
+	
 2001-10-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (query_page, advanced_query_page): Add checkbox
@@ -52,7 +70,7 @@
 	
 	* gnatsweb.pl: Spaces in HREFs must be encoded.
 
-==========  gnatsweb 2.9.0 released ====================================
+==========  Gnatsweb 2.9.0 released ====================================
 
 2001-09-10  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
@@ -109,7 +127,7 @@
 	  containing a double newline in the body would be truncated
 	  during decoding.  Fix due to Omar Rashad.
 
-==========  gnatsweb 2.8.2 released ====================================
+==========  Gnatsweb 2.8.2 released ====================================
 
 2001-06-26  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
@@ -119,7 +137,7 @@
 	submitting a rogue help_file parameter in the URL. help_file is
 	now hardcoded to 'gnatsweb.html'.
 
-==========  gnatsweb 2.8.1 released ====================================
+==========  Gnatsweb 2.8.1 released ====================================
 	
 2001-06-04  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
@@ -143,7 +161,7 @@
 	  JavaScript is unacceptable for many sites, so we revert to the
 	  old style.
 
-==========  gnatsweb 2.8.0 released ====================================
+==========  Gnatsweb 2.8.0 released ====================================
 
 2001-05-02  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
@@ -155,7 +173,7 @@
 	  regexp in order to properly mark groups.google.com's somewhat
 	  bizarre URLs.
 
-==========  gnatsweb 2.8.0 beta (nonpublic) ============================
+==========  Gnatsweb 2.8.0 beta (nonpublic) ============================
 
 2001-05-02  Yngve Svendsen  <yngve.svendsen@clustra.com>
 

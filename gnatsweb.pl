@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.16 2001/10/07 22:56:45 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.17 2001/10/11 13:42:49 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -112,8 +112,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.16 $ '))[1];
+$VERSION = '2.9.1';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.17 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -2791,7 +2791,7 @@ sub trim_responsible
 sub fix_email_addrs
 {
   my $addrs = shift;
-  my @addrs = split(/,/, $addrs);
+  my @addrs = split_csl ($addrs);
   my @trimmed_addrs;
   my $addr;
   foreach $addr (@addrs)
@@ -3039,7 +3039,7 @@ sub interested_parties
         if $include_gnats_addr;
   foreach $list (@prospect_list) {
     if (defined($list)) {
-      foreach $person (split(/,/, $list)) {
+      foreach $person (split_csl ($list)) {
         push(@people, $person) if $person;
       }
     }
@@ -3055,6 +3055,30 @@ sub interested_parties
   }
   return wantarray ? %addrs : join(', ', keys(%addrs));
 }
+
+# Split comma-separated list.
+# Commas in quotes are not separators!
+sub split_csl {
+  my ($list) = @_;
+  
+  # Substitute commas in quotes with \002.
+  while ($list =~ m~"([^"]*)"~g) {
+    my $pos = pos($list);
+    my $str = $1;
+    $str =~ s~,~\002~g;
+    $list =~ s~"[^"]*"~"$str"~;
+                 pos($list) = $pos;
+  }
+
+  my @res;
+  foreach $person (split(/\s*,\s*/, $list)) {
+    $person =~ s/\002/,/g;
+    push(@res, $person) if $person;
+  }
+
+  return @res;
+}
+
 
 # praddr -
 #     Return email address of responsible person, or undef if not found.
