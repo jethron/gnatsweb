@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.112 2002/10/25 08:14:04 yngves Exp $
+# $Id: gnatsweb.pl,v 1.113 2002/10/25 08:17:20 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.112 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.113 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1401,7 +1401,7 @@ sub view
   print $q->hr(),
         "\n<table>";
   print "\n<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
-        $q->tt(make_mailto($fields{'Reply-To'})), "</td>\n</tr>\n",
+        $q->tt(make_mailto($fields{'Reply-To'})), "</td>\n</tr>\n";
 
   foreach (@fieldnames)
   {
