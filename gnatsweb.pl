@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.22 2001/08/07 13:15:19 yngves Exp $
+# $Id: gnatsweb.pl,v 1.23 2001/08/07 14:59:25 yngves Exp $
 #
 use strict;
 
@@ -171,7 +171,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.22 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.23 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -1519,13 +1519,16 @@ sub submitedit
       last LOCKED;
     }
 
-    if($fields{$LAST_MODIFIED_FIELD} ne $oldfields{$LAST_MODIFIED_FIELD})
+    my $newlastmod = $fields{$LAST_MODIFIED_FIELD} || '';
+    my $oldlastmod = $oldfields{$LAST_MODIFIED_FIELD} || '';
+
+    if($newlastmod ne $oldlastmod)
     {
       error_page("Sorry, PR $pr has been modified since you started editing it.",
                 "Please return to the edit form, press the Reload button, " .
                 "then make your edits again.\n" .
-                "<pre>Last-Modified was    '$fields{$LAST_MODIFIED_FIELD}'\n" .
-                "Last-Modified is now '$oldfields{$LAST_MODIFIED_FIELD}'</pre>");
+                "<pre>Last-Modified was    '$newlastmod'\n" .
+                "Last-Modified is now '$oldlastmod'</pre>");
       last LOCKED;
     }
 
@@ -1896,7 +1899,7 @@ sub make_mailto {
 # ftp://user@ftp.foo.com/pub/foo/bar.gz
 sub mark_urls {
     my (@links);
-    my $string = shift;
+    my $string = shift || '';
 
     # make "PR: 12345" into a link to "/cgi-bin/gnats?cmd=view;pr=12345"
     $string =~ s{
@@ -1905,7 +1908,11 @@ sub mark_urls {
                  ([0-9]+)           # the PR number
                 }
                 {
-		    do {push(@links, $1.'<a href="'.get_viewpr_url($3)."\">$2$3</a>"); '!!!'.$#links.'!!!';};
+		    do {
+              my $prprefix = $1 || '';
+              my $category = $2 || '';
+              my $pr = $3 || '';
+              push(@links, $prprefix.'<a href="'.get_viewpr_url($pr)."\">$category$pr</a>"); '!!!'.$#links.'!!!';};
 		}egix;
 
     # make URLs live
@@ -2220,7 +2227,7 @@ sub display_query_results
   # split() only once per item, as opposed to during every comparison.
   my(@presplit_prs) = map { [ (split /\|/) ] } @query_results;
   my(@sorted_prs);
-  my $sortby_fieldtype = fieldinfo ($sortby, 'fieldtype');
+  my $sortby_fieldtype = fieldinfo ($sortby, 'fieldtype') || '';
   if ($sortby_fieldtype eq 'enum' || $sortby_fieldtype eq 'integer'
       || $sortby eq 'PR') {
     # sort numerically
@@ -3168,6 +3175,7 @@ sub parsepr
 
   # 3/30/99 kenstir: For some reason Unformatted always ends up with an
   # extra newline here.
+  $fields{$UNFORMATTED_FIELD} ||= ''; # Default to empty value
   $fields{$UNFORMATTED_FIELD} =~ s/\n$//;
 
   # Decode attachments stored in Unformatted field.
@@ -3263,6 +3271,7 @@ sub unparsepr
     else
     {
       # Format string derived from gnats/pr.c.
+      $fields{$_} ||= ''; # Default to empty
       $text .= sprintf("%-16s %s\n", ">$_:", $fields{$_});
     }
     if (exists ($fields{$_."-Changed-Why"}))

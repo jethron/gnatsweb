@@ -3,12 +3,13 @@
 	* Cleanup to get rid of strict warnings:
 	gnatsweb.pl: Change initial definition of
 	$no_create_without_access from undef to ''.
-	- (submitedit, main): Add some || '' constructs. Fixes a bunch of
-	  'uninitialized value' warnings.
+	- (submitedit, main, mark_urls, display_query_results, unparsepr):
+	  Add some || '' constructs. Fixes a bunch of 'uninitialized
+	  value' warnings.
 	- (param2field): Correctly translate 'PR' to 'Number'.  Remove
 	  warn statement as it makes little sense with GNATS 4
 	  configurable fields.
-
+	
 2001-07-26  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (display_query_results): Use cellspacing 0 and
