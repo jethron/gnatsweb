@@ -1,0 +1,9 @@
+October 17th, 2001           Gnatsweb 3.99.2 (4.0 beta 2)
+
+This is the second beta of Gnatsweb 4.  Some bugs undoubtedly remain,
+but this is in general a solid and usable release.
+
+This version has one major limitation -- it does not support GNATS 4
+MultiEnum fields.  This should not be a serious problem for most
+sites, since no fields in the default GNATS 4 configuration are of
+this type.  Support for MultiEnum fields is coming in the next beta.

@@ -1,12 +1,28 @@
 #!/usr/bin/perl -w
 #
-# Gnatsweb - web front-end to gnats
+# Gnatsweb - web front-end to GNATS
 #
-# Copyright 1998-1999 - Matt Gerassimoff
-# and Ken Cox <kenstir@senteinc.com>
+# Copyright 1998, 1999, 2001
+# - The Free Software Foundation Inc.
 #
-# $Id: gnatsweb.pl,v 1.68 2001/10/17 18:54:06 krid Exp $
+# GNU Gnatsweb is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
 #
+# GNU Gnatsweb is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Gnatsweb; see the file COPYING. If not, write to the Free
+# Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
+# 02111-1307, USA.
+#
+# $Id: gnatsweb.pl,v 1.69 2001/10/17 21:25:38 yngves Exp $
+#
+
 use strict;
 
 # static global configuration switches and values.  set at the top of
@@ -206,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.68 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.69 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

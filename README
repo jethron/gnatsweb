@@ -53,9 +53,32 @@ Who wrote it?
 
     Gnatsweb was originally written by Matt Gerassimoff and Kenneth
     H. Cox.  It is currently being maintained by Yngve Svendsen
-    <yngve.svendsen@clustra.com>.
+    <yngve.svendsen@clustra.com>.  Dirk Bergstrom made very
+    significant contributions.
 
     Grateful acknowledgement is given to the authors of wwwgnats, a
     precursor to gnatsweb in spirit if not in code base:
     Dan Kegel and Huy Le, Brian Behlendorf <brian@organic.com> and 
     Ken Coar <coar@apache.org>.
+
+
+Licensing
+=========
+
+    GNU Gnatsweb is free software; you can redistribute it and/or
+    modify it under the terms of the GNU General Public License as
+    published by the Free Software Foundation; either version 2, or
+    (at your option) any later version.
+
+    GNU Gnatsweb is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+    General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Gnatsweb; see the file COPYING. If not, write to the
+    Free Software Foundation, Inc., 59 Temple Place - Suite 330,
+    Boston, MA 02111-1307, USA.
+
+    Copyright 1998, 1999, 2001
+    - The Free Software Foundation Inc.

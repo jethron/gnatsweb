@@ -1,3 +1,12 @@
+2001-10-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* Gnatsweb is finally under the GPL.  All significant files,
+	  copyright notices and licensing conditions have been added to
+	  all code files and the README file.
+	- COPYING: New file containing the GPL.
+	- BETA: New file.
+	
+
 2001-10-17  Dirk Bergstrom  <dirk@juniper.net>
 
 	* gnatsweb.pl (parse_submitters): Populate %submitter_complete
