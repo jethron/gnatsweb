@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.41 2001/09/07 02:02:52 krid Exp $
+# $Id: gnatsweb.pl,v 1.42 2001/09/07 02:06:36 krid Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.41 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.42 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3680,8 +3680,7 @@ sub debug_print_all_cookies
 sub set_pref
 {
   my($pref_name, $pref_hashref, $cval_hashref) = @_;
-  my $val = $q->param($pref_name) || (
-      $pref_name eq "user" || $pref_name eq "password" ?
+  my $val = $q->param($pref_name) || ($pref_name eq "password" ?
               uncamouflage($$cval_hashref{$pref_name}) :
               $$cval_hashref{$pref_name}
       );
@@ -3777,7 +3776,7 @@ sub camouflage
     my $res = {};
     foreach my $key (keys %$clear)
     {
-      $$res{$key} = ( $key eq "password" || $key eq "user" ?
+      $$res{$key} = ( $key eq "password" ?
                      camouflage($$clear{$key}) : $$clear{$key} );
     }
     return $res;

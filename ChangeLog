@@ -1,5 +1,13 @@
 2001-09-06  Dirk Bergstrom  <dbergstr@crawler.juniper.net>
 
+	* gnatsweb.pl (camouflage, set_pref): Removed camouflage()ing of
+	'user', since the first time I used this version of gnatsweb, it
+	became convinced that my username was 'ag`tavqw'.  This migration
+	problem far outweighs the meager benefits of masking the username
+	in the cookie.  camouflage()ing the password will still cause
+	migration problems for sites that have used a previous incarnation
+	of gnatsweb, but it might be worth it...
+
 	* gnatsweb.pl (page_start_html): Don't show logout button if
 	$site_gnatsweb_server_auth is set.  Don't show button bar on main
 	page.  Changed all the html tags to lowercase, for
