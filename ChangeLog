@@ -1,5 +1,8 @@
 2002-09-24  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitedit): Remove \n at the end of the edited PR
+	  text during submission.  Fix by Lars Henriksen, PR 385.
+
 	* gnatsweb.pl (query_page, advanced_query_page): Add "Descending
 	  Order" option to `sort by'.
 

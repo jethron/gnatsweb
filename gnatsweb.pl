@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.100 2002/09/24 20:33:14 yngves Exp $
+# $Id: gnatsweb.pl,v 1.101 2002/09/24 20:39:17 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.100 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.101 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1756,7 +1756,7 @@ sub submitedit
 	last LOCKED if ($client_would_have_exited);
     client_cmd("edit $pr");
 	last LOCKED if ($client_would_have_exited);
-    client_cmd("$newpr\n.");
+    client_cmd("$newpr.");
 
     $lock_end_reached = 1;
   }
