@@ -4,12 +4,16 @@
                             Matt Gerassimoff
                               Kenneth Cox
 
+                            Updated May 2001
+             by Yngve Svendsen <yngve.svendsen@clustra.com>
+
 
 What is Gnatsweb?
 =================
 
-    Gnatsweb is a web front-end to gnats, the GNU Problem Report
-    Management System.  It is a CGI script which runs on your web server.
+    Gnatsweb is a web front-end to GNATS, the GNU Problem Report
+    Management System.  It is a PERL CGI script which runs on your web
+    server.
 
 
 How does Gnatsweb differ from...
@@ -45,7 +49,7 @@ System Requirements
 Where do I get it?
 ==================
 
-    ftp://ftp.senteinc.com/gnatsweb/
+    ftp://sources.redhat.com/pub/gnats/contrib/
 
     It's also available in the contrib/gnatsweb directory of the
     gnats distribution.
@@ -60,8 +64,9 @@ How do I install it?
 Who wrote it?
 =============
 
-    Gnatsweb was written by Matt Gerassimoff <mg@digalogsys.com> and
-    Kenneth H. Cox <kenstir@senteinc.com>.
+    Gnatsweb was originally written by Matt Gerassimoff and Kenneth H. Cox.
+
+    Thanks to all the people who contributed patches.
 
     Grateful acknowledgement is given to the authors of wwwgnats, a
     precursor to gnatsweb in spirit if not in code base:

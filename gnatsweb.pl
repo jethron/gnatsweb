@@ -3,9 +3,9 @@
 # Gnatsweb - web front-end to gnats
 #
 # Copyright 1998-1999 - Matt Gerassimoff
-# and Ken Cox <kenstir@senteinc.com>
+# and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.1 2001/07/01 17:27:06 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.2 2001/07/01 17:31:32 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -31,6 +31,11 @@ $site_banner_foreground = '#ffffff';
 
 # Page background color -- not used unless defined.
 #$site_background = '#c0c0c0';
+
+# Uncomment the following line and insert stylesheet URL in order to
+# link all generated pages to an external stylesheet. Both absolute
+# and relative URLs are supported.
+#$site_stylesheet='http://url.of/stylesheet';
 
 # Have the HTTP header, start_html, heading already been printed?
 my $print_header_done = 0;
@@ -101,8 +106,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.7beta';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.1 $ '))[1];
+$VERSION = '2.8.0';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.2 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -251,14 +256,14 @@ sub decode_attachment
   my ($envelope, $body) = split(/\n\n/, $att);
   return $hash_ref unless ($envelope && $body);
 
-  # Got the idea from this from the perldoc for split.
-  # The extra map step is the only way I could think of to strip
-  # the trailing newlines from the hash values.
-  warn "decode_attachment: envelope=>$envelope<=\n" if $debug;
-  #%$hash_ref = (USELESS_LEADING_ENTRY => split /^(\S*?):\s*/m, $envelope);
-  %$hash_ref = (map {chomp; $_;}
-               (USELESS_LEADING_ENTRY => split /^(\S*?):\s*/m, $envelope));
-  delete($$hash_ref{USELESS_LEADING_ENTRY});
+  # Split mbox-like headers into (header, value) pairs, with a leading
+  # "From_" line swallowed into USELESS_LEADING_ENTRY. Junk the leading
+  # entry. Chomp all values.
+  %$hash_ref = (USELESS_LEADING_ENTRY => split /^(\S*?):\s*/m, $envelope);
+  delete($hash_ref->{USELESS_LEADING_ENTRY});
+  for (keys %$hash_ref) {
+    chomp $hash_ref->{$_};
+  }
 
   # Keep the original_attachment intact.
   $$hash_ref{'original_attachment'} = $att;
@@ -297,7 +302,7 @@ sub print_attachments
 
   return unless can_do_mime();
 
-  print "<tr><td valign=top><b>File Attachments:</b><td>";
+  print "<tr><td valign=top><b>File Attachments:</b></td>\n<td>";
 
   # Add file upload button for adding new attachment.
   if ($mode eq 'sendpr' || $mode eq 'edit') {
@@ -347,9 +352,15 @@ sub download_attachment
   my(%fields) = readpr($pr);
   my $array_ref = $fields{'attachments'};
   my $hash_ref = $$array_ref[$attachment_number];
+  my $disp;
+
+  # Internet Explorer 5.5 does not handle "content-disposition: attachment"
+  # in the expected way. It needs a content-disposition of "file".
+  ($ENV{'HTTP_USER_AGENT'} =~ "MSIE 5.5") ? ($disp = 'file') : ($disp = 'attachment');
+  # Now serve the attachment, with the appropriate headers.
   print $q->header(-type => 'application/octet-stream',
-                   -content_disposition => "attachment; filename=\"$$hash_ref{'filename'}\""),
-        $$hash_ref{'data'};
+                   -content_disposition => "$disp; filename=\"$$hash_ref{'filename'}\""),
+  $$hash_ref{'data'};
 }
 
 # Add the given (gnatsweb-encoded) attachment to the %fields hash.
@@ -414,22 +425,22 @@ sub sendpr
 
   print $q->start_multipart_form(),
         hidden_db(),
-	$q->submit('cmd', 'submit'),
+	$q->p($q->submit('cmd', 'submit'),
 	" or ",
-	$q->reset(-name=>'reset'),
+	$q->reset(-name=>'reset')),
 	"<hr>\n",
 	"<table>";
   my $def_email = $global_prefs{'email'}
         || cb('get_default_value', 'email') || '';
-  print "<tr><td><b>Reporter's email:</b><td>",
+  print "<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'email',
                       -default=>$def_email,
                       -size=>$textwidth),
-	"<tr><td><b>CC these people<br>on PR status email:</b><td>",
+	"</td>\n</tr>\n<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>",
 	$q->textfield(-name=>'X-GNATS-Notify',
 		      -size=>$textwidth),
         # a blank row, to separate header info from PR info
-        "<tr><td>&nbsp;<td>&nbsp;\n";
+        "</td>\n</tr>\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
   foreach (@fieldnames)
   {
@@ -455,18 +466,19 @@ sub sendpr
 
     if ($fieldnames{$_} & $ENUM)
     {
-      print "<tr><td><b>$_:</b><td>",
+      print "<tr>\n<td><b>$_:</b>\n</td>\n<td>",
             $intro,
             $q->popup_menu(-name=>$_,
                            -values=>\@$lc_fieldname,
                            -default=>$default);
+      print "</td>\n</tr>\n";
     }
     elsif ($fieldnames{$_} & $MULTILINE)
     {
       my $rows = 4;
       $rows = 8 if /Description/;
       $rows = 2 if /Environment/;
-      print "<tr><td valign=top><b>$_:</b><td>",
+      print "<tr>\n<td valign=top><b>$_:</b></td>\n<td>",
             $intro,
             $q->textarea(-name=>$_,
                          -cols=>$textwidth,
@@ -474,21 +486,23 @@ sub sendpr
                          -default=>$default);
       # Create file upload button after Description.
       print_attachments(\%fields, 'sendpr') if /Description/;
+      print "</td>\n</tr>\n";
     }
     else
     {
-      print "<tr><td><b>$_:</b><td>",
+      print "<tr>\n<td><b>$_:</b></td>\n<td>",
             $intro,
             $q->textfield(-name=>$_,
                           -size=>$textwidth,
                           -default=>$default);
+      print "</td>\n</tr>\n";
     }
     print "\n";
   }
   print "</table>",
-	$q->submit('cmd', 'submit'),
+	$q->p($q->submit('cmd', 'submit'),
 	" or ",
-	$q->reset(-name=>'reset'),
+	$q->reset(-name=>'reset')),
 	$q->end_form();
 
   page_footer($page);
@@ -576,7 +590,7 @@ sub submitnewpr
   {
     page_heading($page, 'Error');
     print "<h3>Your problem report has not been sent.</h3>\n",
-          "Fix the following problems, then submit the problem report again:",
+          "<p>Fix the following problems, then submit the problem report again:</p>",
           $q->ul($q->li(\@errors));
     return;
   }
@@ -627,11 +641,11 @@ EOT
 
   # Give feedback for success
   page_heading($page, 'Problem Report Sent');
-  print "Thank you for your report.  It will take a short while for
+  print "<p>Thank you for your report.  It will take a short while for
 your report to be processed.  When it is, you will receive
 an automated message about it, containing the Problem Report
 number, and the developer who has been assigned to
-investigate the problem.";
+investigate the problem.</p>";
 
   page_footer($page);
   page_end_html($page);
@@ -701,22 +715,35 @@ sub get_mailto_link
         . "send email to interested parties</a>\n";
 }
 
+# Look for text that looks like URLs and turn it into actual links.
+sub mark_urls
+{
+  my ($val) = @_;
+  # This probably doesn't catch all URLs, but one hopes it catches the
+  # majority.
+  $val =~ s/\b((s?https?|ftp):\/\/[-a-zA-Z0-9_.]+(:[0-9]+)?[-a-zA-Z0-9_\$.+\!*\(\),;:\@\&\%\x93\x90=?~\#\/]*)/
+        \<a href="$1">$1\<\/a\>/g;
+  return $val;
+}
+
 sub view
 {
   my($viewaudit, $tmp) = @_;
-
-  my $page = 'View PR';
-  print_header();
-  page_start_html($page);
-
   # $pr must be 'local' to be available to site callback
   local($pr) = $q->param('pr');
   if(!$pr)
   {
-    page_heading($page, 'Error');
-    print "<h3>You must specify a problem report number</h3>";
+    error_page('Error', 'You must specify a problem report number');
     return;
   }
+  if($pr =~ /\D/)
+  {
+    error_page('Error', 'Invalid PR number');
+    return;
+  }
+  my $page = "View PR $pr";
+  print_header();
+  page_start_html($page);
   page_heading($page, "View Problem Report: $pr", 1);
 
   # %fields must be 'local' to be available to site callback
@@ -728,21 +755,21 @@ sub view
         $q->hidden('return_url');
 
   # print 'edit' and 'view audit-trail' buttons as appropriate, mailto link
+  print "<p>";
   print $q->submit('cmd', 'edit')             if (can_edit());
   print " or "                                if (can_edit() && !$viewaudit);
   print $q->submit('cmd', 'view audit-trail') if (!$viewaudit);
   print " or ",
-        get_mailto_link($pr, %fields);
-
+        get_mailto_link($pr, %fields), "</p>";
   print $q->hr(),
-        "<table>";
-  print "<tr><td><b>Reporter's email:</b><td>",
+        "<table>\n";
+  print "<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
         $q->tt($fields{'Reply-To'}),
 #	"<tr><td><b>Others to notify<br>of updates to this PR:</b><td>",
-	"<tr><td><b>CC these people<br>on PR status email:</b><td>",
+	"</td>\n</tr>\n<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>",
 	$q->tt($fields{'X-GNATS-Notify'}),
         # a blank row, to separate header info from PR info
-        "<tr><td>&nbsp;<td>&nbsp;\n";
+        "</td>\n</tr>\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
   foreach (@fieldnames)
   {
@@ -754,22 +781,28 @@ sub view
       $valign = 'valign=top';
       $val =~ s/$/<br>/gm;
       $val =~ s/<br>$//; # previous substitution added one too many <br>'s
+      $val = mark_urls($val);
     }
-    print "<tr><td nowrap $valign><b>$_:</b><td>",
+    print "<tr><td $valign nowrap><b>$_:</b></td>\n<td>",
           $q->tt($val), "\n";
     # Print attachments after Description.
-    print_attachments(\%fields, 'view') if /Description/;
+    if (/Description/) {
+      print "</td>\n</tr>\n";
+      print_attachments(\%fields, 'view');
+    }
+    print "</td>\n</tr>\n"
   }
   print "</table>",
         $q->hr();
 
   # print 'edit' and 'view audit-trail' buttons as appropriate, mailto link
+  print "\n<p>";
   print $q->submit('cmd', 'edit')             if (can_edit());
   print " or "                                if (can_edit() && !$viewaudit);
   print $q->submit('cmd', 'view audit-trail') if (!$viewaudit);
   print " or ",
         get_mailto_link($pr, %fields);
-
+  print "</p>\n";
   print $q->end_form();
 
   # Footer comes before the audit-trail.
@@ -778,7 +811,7 @@ sub view
   if($viewaudit)
   {
     print "<h3>Audit Trail:</h3>\n",
-          $q->pre($q->escapeHTML($fields{'Audit-Trail'}));
+          mark_urls($q->pre($q->escapeHTML($fields{'Audit-Trail'})));
   }
 
   page_end_html($page);
@@ -790,15 +823,20 @@ sub view
 sub edit
 {
   #my $debug = 0; # no debug code in here
-
   my($pr) = $q->param('pr');
   if(!$pr)
   {
-    error_page('Error: You must specify a problem report number');
+    error_page('Error', 'You must specify a problem report number');
     return;
   }
 
-  my $page = 'Edit PR';
+  if($pr =~ /\D/)
+  {
+    error_page('Error', 'Invalid PR number');
+    return;
+  }
+
+  my $page = "Edit PR $pr";
   print_header();
   page_start_html($page);
   page_heading($page, "Edit Problem Report: $pr", 1);
@@ -821,11 +859,11 @@ sub edit
 
   print $q->start_multipart_form(),
         hidden_db(),
-        $q->submit('cmd', 'submit edit'),
+        $q->p($q->submit('cmd', 'submit edit'),
         " or ",
         $q->reset(-name=>'reset'),
         " or ",
-        get_mailto_link($pr, %fields),
+        get_mailto_link($pr, %fields)),
 	$q->hidden(-name=>'Editor',
                    -value=>$db_prefs{'user'},
                    -override=>1),
@@ -838,18 +876,18 @@ sub edit
         $q->hidden(-name=>'return_url'),
         "<hr>\n";
 
-  print "<table>";
-  print "<tr><td><b>Reporter's email:</b><td>",
+  print "<table>\n";
+  print "<tr>\n<td><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'Reply-To',
                       -default=>$fields{'Reply-To'},
                       -size=>$textwidth),
 #	"<tr><td><b>Others to notify<br>of updates to this PR:</b><td>",
-	"<tr><td><b>CC these people<br>on PR status email:</b><td>",
+	"</td>\n</tr>\n<tr>\n<td><b>CC these people<br>on PR status email:</b></td>\n<td>",
 	$q->textfield(-name=>'X-GNATS-Notify',
                       -default=>$fields{'X-GNATS-Notify'},
 		      -size=>$textwidth),
         # a blank row, to separate header info from PR info
-        "<tr><td>&nbsp;<td>&nbsp;\n";
+        "</td>\n</tr>\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n";
 
   foreach (@fieldnames)
   {
@@ -864,51 +902,58 @@ sub edit
     {
       my @values = cb('edit_pr', $fields{'Category'}, $lc_fieldname);
       @values = @$lc_fieldname unless (defined($values[0]));
-      print "<tr><td><b>$_:</b><td>",
+      print "<tr>\n<td><b>$_:</b></td>\n<td>",
             $intro,
             $q->popup_menu(-name=>$_,
                            -values=>\@values,
                            -default=>$fields{$_});
+      print "</td>\n</tr>\n";
     }
     elsif ($fieldnames{$_} && ($fieldnames{$_} & $MULTILINE))
     {
       my $rows = 4;
       $rows = 8 if /Description/;
       $rows = 2 if /Environment/;
-      print "<tr><td valign=top><b>$_:</b><td>",
+      print "<tr>\n<td valign=top><b>$_:</b></td>\n<td>",
             $intro,
             $q->textarea(-name=>$_,
                          -cols=>$textwidth,
                          -rows=>$rows,
                          -default=>$fields{$_});
       # Print attachments after Description.
-      print_attachments(\%fields, 'edit') if /Description/;
+      if (/Description/) {
+        print "</td>\n</tr>\n";
+        print_attachments(\%fields, 'edit');
+      }
+      print "</td>\n</tr>\n";
     }
     else
     {
-      print "<tr><td><b>$_:</b><td>",
+      print "<tr>\n<td><b>$_:</b></td>\n<td>",
             $intro,
             $q->textfield(-name=>$_,
                           -size=>$textwidth,
                           -default=>$fields{$_});
+      print "</td>\n</tr>\n";
     }
     if ($fieldnames{$_} && $fieldnames{$_} & $REASONCHANGE)
     {
-      print "<tr><td valign=top><b>Reason Changed:</b><td>",
+      print "<tr>\n<td valign=top><b>Reason Changed:</b></td>\n<td>",
             $q->textarea(-name=>"$_-Why",
 			 -default=>'',
 			 -override=>1,
 			 -cols=>$textwidth,
 			 -rows=>2);
+      print "</td>\n</tr>\n";
     }
     print "\n";
   }
   print	"</table>",
-	$q->submit('cmd', 'submit edit'),
+	$q->p($q->submit('cmd', 'submit edit'),
 	" or ",
 	$q->reset(-name=>'reset'),
         " or ",
-        get_mailto_link($pr, %fields),
+        get_mailto_link($pr, %fields)),
 	$q->end_form(),
 	$q->hr();
 
@@ -916,7 +961,7 @@ sub edit
   page_footer($page);
 
   print "<h3>Audit-Trail:</h3>\n",
-        $q->pre($q->escapeHTML($fields{'Audit-Trail'}));
+        mark_urls($q->pre($q->escapeHTML($fields{'Audit-Trail'})));
   page_end_html($page);
 }
 
@@ -963,7 +1008,7 @@ sub submitedit
     page_start_html($page);
     page_heading($page, 'Error');
     print "<h3>$err_heading</h3>";
-    print $err_text if $err_text;
+    print "<p>$err_text</p>" if $err_text;
     page_footer($page);
     page_end_html($page);
     return;
@@ -985,6 +1030,15 @@ sub submitedit
   my $encoded_attachment = encode_attachment('attached_file');
 
   my(%oldfields) = lockpr($pr, $db_prefs{'user'});
+
+  if ($gnats::ERRSTR) {
+    &$err_sub("$gnats::ERRSTR", "The PR has not been changed. "
+              . "If this problem persists, please contact a "
+              . "Gnats administrator.");
+    client_exit();
+    exit();
+  }
+
   LOCKED:
   {
     # Trim Responsible for compatibility.
@@ -1129,6 +1183,12 @@ sub submitedit
     client_cmd("edit $fields{'Number'}");
     client_cmd("$newpr\n.");
 
+    if ($gnats::ERRSTR) {
+      print_gnatsd_error($gnats::ERRSTR);
+      client_exit();
+      exit();
+    }
+
     # Now send mail to all concerned parties,
     # but only if there's something interesting to say.
     my($mailto);
@@ -1172,17 +1232,30 @@ sub submitedit
         $mail_sent = 1;
       }
     }
-    # Let user know the edit was successful.  After 5s delay, refresh back
-    # to where the user was before the edit.
+    $lock_end_reached = 1;
+  }
+  unlockpr($fields{'Number'});
+
+  if ($lock_end_reached) {
+    # We print out the "Edit successful" message after unlocking the PR. If the user hits
+    # the Stop button of the browser while submitting, the web server won't terminate the
+    # script until the next time the server attempts to output something to the browser.
+    # Since this is the first output after the PR was locked, we print it after the unlocking.
+    # Let user know the edit was successful. After a 2s delay, refresh back
+    # to where the user was before the edit. Internet Explorer does not honor the
+    # HTTP Refresh header, so we have to complement the "clean" CGI.pm method
+    # with the ugly hack below, with a HTTP-EQUIV in the HEAD to make things work.
     my $return_url = $q->param('return_url') || get_script_name();
     my $refresh = 2;
     print_header(-Refresh => "$refresh; URL=$return_url");
+    print "<HTML><HEAD><TITLE>$page</TITLE>"
+          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"$refresh; URL=$return_url\"></HEAD>";
+    print "\n<BODY>\n";
     page_start_html($page);
     page_heading($page, ($mail_sent ? 'Edit successful; mail sent'
                          : 'Edit successful'));
-    print "Page will refresh in $refresh seconds...\n";
+    print "<p>Page will refresh in $refresh seconds...</p>\n";
   }
-  unlockpr($fields{'Number'});
 
   page_footer($page);
   page_end_html($page);
@@ -1198,44 +1271,44 @@ sub query_page
         hidden_db(),
 	$q->submit('cmd', 'submit query'),
         "<hr>",
-	"<table>",
-	"<tr><td>Category:<td>",
+	"<table>\n",
+	"<tr>\n<td>Category:</td>\n<td>",
 	$q->popup_menu(-name=>'category',
 		       -values=>\@category,
 		       -default=>$category[0]),
-	"<tr><td>Severity:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Severity:</td>\n<td>",
 	$q->popup_menu(-name=>'severity',
 	               -values=>\@severity,
 		       -default=>$severity[0]),
-	"<tr><td>Priority:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Priority:</td>\n<td>",
 	$q->popup_menu(-name=>'priority',
 	               -values=>\@priority,
 		       -default=>$priority[0]),
-	"<tr><td>Responsible:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Responsible:</td>\n<td>",
 	$q->popup_menu(-name=>'responsible',
 		       -values=>\@responsible,
 		       -default=>$responsible[0]),
-	"<tr><td>State:<td>",
+	"</td>\n</tr>\n<tr>\n<td>State:</td>\n<td>",
 	$q->popup_menu(-name=>'state',
 		       -values=>\@state,
 		       -default=>$state[0]),
-	"<tr><td><td>",
+	"</td>\n</tr>\n<tr>\n<td>\n</td>\n<td>",
 	$q->checkbox_group(-name=>'ignoreclosed',
 	               -values=>['Ignore Closed'],
 		       -defaults=>['Ignore Closed']),
-	"<tr><td>Class:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Class:</td>\n<td>",
 	$q->popup_menu(-name=>'class',
 		       -values=>\@class,
 		       -default=>$class[0]),
-	"<tr><td>Synopsis Search:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Synopsis Search:</td>\n<td>",
 	$q->textfield(-name=>'synopsis',-size=>25),
-	"<tr><td>Multi-line Text Search:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Multi-line Text Search:</td>\n<td>",
 	$q->textfield(-name=>'multitext',-size=>25),
-	"<tr><td><td>",
+	"</td>\n</tr>\n<tr>\n<td>\</td>\n<td>",
 	$q->checkbox_group(-name=>'originatedbyme',
 	               -values=>['Originated by You'],
 		       -defaults=>[]),
-	"<tr valign=top><td>Column Display:<td>";
+	"</td>\n</tr>\n<tr valign=top>\n<td>Column Display:</td>\n<td>";
   my(@columns) = split(' ', $global_prefs{'columns'});
   @columns = @deffields unless @columns;
   print $q->scrolling_list(-name=>'columns',
@@ -1243,7 +1316,7 @@ sub query_page
                            -defaults=>\@columns,
                            -multiple=>1,
                            -size=>5),
-	"</table>",
+	"</td>\n</tr>\n</table>",
         "<hr>",
 	$q->submit('cmd', 'submit query'),
         $q->end_form();
@@ -1265,9 +1338,9 @@ sub advanced_query_page
   my $heading_bg = '#9fbdf9';
   my $cell_bg = '#d0d0d0';
 
-  print $q->submit('cmd', 'submit query'),
+  print $q->p($q->submit('cmd', 'submit query'),
 	" or ",
-	$q->reset(-name=>'reset');
+	$q->reset(-name=>'reset'));
   print "<hr>";
   print "<center>";
 
@@ -1275,25 +1348,27 @@ sub advanced_query_page
 
   print "<table border=1 bgcolor=$cell_bg>",
         "<caption>Search All Text</caption>",
-        "<tr bgcolor=$heading_bg>",
-        "<th nowrap>Search these text fields",
-        "<th nowrap>using regular expression",
+        "<tr bgcolor=$heading_bg>\n",
+        "<th nowrap>Search these text fields</th>\n",
+        "<th nowrap>using regular expression</th>\n",
         "</tr>\n";
-  print "<tr><td>Single-line text fields:<td>",
+  print "<tr>\n<td>Single-line text fields:</td>\n<td>",
         $q->textfield(-name=>'text', -size=>$width),
-        "</tr>\n",
-        "<tr><td>Multi-line text fields:<td>",
+        "</td>\n</tr>\n",
+        "<tr>\n<td>Multi-line text fields:</td>\n<td>",
         $q->textfield(-name=>'multitext', -size=>$width),
-        "</tr>\n",
+        "</td>\n</tr>\n",
         "</table>\n";
+
+  print "<div>&nbsp;</div>\n";
 
   ### Date queries
 
   print "<table border=1 bgcolor=$cell_bg>",
         "<caption>Search By Date</caption>",
-        "<tr bgcolor=$heading_bg>",
-        "<th nowrap>Date Search",
-        "<th nowrap>Example: <tt>1999-04-01 05:00 GMT</tt>",
+        "<tr bgcolor=$heading_bg>\n",
+        "<th nowrap>Date Search</th>\n",
+        "<th nowrap>Example: <tt>1999-04-01 05:00 GMT</tt></th>\n",
         "</tr>\n";
   my(@date_queries) =  ('Arrived After', 'Arrived Before',
                         'Modified After', 'Modified Before',
@@ -1304,30 +1379,35 @@ sub advanced_query_page
   {
     my $param_name = lc($_);
     $param_name =~ s/ //;
-    print "<tr><td>$_:<td>",
+    print "<tr>\n<td>$_:</td>\n<td>",
           $q->textfield(-name=>$param_name, -size=>$width),
-          "</tr>\n";
+          "</td>\n</tr>\n";
   }
+  print $q->Tr( $q->td({-colspan=>2},
+        $q->small( $q->b("NOTE:"), "If your search includes 'Closed After'
+                   or 'Closed Before', uncheck 'Ignore Closed' below.")));
   print "</table>\n";
+
+  print "<div>&nbsp;</div>\n";
 
   ### Field queries
 
   print "<table border=1 bgcolor=$cell_bg>",
         "<caption>Search Individual Fields</caption>",
-        "<tr bgcolor=$heading_bg>",
-        "<th nowrap>Search this field",
-        "<th nowrap>using regular expression, or",
-        "<th nowrap>using multi-selection",
+        "<tr bgcolor=$heading_bg>\n",
+        "<th nowrap>Search this field</th>\n",
+        "<th nowrap>using regular expression, or</th>\n",
+        "<th nowrap>using multi-selection</th>\n",
         "</tr>\n";
   foreach (@fieldnames)
   {
     my $lc_fieldname = field2param($_);
     next unless ($gnatsd_query{$lc_fieldname});
 
-    print "<tr valign=top>";
+    print "<tr valign=top>\n";
 
     # 1st column is field name
-    print "<td>$_:";
+    print "<td>$_:</td>\n";
 
     # 2nd column is regexp search field
     print "<td>",
@@ -1340,7 +1420,7 @@ sub advanced_query_page
                                -values=>['Ignore Closed'],
                                -defaults=>['Ignore Closed']),
     }
-
+    print "</td>\n";
     # 3rd column is blank or scrolling multi-select list
     print "<td>";
     if ($fieldnames{$_} & $ENUM)
@@ -1357,9 +1437,12 @@ sub advanced_query_page
     {
       print "&nbsp;";
     }
-    print "\n";
+    print "</td>\n";
+    print "</tr>\n";
   }
   print	"</table>\n";
+
+  print "<div>&nbsp;</div>\n";
 
   ### Column selection
 
@@ -1367,20 +1450,20 @@ sub advanced_query_page
   @columns = @deffields unless @columns;
   print "<table border=1 bgcolor=$cell_bg>",
         "<caption>Select Columns to Display</caption>",
-        "<tr valign=top><td>Display these columns:<td>",
+        "<tr valign=top><td>Display these columns:</td>\n<td>",
         $q->scrolling_list(-name=>'columns',
                            -values=>\@fields,
                            -defaults=>\@columns,
                            -multiple=>1),
-	"</table>\n";
+	"</td>\n</tr>\n</table>\n";
 
   ### Wrapup
 
   print "</center>\n";
   print "<hr>",
-	$q->submit('cmd', 'submit query'),
+	$q->p($q->submit('cmd', 'submit query'),
 	" or ",
-	$q->reset(-name=>'reset'),
+	$q->reset(-name=>'reset')),
 	$q->end_form();
   page_footer($page);
   page_end_html($page);
@@ -1399,7 +1482,7 @@ sub error_page
   print_header();
   page_start_html($page);
   page_heading($page, $err_heading);
-  print $err_text if $err_text;
+  print $q->p($err_text) if $err_text;
   page_footer($page);
   page_end_html($page);
 }
@@ -1616,12 +1699,12 @@ sub display_query_results
     @sorted_prs = sort by_field @presplit_prs;
   }
 
-  print "\n<table border=1>";
+  print "\n<table border=1>\n";
 
   # Print table header which allows sorting by some columns.
   # While printing the headers, temporarily override the 'sortby' param
   # so that self_url() works right.
-  print "<tr>";
+  print "<tr>\n";
   my(@cols) = ('PR', @fields);
   for $field (@cols)
   {
@@ -1632,23 +1715,23 @@ sub display_query_results
       my $href = $q->self_url();
       # 6/25/99 kenstir: CEL claims this avoids a problem w/ apache+mod_perl.
       $href =~ s/^[^?]*\?/$sn\?/; #CEL
-      print "<th><a href=\"$href\">$ufield</a></th>";
+      print "<th><a href=\"$href\">$ufield</a></th>\n";
     }
     else
     {
-      print "<th>$ufield</th>";
+      print "<th>$ufield</th>\n";
     }
     $vis{$field}++;
   }
   # Reset param 'sortby' to its original value, so that 'store query' works.
   $q->param(-name=>'sortby', -value=>$sortby);
-  print "</tr>";
+  print "</tr>\n";
 
   # Print the PR's.
   my $myurl = $q->url();
   foreach (@sorted_prs)
   {
-    print "<tr valign=top>";
+    print "<tr valign=top>\n";
     my($id, $cat, $syn, $conf, $sev,
        $pri, $resp, $state, $class, $sub,
        $arrival, $orig, $release, $lastmoddate, $closeddate,
@@ -1657,34 +1740,35 @@ sub display_query_results
     print " <a href=\"" . get_editpr_url($id, 1) .
           "\"><font size=-1>edit</font></a>"
           if can_edit();
-    print "</td>";
-    print "<td nowrap>$cat</td>"                     if $vis{'category'};
-    print "<td nowrap>$conf</td>"                    if $vis{'confidential'};
-    print "<td nowrap>$state[$state]</td>"           if $vis{'state'};
-    print "<td nowrap>$class[$class]</td>"           if $vis{'class'};
-    print "<td nowrap>$severity[$sev]</td>"          if $vis{'severity'};
-    print "<td nowrap>$priority[$pri]</td>"          if $vis{'priority'};
-    print "<td nowrap>", nonempty($release), "</td>" if $vis{'release'};
-    print "<td nowrap>", nonempty($quarter), "</td>" if($site_release_based
-                                                        && $vis{'quarter'});
-    print "<td>", nonempty($keywords), "</td>"       if($site_release_based
-                                                        && $vis{'keywords'});
-    print "<td nowrap>$resp</td>"                    if $vis{'responsible'};
-    print "<td nowrap>", nonempty($sub), "</td>"     if $vis{'submitter_id'};
-    print "<td nowrap>", nonempty($orig), "</td>"    if $vis{'originator'};
-    print "<td nowrap>$arrival</td>"                 if $vis{'arrival_date'};
-    print "<td nowrap>", nonempty($daterequired), "</td>"
-          if($site_release_based && $vis{'date_required'});
-    print "<td nowrap>",nonempty($lastmoddate),"</td>" if $vis{'last_modified'};
-    print "<td nowrap>",nonempty($closeddate),"</td>" if $vis{'closed_date'};
-    print "<td>$syn</td>"                             if $vis{'synopsis'};
+    print "</td>\n";
+    # CGI.pm does not like boolean attributes like nowrap. We add =>'1' to avoid a -w warning.
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($cat)) if $vis{'category'};
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($conf)) if $vis{'confidential'};
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($state[$state])) if $vis{'state'};
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($class[$class])) if $vis{'class'};
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($severity[$sev])) if $vis{'severity'};
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($priority[$pri])) if $vis{'priority'};
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($release))) if $vis{'release'};
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($quarter))) if($site_release_based
+                                                                  && $vis{'quarter'});
+    print $q->td(nonempty($q->escapeHTML($keywords))) if($site_release_based
+                                                                   && $vis{'keywords'});
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($resp)) if $vis{'responsible'};
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($sub))) if $vis{'submitter_id'};
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($orig))) if $vis{'originator'};
+    print $q->td({-nowrap=>'1'}, $q->escapeHTML($arrival)) if $vis{'arrival_date'};
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($daterequired))) if($site_release_based
+                                                                       && $vis{'date_required'});
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($lastmoddate))) if $vis{'last_modified'};
+    print $q->td({-nowrap=>'1'}, nonempty($q->escapeHTML($closeddate))) if $vis{'closed_date'};
+    print $q->td($q->escapeHTML($syn)) if $vis{'synopsis'};
     print "</tr>\n";
   }
   print "</table>\n";
 
   # Provide a URL which someone can use to bookmark this query.
   my $url = $q->self_url();
-  print qq{<a href="$url">View for bookmarking</a>\n};
+  print $q->p(qq{<a href="$url">View for bookmarking</a>\n});
 
   # Allow the user to store this query.  Need to repeat params as hidden
   # fields so they are available to the 'store query' handler.
@@ -1695,16 +1779,16 @@ sub display_query_results
     next if /^(cmd|queryname)$/;
     print $q->hidden($_);
   }
-  print "<table>",
-        "<tr>",
-        "<td>Remember this query as:",
+  print "<table>\n",
+        "<tr>\n",
+        "<td>Remember this query as:</td>\n",
         "<td>",
         $q->textfield(-name=>'queryname', -size=>25),
-        "<td>";
+        "</td>\n<td>";
   # Note: include hidden 'cmd' so user can simply press Enter w/o clicking.
   print $q->hidden(-name=>'cmd', -value=>'store query', -override=>1),
         $q->submit('cmd', 'store query'),
-        "</table>",
+        "</td>\n</tr>\n</table>",
         $q->end_form();
 }
 
@@ -2066,12 +2150,10 @@ sub main_page
 
   print '</table>';
   page_footer($page);
-  print '<hr><small>',
-        "Gnatsweb $VERSION, brought to you by<br>",
-        $q->escapeHTML(
-                       'Matt Gerassimoff <mg@digalogsys.com> ' .
-                       'and Kenneth H. Cox <kenstir@senteinc.com>.'),
-        '</small>';
+  print '<hr><small>'
+      . 'Gnatsweb by Matt Gerassimoff and Kenneth H. Cox<br>'
+      . "Gnatsweb v$VERSION, Gnats v$GNATS_VERS"
+      . '</small>';
   page_end_html($page);
 }
 
@@ -2152,6 +2234,8 @@ sub page_start_html
   my @args = (-title=>"$title - $site_banner_text");
   push(@args, -bgcolor=>$site_background)
         if defined($site_background);
+  push(@args, -style=>{-src=>$site_stylesheet})
+        if defined($site_stylesheet);
   print $q->start_html(@args);
 
   # Add the page banner.  This banner is a string slammed to the right
@@ -2167,27 +2251,25 @@ sub page_start_html
   # comments; they confuse Netscape 4.5.
   my $browser = $ENV{'HTTP_USER_AGENT'};
   my $style;
+
   if ($browser =~ /Mozilla.*X11/)
   {
     # Netscape Unix
-    # monospace/36pt works well.
     $style = <<END_OF_STYLE;
-      color:       $site_banner_foreground;
-      font-family: monospace;
-      /*font-family: lucidatypewriter, monospace;*/
-      font-size:   36pt;
-      text-decoration: none;
+    color: $site_banner_foreground;
+    font-family: helvetica, sans;
+    font-size: 18pt;
+    text-decoration: none;
 END_OF_STYLE
-  }
+    }
   else
   {
-    # monospace/28pt/bold works well in NS/Win95 (uses 'Courier New').
     $style = <<END_OF_STYLE;
-      color:       $site_banner_foreground;
-      font-family: 'Courier New', monospace;
-      font-size:   28pt;
-      font-weight: 600;
-      text-decoration: none;
+    color: $site_banner_foreground;
+    font-family: 'Verdana', 'Arial', 'Helvetica', monospace;
+    font-size: 14pt;
+    font-weight: light;
+    text-decoration: none;
 END_OF_STYLE
   }
   my($row, $banner);
@@ -2195,7 +2277,7 @@ END_OF_STYLE
                        $q->a({-style=>$style, -href=>get_script_name()},
                              ' ', $site_banner_text, ' ')));
   $banner = $q->table({-bgcolor=>$site_banner_background, -width=>'100%',
-                       -border=>0, -cellpadding=>0, -cellspacing=>0},
+                       -border=>0, -cellpadding=>2, -cellspacing=>0},
                       $row);
   print $banner;
 
@@ -2255,11 +2337,10 @@ sub page_heading
     $rightcol = '&nbsp;';
   }
 
-  print $q->table($q->Tr($q->td({-nowrap=>1}, $q->font({-size=>'+3'},
-                                                       $leftcol)),
+  print $q->table({-width=>'100%'}, $q->Tr($q->td({-nowrap=>'1'}, $q->h1($leftcol)),
                          # this column serves as empty expandable filler
                          $q->td({-width=>'100%'}, '&nbsp;'),
-                         $q->td({-nowrap=>1}, $rightcol)));
+                         $q->td({-nowrap=>'1'}, $rightcol)));
 }
 
 # page_footer -
@@ -2814,8 +2895,15 @@ sub unlockpr
 sub readpr
 {
   my($pr) = @_;
+  my(@result) = client_cmd("full $pr");
 
-  return parsepr(client_cmd("full $pr"));
+  if ($gnats::ERRSTR) {
+    print_gnatsd_error($gnats::ERRSTR);
+    client_exit();
+    exit();
+  }
+
+  return parsepr(@result);
 }
 
 # interested_parties -
@@ -2889,7 +2977,7 @@ sub praddr
 sub login_page_javascript
 {
   my $ret = q{
-<SCRIPT LANGUAGE="JavaScript1.2" TYPE="text/javascript">
+<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
 //<!-- 
 // JavaScript courtesy of webcoder.com.
 
@@ -2923,7 +3011,7 @@ setCookie("gnatsweb-test-cookie", "whatever", exp);
 val = getCookie("gnatsweb-test-cookie");
 delCookie("gnatsweb-test-cookie");
 if (val == null) {
-    document.write("<h2>Warning: your browser is not accepting cookies</h2>"
+    document.write("<h2>Warning: your browser is not accepting cookies!</h2>"
         + "Gnatsweb requires cookies to keep track of your login and other "
         + "information.  Please enable cookies before pressing the "
         + "<tt>login</tt> button.");
@@ -2980,19 +3068,19 @@ sub login_page
   # Print the login form.
   print $q->start_form(),
         "<table>",
-        "<tr><td>User Name:<td>",
+        "<tr>\n<td>User Name:</td>\n<td>",
         $q->textfield(-name=>'user',
                       -size=>20,
 		      -default=>$def_user),
-        "<tr><td>Password:<td>",
+        "</td>\n</tr>\n<tr>\n<td>Password:</td>\n<td>",
         $q->password_field(-name=>'password',
                            -value=>$def_password,
                            -size=>20),
-	"<tr><td>Database:<td>",
+	"</td>\n</tr>\n<tr>\n<td>Database:</td>\n<td>",
 	$q->popup_menu(-name=>'database',
 	               -values=>\@dbs,
                        -default=>$global_prefs{'database'}),
-        "</table>";
+        "</td>\n</tr>\n</table>";
   print $q->hidden('return_url', $return_url)
         if $return_url;
   print $q->submit('cmd','login'),
@@ -3160,6 +3248,7 @@ sub main
                                -expires => $global_cookie_expires);
     my $expire_old_cookie = $q->cookie(-name => 'gnatsweb',
                                -value => 'does not matter',
+                               -path => $global_cookie_path,
                                #-path was not used for gnatsweb 2.5 cookies
                                -expires => '-1d');
     my $url = $q->param('return_url') || $q->url();
@@ -3186,7 +3275,11 @@ sub main
       }
       print "</pre></font><hr>\n";
     }
-    print $q->h3("hold on...redirecting"),
+    # Add a link to the new URL. In case the refresh/redirect above did not
+    # work, at least the user can select the link manually.
+    print $q->h3("Hold on... Redirecting...<br>".
+                 "In case it does not work automatically, please follow ".
+                 "<a href=\"$url\">this link</a>."),
     $q->end_html();
     exit();
   }

@@ -13,7 +13,7 @@ use Carp;
 
 # Version stuff
 $VERSION = '0.1';
-$REVISION = (split(/ /, '$Revision: 1.1.2.1 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.2.2 $ '))[1];
 
 use Exporter ();
 @ISA = qw(Exporter);
@@ -233,7 +233,9 @@ sub get_reply
   elsif($state == $CODE_NO_PRS)
   {
     # 1/6/2000 kenstir: I don't consider this an error; don't set ERRSTR.
-    #$FULL_ERRSTR = $text; gerror("no PRs matched"); return undef;
+    # 4/30/2001 yngves: Not really an error, but we still need to return something to Gnatsweb.
+    # $FULL_ERRSTR = $text;
+    gerror("no PRs matched");
     return ();
   }
   elsif($state == $CODE_NO_KERBEROS)

@@ -2,6 +2,10 @@ Things that would be nice to do...
 
 ser     Pressing Back should never resubmit an edit.
         Should tell browser not to cache that page.
+        Would demand a rewrite of the Edit page, explicitly saving the
+        form values, and then putting them back when people go back
+        to the Edit page when they have to correct errors that result
+        in a rejected submit.
 
 ser     Implement fixed reports ala wwwgnats/CERN wwwgnats
 
