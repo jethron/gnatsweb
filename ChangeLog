@@ -1,5 +1,11 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (login_page_javascript): Use correct <SCRIPT
+        LANGUAGE>.
+
+	* gnatsweb.pl (submitquery): If there's a query name, include it
+	in the page heading. Ported from 2.x branch.
+
 	* gnatsweb.pl (store_query): Gnatsweb will no longer allow you to
 	store a query if this would result in more than 20 cookies.
 	Otherwise random cookies get dropped and things start acting
