@@ -44,7 +44,8 @@ Where do I get it?
 How do I install it?
 ====================
 
-    Read the INSTALL file.
+    Read the INSTALL file.  For postinstall customization, read
+    CUSTOMIZE, then CUSTOMIZE.vars and CUSTOMIZE.cb.
 
 
 Who wrote it?
