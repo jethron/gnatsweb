@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.10 2001/07/15 23:23:25 yngves Exp $
+# $Id: gnatsweb.pl,v 1.11 2001/07/15 23:29:12 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.10 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.11 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2309,6 +2309,21 @@ sub store_query
 {
   my $debug = 0;
   my $queryname = $q->param('queryname');
+
+  # First make sure we don't already have too many cookies.
+  # See http://home.netscape.com/newsref/std/cookie_spec.html for
+  # limitations -- 20 cookies; 4k per cookie.
+  my(@cookie_names) = $q->cookie();
+  if (@cookie_names >= 20) {
+    error_page('Cannot store query -- too many cookies',
+               "Gnatsweb cannot store the query as another cookie because"
+               . "there already are "
+               . scalar(@cookie_names)
+               . " cookies being passed to gnatsweb.  There is a maximum"
+               . " of 20 cookies per server or domain as specified in"
+               . " http://home.netscape.com/newsref/std/cookie_spec.html");
+    exit();
+  }
 
   # Don't save certain params.
   $q->delete('cmd');

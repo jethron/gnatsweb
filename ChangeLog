@@ -1,5 +1,12 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (store_query): Gnatsweb will no longer allow you to
+	store a query if this would result in more than 20 cookies.
+	Otherwise random cookies get dropped and things start acting
+	weird. 20 is a magical number as defined in
+	http://home.netscape.com/newsref/std/cookie_spec.html. Ported from
+	2.x branch.
+
 	* gnatsweb-pl (display_query_results): Added a 'View for
 	bookmarking' link, which reloads the same query so that you can
 	bookmark it in your browser. Ported from 2.x branch.
