@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.22 2001/10/30 12:39:07 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.23 2001/11/03 11:50:03 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.3-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.22 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.23 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -2123,8 +2123,12 @@ sub delete_stored_query
 
     # Return the user to the page they were viewing when they pressed
     # 'delete stored query'.
-    print $q->redirect(-cookie => $expire_cookies,
-                       -location => $q->param('return_url'));
+    my $return_url = $q->param('return_url') || get_script_name();
+    print $q->header(-Refresh => "0; URL=$return_url",
+                     -cookie => $expire_cookies);
+    # Workaround for MSIE:
+    print "<HTML><HEAD><TITLE></TITLE>"
+          , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"0; URL=$return_url\"></HEAD>";
   }
 }
 
