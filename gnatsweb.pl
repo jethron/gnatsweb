@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.99 2002/09/17 16:26:56 yngves Exp $
+# $Id: gnatsweb.pl,v 1.100 2002/09/24 20:33:14 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.99 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.100 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1893,7 +1893,11 @@ sub query_page
                            -values=>\@fieldnames,
                            -multiple=>0,
                            -size=>1),
-         "</td>\n</tr>\n",
+        "<br />",
+        $q->checkbox_group(-name=>'reversesort',
+                           -values=>['Descending Order'],
+                           -defaults=>[]),
+        "</td>\n</tr>\n",
         "<tr>\n<td></td>\n<td>",
         $q->checkbox_group(-name=>'displaydate',
                -values=>['Display Current Date'],
@@ -2085,7 +2089,11 @@ sub advanced_query_page
                            -values=>\@fieldnames,
                            -multiple=>0,
                            -size=>1),
-         "</td>\n</tr>\n",
+        "<br />",
+        $q->checkbox_group(-name=>'reversesort',
+                           -values=>['Descending Order'],
+                           -defaults=>[]),
+        "</td>\n</tr>\n",
         "<tr>\n<td colspan=2>\n",
         $q->checkbox_group(-name=>'displaydate',
                -values=>['Display Current Date'],
@@ -2408,6 +2416,7 @@ sub display_query_results
   my(@query_results) = @_;
   my(@fields) = $q->param('columns');
   my $displaydate = $q->param('displaydate');
+  my $reversesort = $q->param('reversesort');
   my($field, %fields);
 
   my $num_matches = scalar(@query_results);
@@ -2483,11 +2492,12 @@ sub display_query_results
 		       @presplit_prs);
   } else {
     # sort alphabetically
-    @sorted_prs = sort({($a->[$sortbyfieldnum] || '') cmp ($b->[$sortbyfieldnum] ||'')}
+    @sorted_prs = sort({lc($a->[$sortbyfieldnum] || '') cmp lc($b->[$sortbyfieldnum] ||'')}
 		       @presplit_prs);
-
   }
-    
+
+  @sorted_prs = reverse @sorted_prs if $reversesort;
+
   # Print the PR's.
   my @fieldtypes = map { fieldinfo ($_, 'fieldtype') } @ufields;
   foreach (@sorted_prs)
