@@ -1,5 +1,11 @@
 2001-08-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: Move the initial declaraion of $GNATS_VERS from the
+	  sub initialize to the outermost block so that main_page can
+	  access it.
+	- (main_page): Print both the Gnatsweb and GNATS version numbers
+	  in the main page footer.
+
 	* gnatsweb.pl ($use_temp_db_prefs_cookie): New variable.  If this
 	  is set, the db_prefs cookie is set without an expiry date,
 	  generating a browser-stored cookie limited to the current

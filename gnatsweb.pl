@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.32 2001/08/19 18:22:06 yngves Exp $
+# $Id: gnatsweb.pl,v 1.33 2001/08/19 18:37:59 yngves Exp $
 #
 use strict;
 
@@ -190,7 +190,8 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.97';
-my $REVISION = (split(/ /, '$Revision: 1.32 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.33 $ '))[1];
+my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -2725,9 +2726,9 @@ sub main_page
 
   print '</table>';
   page_footer($page);
-  print '<hr><small>',
-        "Gnatsweb $VERSION, brought to you by Matt Gerassimoff and Kenneth H. Cox",
-        '</small>';
+  print '<hr><small>'
+      . "Gnatsweb v$VERSION, Gnats v$GNATS_VERS"
+      . '</small>';
   page_end_html($page);
   exit;
 }
@@ -3034,8 +3035,6 @@ sub initialize
   ($response) = client_init();
 
   # Get gnatsd version from initial server connection text.
-# dtb - this is never used...
-  my $GNATS_VERS = 999.0;
   if ($response =~ /GNATS server (.*) ready/)
   {
     $GNATS_VERS = $1;
