@@ -1,3 +1,7 @@
+2001-12-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: Set VERSION to 3.99.3.  This is beta 3.
+
 2001-12-04  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (sendpr, validate_email_field, init_prefs): Rename
