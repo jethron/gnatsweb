@@ -1,3 +1,14 @@
+2001-11-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* CUSTOMIZING.vars, TROUBLESHOOTING, INSTALL, gnatsweb.html,
+	  gnatsweb.pl: Changes to reflect that GNATS development has moved
+	  to Savannah.
+
+	* gnatsweb.pl: Add 'use Text::Tabs'.
+	- (view): Expand tabs to spaces, replace back-to-back occurrences
+	  of spaces with "&nbsp;" and a space.  This makes browsers render
+	  indented code correctly.  Thanks to Brad Garcia.
+
 2001-11-19  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: A bit of cleanup, based on suggestions from Dirk

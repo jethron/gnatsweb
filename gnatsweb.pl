@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.80 2001/11/19 22:43:32 yngves Exp $
+# $Id: gnatsweb.pl,v 1.81 2001/11/21 12:53:56 yngves Exp $
 #
 
 use strict;
@@ -206,7 +206,7 @@ $site_allow_remote_debug = 1;
 $attachment_delimiter = "----gnatsweb-attachment----\n";
 
 # where to get help -- a web site with translated info documentation
-$gnats_info_top = 'http://sources.redhat.com/gnats/gnats_toc.html';
+$gnats_info_top = 'http://www.gnu.org/software/gnats/gnats_toc.html';
 
 # end customization
 #-----------------------------------------------------------------------------
@@ -219,10 +219,11 @@ use CGI::Carp qw/fatalsToBrowser/;
 use CGI 2.56 qw/-nosticky/;
 use Socket;
 use IO::Handle;
+use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.80 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.81 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1369,8 +1370,11 @@ sub view
     if (fieldinfo($_, 'fieldtype') eq 'multitext')
     {
       $valign = ' valign="top"';
+      $val = expand($val);
       $val =~ s/$/<br>/gm;
       $val =~ s/<br>$//; # previous substitution added one too many <br>'s
+      $val =~ s/  /&nbsp; /g;
+      $val =~ s/&nbsp;  /&nbsp; &nbsp;/g;
     }
 
       # make links in various fields
