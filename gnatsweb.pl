@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.75 2001/11/01 22:58:23 krid Exp $
+# $Id: gnatsweb.pl,v 1.76 2001/11/02 01:55:21 krid Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.75 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.76 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1468,8 +1468,8 @@ sub edit
   # they'll need to use editPrForm.elements[fieldNumber].value
   # instead of the dashed name
   # note that this is a zero-based count!!
-  # there are nine fields "hardcoded" into the form above this point.
-  my $field_number = 8;
+  # there are ten fields "hardcoded" into the form above this point.
+  my $field_number = 9;
 
   foreach (@fieldnames)
   {
