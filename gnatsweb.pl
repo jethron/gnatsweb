@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.83 2001/11/29 22:29:19 yngves Exp $
+# $Id: gnatsweb.pl,v 1.84 2001/11/30 13:05:26 yngves Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.83 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.84 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2443,7 +2443,6 @@ sub display_query_results
   }
     
   # Print the PR's.
-  my $myurl = $q->url();
   my @fieldtypes = map { fieldinfo ($_, 'fieldtype') } @ufields;
   foreach (@sorted_prs)
   {
@@ -2519,6 +2518,7 @@ sub display_query_results
   # Note: include hidden 'cmd' so user can simply press Enter w/o clicking.
   print $q->hidden(-name=>'cmd', -value=>'store query', -override=>1),
         $q->submit('cmd', 'store query'),
+        $q->hidden('return_url', $q->self_url()),
         "\n</td>\n</tr>\n</table>",
         $q->end_form();
 }
@@ -2580,11 +2580,21 @@ sub store_query
                               -value => $query_string,
                               -path => $global_cookie_path,
                               -expires => '+10y');
-  print_header(-cookie => $new_cookie);
 
   # Now print the page.
   my $page = 'Query Saved';
-  page_start_html($page);
+  my $return_url = $q->param('return_url') || get_script_name();
+  my $refresh = 5;
+
+  print_header(-Refresh => "$refresh; URL=$return_url",
+               -cookie => $new_cookie);
+
+  # Workaround for MSIE:
+  my @extra_head_args = (-head => $q->meta({-http_equiv=>'Refresh',
+                                            -content=>"$refresh; URL=$return_url"}));
+
+  page_start_html($page, 0, \@extra_head_args);
+
   page_heading($page, 'Query Saved');
   print "<h2>debugging</h2><pre>",
         "query_string: $query_string",
@@ -2593,6 +2603,8 @@ sub store_query
         if $debug;
   print "<p>Your query \"$queryname\" has been saved.  It will be available ",
         "the next time you reload the Query page.</p>";
+  print "<p>You will be returned to <a href=\"$return_url\">your previous page ",
+        "</a> in $refresh seconds...</p>";
   page_footer($page);
   page_end_html($page);
 }

@@ -1,6 +1,16 @@
+2001-11-30  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (display_query_results): Removed definition of
+	  $myurl -- it was never used.
+
+	* gnatsweb.pl: Implement redirect after 'Store query':
+	- (display_query_results): Add return_url hidden field to form.
+	- (store_query): Add redirect code, notify user that redirect is
+	  about to happen.
+
 2001-11-29  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
-	* gnatsweb.pl: Implement redirect after 'Create'.
+	* gnatsweb.pl: Implement redirect after 'Create':
 	- (sendpr): Add hidden field 'return_url' to form.
 	- (submitnewpr): Defer call to page_start_html until we know
 	  whether we need a customized HTML head.  Create global cookie
