@@ -1,0 +1,20 @@
+
+                               Gnatsweb
+                        Web interface to GNATS
+               The GNU Problem Report Management System
+
+                        Customizing Gnatsweb 4
+
+
+Gnatsweb customization
+======================
+
+Using Callbacks
+
+Callbacks provide a more powerful way of customizing Gnatsweb than the
+configuration variable approach detailed in CUSTOMIZE.vars
+
+...Allows you to modify the behaviour of existing subroutines and to
+add new subroutines...
+
+More to come...
