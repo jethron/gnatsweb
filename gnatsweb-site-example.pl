@@ -2,7 +2,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site-example.pl,v 1.1 2001/09/10 13:37:17 yngves Exp $
+# $Id: gnatsweb-site-example.pl,v 1.2 2001/09/10 21:49:58 yngves Exp $
 
 # GNATS host.
 $site_gnats_host = 'localhost';
@@ -63,6 +63,15 @@ sub site_callback {
 		my $html = $q->b("$title - $site_banner_text") . $q->hr;
 		return $html;
 	}
+
+	# Construct HTML which will be added above the Description field
+    # in the View and Edit pages.
+    elsif ($reason =~ /^(sendpr|edit)_intro_description$/)
+    {
+        my $stuff = "<b>Description should include contact info<b>"
+            . "<br>";
+        return $stuff;
+    }
 
 	# The following block of code is called from the end of the main
 	# routine of gnatsweb.pl.  It allows us to define custom commands,
