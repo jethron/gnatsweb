@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.61 2001/10/11 21:23:14 yngves Exp $
+# $Id: gnatsweb.pl,v 1.62 2001/10/11 21:51:59 yngves Exp $
 #
 use strict;
 
@@ -204,7 +204,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.61 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.62 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1739,6 +1739,11 @@ sub query_page
                            -multiple=>1,
                            -size=>5),
         "</td>\n</tr>\n",
+        "<tr>\n<td></td>\n<td>",
+        $q->checkbox_group(-name=>'displaydate',
+               -values=>['Display Current Date'],
+               -defaults=>['Display Current Date']),
+        "</td>\n</tr>\n",
         "</table>\n",
         "<hr>\n",
         $q->submit('cmd', 'submit query'),
@@ -1895,13 +1900,17 @@ sub advanced_query_page
   my(@columns) = split(' ', $global_prefs{'columns'});
   @columns = @lcfields unless @columns;
   print "<table border=1 bgcolor=$cell_bg>\n",
-        "<caption>Select Columns to Display</caption>\n",
+        "<caption>Display</caption>\n",
         "<tr valign=top>\n<td>Display these columns:</td>\n<td>",
         $q->scrolling_list(-name=>'columns',
                            -values=>\@lcfields,
                            -defaults=>\@columns,
                            -multiple=>1),
-        "</td>\n</tr>\n</table>\n";
+    "</td>\n</tr>\n<tr>\n<td colspan=2>",
+        $q->checkbox_group(-name=>'displaydate',
+			   -values=>['Display Current Date'],
+			   -defaults=>['Display Current Date']),
+    "</td>\n</tr>\n</table>\n";
   print "<div>&nbsp;</div>\n";
   ### Wrapup
 
@@ -2215,14 +2224,19 @@ sub display_query_results
   my ($nooffields);
   my(@query_results) = @_;
   my(@fields) = $q->param('columns');
+  my $displaydate = $q->param('displaydate');
   my($field, %fields);
 
   my $num_matches = scalar(@query_results);
   my $heading = sprintf("%s %s found",
                         $num_matches ? $num_matches : "No",
                         ($num_matches == 1) ? "match" : "matches");
-  print $q->h2($heading),
-        $q->start_form(),
+  my $heading2 = $displaydate ? $q->small("( Query executed ",
+			(scalar localtime), ")") : '';
+  print $q->table({cellpadding=>0, cellspacing=>0, border=>0},
+                  $q->Tr($q->td($q->font({size=>'+2'},
+		  $q->strong($heading)))), $q->Tr($q->td($heading2)));
+  print $q->start_form(),
 	hidden_debug(),
         $q->hidden(name=>'cmd', -value=>'view', -override=>1),
         "<table border=1 cellspacing=0 cellpadding=1><tr>\n";

@@ -1,5 +1,15 @@
 2001-10-11  Yngve Svendsen  <yngves@gnu.org>
 
+	* gnatsweb.html: Document the Display Current Date checkbox in the
+	  query pages.
+
+	* gnatsweb.pl (query_page, advanced_query_page): Add checkbox
+	  controlling whether to display the current date on the results
+	  page. Default is on.
+	- (display_query_results): Display current date below number of
+	  matches if the "Display current date" checkbox on the query page
+	  is checked.
+
 	* gnatsweb.pl: New config variable $include_audit_trail which
 	  controls whether the Audit-Trail will be shown by default in the
 	  View PR screen.
