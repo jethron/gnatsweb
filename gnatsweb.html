@@ -1,0 +1,362 @@
+<html>
+
+<head>
+<title>GnatsWeb User Guide</title>
+</head>
+
+<body>
+<h1>GnatsWeb User Guide</h1>
+<h3>Abstract:</h3>
+<blockquote>
+The <i>GnatsWeb</i> interface is a front-end to the <i>Gnats</i> problem
+tracking system used to create, view and modify <i>Gnats</i> problem
+reports (i.e. 'bugs').  It is used to track issues related to products
+that are supported (i.e. Software, Hardware, Documentation, etc...).
+Problem reports are used to notify <i>responsible</i> parties of
+problems.  When the problems are looked into, the problem reports can be
+edited and email gets sent to all interested parties.
+</blockquote>
+<h3>Sections:</h3>
+<ul>
+<li><a href="#login">Login Page</a>
+<li><a href="#main">Main Page</a>
+<li><a href="#create">Create Problem Report Page</a>
+<li><a href="#edit">Edit Problem Report Page</a>
+<li><a href="#view">View Problem Report Page</a>
+<li><a href="#query">Query Problem Reports Page</a>
+<li><a href="#advquery">Advanced Query Page</a>
+<li><a href="#qmatches">Query Matches Page</a>
+</ul>
+<hr>
+<a name="login">
+<h2>Login Page</h2>
+The login page is used to login to the <i>Gnats</i> system.  The first time
+<i>GnatsWeb</i> is used, this page is presented.  After, the first time, the
+<a href="#main">main page</a> is displayed because the settings are stored in
+cookies on the machine that has the web browser running.  There is a button on
+the <a href="#main">main page</a> that goes to the <i>Login Page</i>.  This
+button is used to select a new database if desired.  There are several controls
+on the screen:
+<blockquote>
+<dl>
+<dt><b>User Name:</b> (textbox)
+<dd>This is the <i>Gnats</i> user name to login as.
+<dt><b>Password:</b> (textbox)
+<dd>This is the <i>Gnats</i> password for the user name.
+<dt><b>Database:</b> (combobox)
+<dd>This selects the database to login to.  The dropdown list is all the
+    available databases.
+<dt><b>Login</b> (button)
+<dd>This logs into the <i>Gnats</i> database selected.
+</dl>
+</blockquote>
+If the <i>user name</i> and <i>password</i> are correct the
+<a href="#main">main page</a> will be shown.
+</a>
+<hr>
+<a name="main">
+<h2>Main Page</h2>
+The main page is used to select the various operations within the <i>Gnats</i>
+database.  There are seven operations available from this page:
+<blockquote>
+<dl>
+<dt><b>Create Problem Report:</b> (button)
+<dd>This button displays the <a href="#create">Create Problem Report Page</a>.
+    It is used to create a new problem report.
+<dt><b>Edit Problem Report:</b> (button and textbox)
+<dd>This is used to edit an existing problem report.  The
+    <i>Problem Report Number</i> is entered into the text box and either the
+    <kbd>ENTER</kbd> key is pressed or the <b>Edit</b> button is pressed.
+<dt><b>View Problem Report:</b> (button and textbox)
+<dd>This is used to view an existing problem report.  The
+    <i>Problem Report Number</i> is entered into the text box and either the
+    <kbd>ENTER</kbd> key is pressed or the <b>Edit</b> button is pressed.
+<dt><b>Query Problem Reports:</b>
+<dd>This button displays the <a href="#query">Query Problem Reports Page</a>.
+    It is used to query existing problem reports.
+<dt><b>Advanced Query:</b>
+<dd>This button displays the <a href="#advquery">Advanced Query Page</a>.
+    It is used to query existing problem reports but with many more options.
+<dt><b>Login again:</b>
+<dd>This button displays the <a href="#login">Login Page</a>.  This is useful
+    for selecting a different database to use.
+<dt><b>Help:</b>
+<dd>Display this help page.
+</dl>
+</blockquote>
+</a>
+<hr>
+<a name="create">
+<h2>Create Problem Report Page</h2>
+The create problem report page is used to create a new problem report.  There
+are many controls on this page.  Here is a description of each one:
+<blockquote>
+<dl>
+<dt><b>Reporter's email:</b> (textbox)
+<dd>This is the person filing the new problem report.  This is necessary
+    because, someone without access to the <i>Gnats</i> database may be the
+    <i>Originator</i> (described below).
+<dt><b>CC:</b> (textbox)
+<dd>Carbon copy the problem report to this email address.  This is useful to
+    send a new problem report to someone but only the this report.  Any changes
+    to the problem report in the future are not emailed to this address.
+<dt><b>Others to notify of updates:</b> (textbox)
+<dd>This can be a comma separated list of email addresses that will be
+    notified when this problem report changes.  This is useful for others that
+    may be interested in this problem.
+<dt><b>Category:</b> (combobox)
+<dd>This combobox allows the selection of a category of where the problem
+    report should go.  This is usually a product that is supported by this
+    <i>Gnats</i> database.
+<dt><b>Synopsis:</b> (textbox)
+<dd>This is a short description of a problem.  This is used in the
+    <a href="#query">Query Page</a> and/or the
+    <a href="#advquery">Advanced Query Page</a>.
+<dt><b>Confidential:</b> (combobox)
+<dd>This combobox selects whether or not this problem report is confidential.
+    This is useful so that in-house problem reports don't necessarily need to
+    be seen by the public.
+<dt><b>Severity:</b> (combobox)
+<dd>This has three options: <i>critical</i>, <i>serious</i>,
+    <i>non-critical</i>.  This is a best guess (i.e. if the hardware catches
+    fire, it should probably be <i>critical</i>).  Though it will probably
+    change by the <i>Gnats</i> administrator or the <i>responsible</i> person.
+<dt><b>Priority:</b> (combobox)
+<dd>This is also a guess at the priority.  This is sometimes changed by the
+    <i>Gnats</i> administrator or the <i>responsible</i> person.
+<dt><b>Class:</b> (combobox)
+<dd>The class of the problem.  This is also a guess.
+<dt><b>Submitter-Id:</b> (combobox)
+<dd>The valid submitter identification.  If you don't know leave the default,
+    otherwise select the one desired.
+<dt><b>Originator:</b> (textbox)
+<dd>An email address of the person reporting the problem.  Many times this is
+the same as the <i>Reporter's email</i> address.
+<dt><b>Release:</b> (textbox)
+<dd>This should include the install, patches, updates, fixes etc... for best
+    tracking and diagnosis of the problem.
+<dt><b>Environment:</b> (textbox)
+<dd>A description of the environment where the problem occurred.  Again, the
+    more, the better.
+<dt><b>Description:</b> (multi-line textbox)
+<dd>A long description of the problem.  Good descriptions become good
+    solutions.  Bad descriptions are hard to solve.
+<dt><b>How-To-Repeat:</b> (multi-line textbox)
+<dd>This is a description of the steps taken to repeat the problem.
+<dt><b>Fix:</b> (multi-line textbox)
+<dd>If a workaround or fix has been determined, this is the place to put that
+    information.
+<dt><b>Submit</b> (button)
+<dd>This submits the problem report to the <i>Gnats</i> database.  Email will
+    be sent to the <i>Reporter's email</i>, <i>Originator's</i> email, and all
+    other parties listed in the <i>Others to notify</i> field.  The <i>Gnats</i>
+    administrator and the <i>responsible</i> person also gets a copy.
+<dt><b>Reset</b> (button)
+<dd>Reset all fields to defaults.  Most the textboxes are cleared and the
+    comboboxes are set to there defaults.
+</dl>
+</blockquote>
+</a>
+<hr>
+<a name="edit">
+<h2>Edit Problem Report Page</h2>
+The edit page is used to change a problem report when a solution, fix, or
+change to the problem report is required.  Many of the fields parallel the
+<a href="#create">Create Problem Report Page</a> (consult this section
+for a description of the other fields if necessary), but other are specific
+to the edit page.
+<p>
+Some fields have a textbox labeled <b>Reason Changed:</b> just below them. 
+If the field above has been modified, the <b>Reason Changed:</b> field must be
+filled in with a reason.  This is to track the changes to various fields
+deemed important enough requiring a reason that they changed.
+<p>
+Here are the new fields added to the edit page:
+<blockquote>
+<dl>
+<dt><b>Responsible:</b> (combobox)
+<dd>This is the id of the individual who is "responsible" for handling the 
+    problem report.
+<dt><b>Reason Changed:</b> (multi-line textbox) below the <b>Responsible:</b>
+    field.
+<dd>If the <b>Responsible:</b> field changes, this must be filled in with
+    a reason.
+<dt><b>State:</b> (combobox)
+<dd>The current state of the problem report.  Usually this field is changed by
+    the <b>Responsible</b> person.
+<dt><b>Reason Changed:</b> (multi-line textbox) below the <b>State:</b> field.
+<dd>If the <b>State:</b> field changes, this must be filled in with
+    a reason.
+<dt><b>Class:</b> (combobox)
+<dd>The class of the problem report.
+<dt><b>Release-Note:</b> (multi-line textbox)
+<dd>This field is usually used when a problem report has been closed and
+    incorporated into a new release of software.  These then are collected
+    and can be used in a updates report included with the released software.
+<dt><b>Submit Edit</b> (button)
+<dd>This submits the changes to the <i>Gnats</i> database.  Another page
+    is displayed with the results.  If fields are missing or incorrect, the
+    changes necessary to fix the problem are displayed.  The problem reported
+    can be changed an then resubmitted.
+<dt><b>Audit-Trail:</b> (multi-line text display)
+<dd>This is a description of all the changes done to this problem report.
+</dl>
+</blockquote>
+</a>
+<hr>
+<a name="view">
+<h2>View Problem Report Page</h2>
+The view page is used to display a <i>Gnats</i> problem report without changing
+it.  It has the same fields described in the
+<a href="#create">Create Problem Report Page</a> and the
+<a href="#edit">Edit Problem Report Page</a>.  It has two buttons and a link:
+<blockquote>
+<dl>
+<dt><b>Edit</b> (button)
+<dd>This displays the edit page.
+<dt><b>View audit-trail</b> (button)
+<dd>Because the <b>Audit-Trail:</b> field can get quite long, it is only
+  displayed when this button is clicked.  This is helpful to only print the
+  problem report without all the changes, thus saving paper.
+<dt><b>send email to interested parties</b> (link)
+<dd>This is useful to send email to the parties interested in this problem
+  report.
+</dl>
+</blockquote>
+</a>
+<hr>
+<a name="query">
+<h2>Query Problem Reports Page</h2>
+The query problem reports page is useful for simple searches of problem
+reports.  It displays the <a href="#qmatches">Query Matches Page</a>.  The
+fields are "anded" together for the search meaning all the criteria selected
+must match each problem report searched in order for it to be shown.  There
+are several selections that can be done:
+<blockquote>
+<dl>
+<dt><b>Submit stored query</b> (button and combobox)
+<dd>If a stored query (done on the <a href="#qmatches">Query Results Page</a>),
+    this selects a previously stored query.  If no queries are stored, then
+    this field is not displayed.
+<dt><b>Category:</b> (combobox)
+<dd>This will select <i>all</i> or a specific category to search.
+<dt><b>Severity:</b> (combobox)
+<dd>This will select <i>all</i> or a specific severity to search.
+<dt><b>Priority:</b> (combobox)
+<dd>This will select <i>all</i> or a specific priority to search.
+<dt><b>Responsible:</b> (combobox)
+<dd>This will select <i>all</i> or a specific responsible to search.
+<dt><b>State:</b> (combobox)
+<dd>This will select <i>all</i> or a specific state to search.
+<dt><b>Ignore Closed</b> (checkbox)
+<dd>This selects whether or not to ignore closed problem reports (ignore is
+    the default).
+<dt><b>Class:</b> (combobox)
+<dd>This will select <i>all</i> or a specific class to search.
+<dt><b>Synopsis Search:</b> (textbox)
+<dd>This will search the synopsis field for the text entered.
+<dt><b>Multi-line Text Search:</b>
+<dd>This will search all the multi-line text fields for the text entered.
+<dt><b>Column Display:</b> (multi-select listbox)
+<dd>This selects the columns to be displayed in the table.  These are stored
+    on the web browser machine so the next time a query is requested, the
+    fields from before are already selected.
+<dt><b>Submit query</b> (button)
+<dd>This submits the query and the <a href="#qmatches">Query Match Page</a>
+    is displayed.
+</dl>
+</blockquote>
+</a>
+<hr>
+<a name="#advquery">
+<h2>Advanced Query Problem Reports Page</h2>
+The advanced query problem reports page is not for the faint at heart.  This
+is a very complicated form and has many features.  There are three buttons and
+a combobox to start the search:
+<blockquote>
+<dl>
+<dt><b>Submit stored query</b> (button and combobox)
+<dd>If a stored query (done on the <a href="#qmatches">Query Results Page</a>),
+    this selects a previously stored query.  If no queries are stored, then
+    this field is not displayed.
+<dt><b>Submit query</b> (button)
+<dd>Submit the advanced query to display the
+<a href="#qmatches">Query Results Page</a>
+<dt><b>Reset</b> (button)
+<dd>Reset the form.
+</dl>
+</blockquote>
+There are four sub-sections to this form:
+<ol type=1>
+<li>Search All Text
+<li>Search By Date
+<li>Search Individual Fields
+<li>Select Columns to Display
+</ol>
+Any one of these sub-sections can be used separately or together for complex
+searches.
+<h3>Search All Text</h3>
+There are two type of searches on all text:
+<ol type=1>
+<li>Single-line text fields
+<li>Multi-line text fields
+</ol>
+This search criteria is a regular expression.
+<h3>Search By Date</h3>
+The search by date sub-section is to limit the matching of problem reports by
+time.  There are six self explanatory fields available:
+<ol type=1>
+<li>Arrived After
+<li>Arrived Before
+<li>Modified After
+<li>Modified Before
+<li>Closed After
+<li>Closed Before
+</ol>
+The dates are entered in a string like: <kbd>1999-04-01 05:00 GMT</kbd>.
+Though the date matching scheme is pretty robust,  it should accept quite a
+few formats.
+<h3>Search Individual Fields</h3>
+The search individual fields sub-section is useful for matching based on a
+specific field in the <i>Gnats</i> problem report.  All the fields have a
+textbox for doing regular expression searches.  Most fields (where applicable)
+have a multi-select listbox that can be used.  When nothing is entered for
+the textbox or the listbox, those fields are not used in the match.  Here are
+the valid matchable fields:
+<ul>
+<li>Category
+<li>Synopsis
+<li>Confidential
+<li>Severity
+<li>Priority
+<li>Responsible
+<li>State
+<li>Class
+<li>Submitter-Id
+<li>Originator
+<li>Release
+</ul>
+Each field is described in the <a href="#create">Create Problem Report Page</a>
+or the <a href="#edit">Edit Problem Report Page</a>.  The <i>state</i> field
+also has a <b>Ignore Closed</b> checkbox to ignore all closed problem reports.
+<h3>Select Columns to Display</h3>
+This sub-section is a multi-select listbox that is used to set the displayable
+columns in the <a href="#qmatches">Query Matches Page</a>.
+
+</a>
+<hr>
+<a name="#qmatches">
+<h2>Query Matches Page</h2>
+The problem report table displayed has the problem report numbers as links to
+the <a href="#view">View Problem Report Page</a> when they are clicked on.
+Also, the some titles of the columns are links to redisplay the page sorted by
+that column.
+<p>
+At the bottom of the page is a text entry field and button to store a query
+selection.  This can then be selected from the
+<a href="#query">Query Problem Reports Page</a> or the
+<a href="#advquery">Advanced Query Problem Reports Page</a> without having to
+make all the selections again.
+</a>
+</body>
+</html>
