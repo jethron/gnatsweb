@@ -2,6 +2,10 @@
 
 	* gnatsweb.pl: Set VERSION to 3.99.4.  This is beta 4.
 
+	* gnatsweb.pl: $site_no_gnats_passwords now has a default value
+	of 0.
+	- CUSTOMIZE.vars: Update accordingly.
+	
 	* BETA: Update for beta 4.  Add 2002 to copyright notice.
 
 	* Makefile, README, gnatsweb-site-example.pl, gnatsweb.pl,

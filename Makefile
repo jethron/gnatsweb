@@ -20,13 +20,13 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: Makefile,v 1.10 2002/11/23 21:10:29 yngves Exp $
+# $Id: Makefile,v 1.11 2002/11/23 21:32:37 yngves Exp $
 #
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site.pl gnatsweb.html
-OTHER_FILES =	ChangeLog CUSTOMIZE CUSTOMIZE.cb CUSTOMIZE.vars \
-		INSTALL Makefile README TODO test.pl \
+OTHER_FILES =	BETA COPYING ChangeLog CUSTOMIZE CUSTOMIZE.cb CUSTOMIZE.vars \
+		INSTALL Makefile README TODO TROUBLESHOOTING test.pl \
 		gnatsweb-site-example.pl 
 INSTALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
 TARBALL_ALL =   $(INSTALL_CGI) $(OTHER_FILES)

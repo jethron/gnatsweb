@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.117 2002/11/23 21:10:29 yngves Exp $
+# $Id: gnatsweb.pl,v 1.118 2002/11/23 21:32:37 yngves Exp $
 #
 
 use strict;
@@ -113,7 +113,7 @@ $site_gnatsweb_server_auth = 0;
 # password.  this means that anyone can pretend to be anyone, but
 # since the gnats command line tools are hardly more secure, it's not
 # a big deal...
-$site_no_gnats_passwords = 1;
+$site_no_gnats_passwords = 0;
 
 # set a minimum access level for access to the create function
 # (this is probably only meaningful if gnatsweb is the only interface
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.4';
-my $REVISION = (split(/ /, '$Revision: 1.117 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.118 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
