@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.85 2001/12/01 23:39:35 yngves Exp $
+# $Id: gnatsweb.pl,v 1.86 2001/12/04 22:59:12 yngves Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.85 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.86 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1005,7 +1005,7 @@ sub sendpr
         $q->hidden(-name=>'return_url'),
         "<hr>\n",
         "<table>";
-  my $def_email = $global_prefs{'email_addr'} || '';
+  my $def_email = $global_prefs{'email'} || '';
   print "<tr>\n<td width=\"20%\"><b>Reporter's email:</b></td>\n<td>",
         $q->textfield(-name=>'email',
                       -default=>$def_email,
@@ -1104,8 +1104,8 @@ sub validate_email_field
   }
   # From rkimball@vgi.com, allows @ only if it's followed by what looks
   # more or less like a domain name.
-  my $email_addr = '[^@\s]+(@\S+\.\S+)?';
-  if (!$blank && $fieldval !~ /^\s*($email_addr\s*)+$/)
+  my $email = '[^@\s]+(@\S+\.\S+)?';
+  if (!$blank && $fieldval !~ /^\s*($email\s*)+$/)
   {
     return "'$fieldval' doesn't look like a valid email address (xxx\@xxx.xxx)";
   }
@@ -3988,7 +3988,7 @@ sub init_prefs
   }
   %global_prefs = ();
   set_pref('database', \%global_prefs, \%cvals);
-  set_pref('email_addr', \%global_prefs, \%cvals);
+  set_pref('email', \%global_prefs, \%cvals);
   set_pref($ORIGINATOR_FIELD, \%global_prefs, \%cvals);
   set_pref($SUBMITTER_ID_FIELD, \%global_prefs, \%cvals);
 
@@ -4002,8 +4002,8 @@ sub init_prefs
     $global_prefs{'columns'} = $cvals{'columns'};
   }
 
-  if (!$cvals{'email_addr'}) {
-      $global_prefs{'email_addr'} = $q->param('email') || '';
+  if (!$cvals{'email'}) {
+      $global_prefs{'email'} = $q->param('email') || '';
   }
 
   # DB prefs.

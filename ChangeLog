@@ -1,3 +1,8 @@
+2001-12-04  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (sendpr, validate_email_field, init_prefs): Rename
+	  'email_addr' to 'email' in the global cookie.
+
 2001-12-02  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (submitquery, display_query_results): Use ASCII
