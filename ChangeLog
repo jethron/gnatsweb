@@ -1,11 +1,21 @@
 2002-10-27  Yngve Svendsen  <yngves@yngve.com>
 
+	* CUSTOMIZE.vars: Document $site_required_field_color.
+
+	* gnatsweb.pl: New field flag $SENDREQUIRED to mark a field as
+	being set to "inital-entry require" in the dbconfig.
+	- $site_required_field_color: new config variable specifying the
+	color to use when marking required fields on the Create PR page.
+	- (init_fieldinfo): Set it.
+	- (sendpr): Use it to mark required fields.
+
 	* gnatsweb.pl (query_page): Add missing "print" statement in front
 	of some end table cell and row tags.
 
 	* gnatsweb.pl (display_query_results): Display `unknown' for
-	enumerated-field values that don't exist.
-	
+	enumerated-field values that don't exist.  This and the 3 next
+	items are due to Lars Henriksen.
+
 	* gnatsweb.pl (submitedit): Throw an error if Responsible,
 	Category or Submitter-Id are set to `unknown'.
 	- Remove check for empty username or empty Responsible field.
@@ -17,8 +27,7 @@
 	`unknown'.
 
 	* gnatsweb.pl (sendpr): Force users to set category to something
-	meaningful by setting default value to `unknown'.  Patch by Lars
-	Henriksen.
+	meaningful by setting default value to `unknown'.
 
 	* gnatsweb.pl (sendpr, edit): The value being returned from
 	fieldinfo() is a hashref, not a hash.  Change @values to $values

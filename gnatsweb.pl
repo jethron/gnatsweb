@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.114 2002/10/27 21:45:04 yngves Exp $
+# $Id: gnatsweb.pl,v 1.115 2002/10/27 22:33:18 yngves Exp $
 #
 
 use strict;
@@ -35,9 +35,10 @@ $site_banner_background $site_banner_foreground
 $site_button_foreground $site_button_background $site_stylesheet
 $include_audit_trail $popup_menu_becomes_obnoxious
 $scrolling_menu_default_size $site_background
-$use_temp_db_prefs_cookie $global_cookie_expires $global_cookie_path
-$textwidth $site_allow_remote_debug $attachment_delimiter
-%mark_urls $gnats_info_top %site_pr_submission_address $VERSION);
+$site_required_field_color $use_temp_db_prefs_cookie
+$global_cookie_expires $global_cookie_path $textwidth
+$site_allow_remote_debug $attachment_delimiter %mark_urls
+$gnats_info_top %site_pr_submission_address $VERSION);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -176,6 +177,10 @@ $scrolling_menu_default_size = 3;
 #$site_background = '#c0c0c0';
 $site_background = undef;
 
+# Color to use for marking the names of required fields on the Create
+# PR page.
+$site_required_field_color = '#ff0000';
+
 # control the mark_urls routine, which "htmlifies" PRs for view_pr.
 # it adds a lot of usability, but can be slow for huge (100K+) fields.
 # urls = make links clickable
@@ -236,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.114 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.115 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -244,6 +249,7 @@ my $SENDINCLUDE  = 1;   # whether the send command should include the field
 my $REASONCHANGE = 2;   # whether change to a field requires reason
 my $READONLY  = 4;      # if set, can't be edited
 my $AUDITINCLUDE = 8;   # if set, save changes in Audit-Trail
+my $SENDREQUIRED = 16;  # whether the send command _must_ include this field
 
 # The possible values of a server reply type.  $REPLY_CONT means that there
 # are more reply lines that will follow; $REPLY_END Is the final line.
@@ -671,6 +677,9 @@ sub init_fieldinfo
   foreach $field (client_cmd ("list InitialInputFields")) {
     $fielddata{$field}{flags} |= $SENDINCLUDE;
   }
+  foreach $field (client_cmd ("list InitialRequiredFields")) {
+    $fielddata{$field}{flags} |= $SENDREQUIRED;
+  }
   if ($debug)
   {
     foreach $field (@fieldnames) {
@@ -1060,7 +1069,10 @@ sub sendpr
     # at the top of a given field.
     my $intro = cb("sendpr_intro_$_", $field_number) || '';
 
-    print "<tr><td valign=\"top\" width=\"20%\"><b>$_:</b><br /><small>\n",
+    print "<tr><td valign=\"top\" width=\"20%\">";
+    fieldinfo ($_, 'flags') & $SENDREQUIRED ?
+	  print "<font color=\"$site_required_field_color\"><b>$_</b></font>" : print "<b>$_</b>";
+    print "<br /><small>\n",
           fieldinfo($_, 'desc'),
 	  "</small></td><td>\n", $intro, "\n";
 
