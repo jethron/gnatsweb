@@ -1,3 +1,22 @@
+2002-10-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl: field2param and param2field are gone.  We now
+	  operate exclusively both internally and externally with proper
+	  dbconfig fieldnames, not lower-case versions.  This breaks
+	  compatibility of Gnatsweb 2.x and older Gnatsweb 3.x stored
+	  queries with this version.  site-files may also need a slight
+	  change, in that the callbacks edit_intro_'fieldname' and
+	  sendpr_intro_'fieldname' need to have 'fieldname' changed from
+	  the lower case name to the fieldname set in dbconfig.  Changes
+	  due to Lars Henriksen.
+	- (submitquery): Use anchored regexp searches for enumerated
+	  types.  Changes due to Lars Henriksen.
+	* CUSTOMIZE.cb: Explicitly state that the edit_intro_'fieldname'
+	  and sendpr_intro_'fieldname' should have 'fieldname' set to the
+	  dbconfig fieldname, not the lower case version.
+	* gnatsweb-site-example.pl: Amend the edit_intro_'fieldname' and
+	  sendpr_intro_'fieldname' to take the above into account.
+	
 2002-09-24  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (submitedit): Remove \n at the end of the edited PR

@@ -19,7 +19,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb-site-example.pl,v 1.7 2002/07/26 14:14:40 yngves Exp $
+# $Id: gnatsweb-site-example.pl,v 1.8 2002/10/11 21:09:36 yngves Exp $
 #
 
 # GNATS host.
@@ -98,7 +98,7 @@ sub site_callback {
 
 	# Construct HTML which will be added above the Description field
     # in the View and Edit pages.
-    elsif ($reason =~ /^(sendpr|edit)_intro_description$/)
+    elsif ($reason =~ /^(sendpr|edit)_intro_Description$/)
     {
         my $stuff = "<b>Description should include contact info<b>"
             . "<br>";

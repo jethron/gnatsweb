@@ -143,11 +143,13 @@ Gnatsweb distribution. $cmd is the passed command name.
 Reason: edit_intro_'fieldname'
 Called from: edit
 With parameters: $field_number
+
 The returned HTML is inserted above the given field in the Edit PR
-page.  An example, inserting a notice above the 'description' field is
-included in the gnatsweb-site-example.pl file.  The $field_number
-parameter is JavaScript-related -- look in the gnatsweb.pl file for
-details.
+page.  Note that the fieldname should be the name of the field that is
+specified in the dbconfig file.  An example, inserting a notice above
+the 'Description' field is included in the gnatsweb-site-example.pl
+file.  The $field_number parameter is JavaScript-related -- look in
+the gnatsweb.pl file for details.
 
 Reason: sendpr_intro_'fieldname'
 Called from: sendpr

@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.101 2002/09/24 20:39:17 yngves Exp $
+# $Id: gnatsweb.pl,v 1.102 2002/10/11 21:09:36 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.101 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.102 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1040,7 +1040,6 @@ sub sendpr
     {
       next;
     }
-    my $lc_fieldname = field2param($_);
 
     $field_number++;
 
@@ -1051,7 +1050,7 @@ sub sendpr
 
     # The "intro" provides a way for the site callback to print something
     # at the top of a given field.
-    my $intro = cb("sendpr_intro_$lc_fieldname", $field_number) || '';
+    my $intro = cb("sendpr_intro_$_", $field_number) || '';
 
     print "<tr><td valign=\"top\" width=\"20%\"><b>$_:</b><br /><small>\n",
           fieldinfo($_, 'desc'),
@@ -1525,7 +1524,6 @@ sub edit
     {
       next;
     }
-    my $lc_fieldname = field2param($_);
 
     $field_number++;
 
@@ -1533,7 +1531,7 @@ sub edit
 
     # The "intro" provides a way for the site callback to print something
     # at the top of a given field.
-    my $intro = cb("edit_intro_$lc_fieldname", $field_number) || '';
+    my $intro = cb("edit_intro_$_", $field_number) || '';
     print "<tr><td valign=\"top\" width=\"20%\"><b>$_:</b><br /><small>\n",
           fieldinfo($_, 'desc'),
 	  "</small><td>\n", $intro, "\n";
@@ -1840,49 +1838,31 @@ sub query_page
                        -values=>['Originated by You'],
                        -defaults=>[]),
         "</td>\n</tr>\n",
-        "<tr>\n<td>Synopsis Search:</td>\n<td>",
-        $q->textfield(-name=>'synopsis',-size=>25),
+        "<tr>\n<td>$SYNOPSIS_FIELD Search:</td>\n<td>",
+        $q->textfield(-name=>$SYNOPSIS_FIELD,-size=>25),
         "</td>\n</tr>\n",
         "<tr>\n<td>Multi-line Text Search:</td>\n<td>",
         $q->textfield(-name=>'multitext',-size=>25),
         "</td>\n</tr>\n",
         "<tr valign=top>\n<td>Column Display:</td>\n<td>";
 
-  # We operate internally with parameter names, not real-world
-  # fieldnames (see dtb's comment in field2param()).  This is for
-  # backward compatibility and should be dealt with properly at some
-  # point by making Gnatsweb use the fieldnames set in dbconfig
-  # exclusively (XXX ??? !!! FIXME).  We want to use real fieldnames
-  # in the query page, so we construct a hash of (param , fieldname)
-  # pairs to use in the scrolling_list. We also construct an array of
-  # param names (@lcfields) which is fed to the scrolling_list in
-  # order to keep the "natural" order of the fields. Merely using
-  # keys() would cause fields to be listed in arbitrary order.
-  my @lcfields;
-  my %labels;
-  foreach (@fieldnames)
-  {
-    if (fieldinfo($_, 'fieldtype') ne 'multitext')
-    {
-      my $param = field2param($_);
-      $labels{$param} = $_;
-      push (@lcfields, field2param($_));
+  my @allcolumns;
+  foreach (@fieldnames) {
+    if (fieldinfo($_, 'fieldtype') ne 'multitext') {
+      push (@allcolumns, $_);
     }
   }
-
-  my(@columns) = split(' ', $global_prefs{'columns'} || '');
-  @columns = keys(%labels) unless @columns;
-
-  # The 'number' field is always first in the @lcfields array. If
+  # The 'number' field is always first in the @allcolumns array. If
   # users were allowed to select it in this list, the PR number would
   # appear twice in the Query Results table. We prevent this by
   # shifting 'number' out of the array.
-  my(@sh_lcfields) = @lcfields;
-  shift(@sh_lcfields);
+  shift(@allcolumns);
+
+  my(@columns) = split(' ', $global_prefs{'columns'} || '');
+  @columns = @allcolumns unless @columns;
 
   print $q->scrolling_list(-name=>'columns',
-                           -values=>\@sh_lcfields,
-                           -labels=>\%labels,
+                           -values=>\@allcolumns,
                            -defaults=>\@columns,
                            -multiple=>1,
                            -size=>5),
@@ -1962,19 +1942,11 @@ sub advanced_query_page
   {
     if (fieldinfo ($_, 'fieldtype') eq 'date')
     {
-      my $headerstr = $_." after";
-      my $param_name = $headerstr;
-      $param_name =~ s/ /_/;
-      $param_name =  field2param ($param_name);
-      print "<tr>\n<td>$headerstr:</td>\n<td>",
-          $q->textfield(-name=>$param_name, -size=>$width),
+      print "<tr>\n<td>$_ after:</td>\n<td>",
+          $q->textfield(-name=>$_."_after", -size=>$width),
           "</td>\n</tr>\n";
-      $headerstr = $_." before";
-      $param_name = $headerstr;
-      $param_name =~ s/ /_/;
-      $param_name = field2param ($param_name);
-      print "<tr>\n<td>$headerstr:</td>\n<td>",
-          $q->textfield(-name=>$param_name, -size=>$width),
+      print "<tr>\n<td>$_ before:</td>\n<td>",
+          $q->textfield(-name=>$_."_before", -size=>$width),
           "</td>\n</tr>\n";
     }
   }
@@ -1995,8 +1967,6 @@ sub advanced_query_page
         "</tr>\n";
   foreach (@fieldnames)
   {
-    my $lc_fieldname = field2param($_);
-
     print "<tr valign=top>\n";
 
     # 1st column is field name
@@ -2004,7 +1974,7 @@ sub advanced_query_page
 
     # 2nd column is regexp search field
     print "<td>",
-          $q->textfield(-name=>$lc_fieldname,
+          $q->textfield(-name=>$_,
                         -size=>$width);
     print "\n";
     # XXX ??? !!! FIXME
@@ -2026,7 +1996,7 @@ sub advanced_query_page
       my $ary_ref = fieldinfo($_, 'values');
       my $size = scalar(@$ary_ref);
       $size = 4 if $size > 4;
-      print $q->scrolling_list(-name=>$lc_fieldname,
+      print $q->scrolling_list(-name=>$_,
                                -values=>$ary_ref,
                                -multiple=>1,
                                -size=>$size);
@@ -2044,41 +2014,23 @@ sub advanced_query_page
         "<caption>Display</caption>\n",
         "<tr valign=top>\n<td>Display these columns:</td>\n<td>";
 
-  # We operate internally with parameter names, not real-world
-  # fieldnames (see dtb's comment in field2param()).  This is for
-  # backward compatibility and should be dealt with properly at some
-  # point by making Gnatsweb use the fieldnames set in dbconfig
-  # exclusively (XXX ??? !!! FIXME).  We want to use real fieldnames
-  # in the query page, so we construct a hash of (param , fieldname)
-  # pairs to use in the scrolling_list. We also construct an array of
-  # param names (@lcfields) which is fed to the scrolling_list in
-  # order to keep the "natural" order of the fields. Merely using
-  # keys() would cause fields to be listed in arbitrary order.
-  my @lcfields;
-  my %labels;
-  foreach (@fieldnames)
-  {
-    if (fieldinfo($_, 'fieldtype') ne 'multitext')
-    {
-      my $param = field2param($_);
-      $labels{$param} = $_;
-      push (@lcfields, field2param($_));
+  my @allcolumns;
+  foreach (@fieldnames) {
+    if (fieldinfo($_, 'fieldtype') ne 'multitext') {
+      push (@allcolumns, $_);
     }
   }
-
-  my(@columns) = split(' ', $global_prefs{'columns'} || '');
-  @columns = keys(%labels) unless @columns;
-
-  # The 'number' field is always first in the @lcfields array. If
+  # The 'number' field is always first in the @allcolumns array. If
   # users were allowed to select it in this list, the PR number would
   # appear twice in the Query Results table. We prevent this by
   # shifting 'number' out of the array.
-  my(@sh_lcfields) = @lcfields;
-  shift(@sh_lcfields);
+  shift(@allcolumns);
+
+  my(@columns) = split(' ', $global_prefs{'columns'} || '');
+  @columns = @allcolumns unless @columns;
 
   print $q->scrolling_list(-name=>'columns',
-                           -values=>\@sh_lcfields,
-                           -labels=>\%labels,
+                           -values=>\@allcolumns,
                            -defaults=>\@columns,
                            -multiple=>1,
                            -size=>5),
@@ -2235,8 +2187,6 @@ sub submitquery
   page_heading($page, $heading);
   my $debug = 0;
 
-  my @fielddisplaylist = $q->param('columns');
-
   my $originatedbyme = $q->param('originatedbyme');
   my $ignoreclosed   = $q->param('ignoreclosed');
 
@@ -2263,8 +2213,7 @@ sub submitquery
     # Bleah. XXX ??? !!!
     if ($stringval ne '')
     {
-      my $ucfield = param2field ($field);
-      if (isvalidfield ($ucfield))
+      if (isvalidfield ($field))
       {
         my $subexp = "";
         my $sval;
@@ -2276,13 +2225,17 @@ sub submitquery
           {
             # Most (?) people expect queries on enums to be of the
             # exact, not the substring type.
+	    # Hence, provide explicit anchoring for enums. This
+	    # still leaves the user the possibility of inserting
+	    # ".*" before and/or after regular expression searches
+	    # on the advanced query page.
             if (fieldinfo($field, 'fieldtype') =~ "enum|multienum")
             {
-              $subexp = appendexpr ($subexp, '|', "$ucfield==\"$sval\"");
+              $subexp = appendexpr ($subexp, '|', "$field~\"^$sval\$\"");
             }
             else
             {
-              $subexp = appendexpr ($subexp, '|', "$ucfield~\"$sval\"");
+              $subexp = appendexpr ($subexp, '|', "$field~\"$sval\"");
             }
           }
         }
@@ -2306,20 +2259,19 @@ sub submitquery
         }
         # Whack off the trailing _after or _before.
         $field =~ s/_[^_]*$//;
-        $field = param2field ($field);
         $expr = appendexpr ($expr, '&', $field.$op.'"'.$stringval.'"');
       }
     }
   }
 
   my $format="\"%s";
-  my @ucfields = map { param2field ($_) } @fielddisplaylist;
 
+  my @columns = $q->param('columns');
   # We are using ASCII octal 037 (unit separator) to separate the
   # fields in the query output. Note that the format strings are
   # interpolated (quoted with ""'s), so make sure to escape any $ or @
   # signs.
-  foreach (@ucfields) {
+  foreach (@columns) {
 	if (fieldinfo ($_, 'fieldtype') eq 'date') {
       $format .= "\037%{%Y-%m-%d %H:%M:%S %Z}D";
 	} elsif (fieldinfo ($_, 'fieldtype') eq 'enum') {
@@ -2329,7 +2281,7 @@ sub submitquery
     }
   }
 
-  $format .= "\" ".${NUMBER_FIELD}." ".join (" ", @ucfields);
+  $format .= "\" ".${NUMBER_FIELD}." ".join (" ", @columns);
 
   client_cmd("expr $expr") if $expr;
   client_cmd("qfmt $format");
@@ -2353,71 +2305,15 @@ sub nonempty
 }
 
 
-# dtb - are field2param & param2field really only here for backwards
-# compatibility?  if so, maybe we should get rid of them.
-# unfortunately, all the saved and bookmarked queries, and people's
-# column prefs (in their cookies) out there in the world would
-# break.  sigh, stuck with bad backwards compatibility...
-# field2param -
-#     Convert gnats field name into parameter name, e.g.
-#     "Submitter-Id" => "submitter_id".  It's done this crazy way for
-#     compatibility with queries stored by gnatsweb 2.1.
-#
-# used in sendpr(), edit(), query_page(), advanced_query_page()
-sub field2param
-{
-  my $name = shift;
-  $name =~ s/-/_/g;
-  $name = lc($name);
-  return $name;
-}
-
-# param2field -
-#     Find gnats field name corresponding to parameter name, e.g.
-#     "submitter_id" => "Submitter-Id".
-#     If not gnats field corresponds, reverse the action of
-#     field2param().  Note that
-#       param2field(field2param($val)) != $val
-#     if $val =~ /_/ or $val =~ /[A-Z]{2,}/
-#
-sub param2field
-{
-    my $munged_field;
-    my $name = shift;
-    $name =~ s/_/-/g;
-    foreach my $field (@fieldnames) {
-      if ($name eq 'PR') {
-        return 'Number';
-      }
-      else {
-        ($munged_field = $field) =~ s/_/-/g;
-        if (lc($name) eq lc($munged_field)) {
-          return $field;
-        }
-      }
-    }
-
-    # if we get here, $name is not a gnats field, so just
-    # programmatically un-munge it
-    my @words = split(/_/, $name);
-    map { $_ = ucfirst($_); } @words;
-    $name = join('-', @words);
-    return $name;
-}
-
-
 # display_query_results -
 #     Display the query results, and the "store query" form.
 #     The results only have the set of fields that we requested, although
 #     the first field is always the PR number.
 sub display_query_results
 {
-  my ($nooffields);
   my(@query_results) = @_;
-  my(@fields) = $q->param('columns');
   my $displaydate = $q->param('displaydate');
   my $reversesort = $q->param('reversesort');
-  my($field, %fields);
 
   my $num_matches = scalar(@query_results);
   my $heading = sprintf("%s %s found",
@@ -2433,45 +2329,32 @@ sub display_query_results
         $q->hidden(name=>'cmd', -value=>'view', -override=>1),
         "<table border=1 cellspacing=0 cellpadding=1><tr>\n";
 
-  # Note that $sortby is the normal uppercased name of the field, and not
-  # a "parameterized" version.
-  my($sortby) = $q->param('sortby') || 'PR';
+  # By default sort by PR number.
+  my($sortby) = $q->param('sortby') || $fieldnames[0];
 
   my $whichfield = 0;
   my ($sortbyfieldnum) = 0;
+  my @columns = $q->param('columns');
+  my $noofcolumns = @columns;
   # Print table header which allows sorting by columns.
   # While printing the headers, temporarily override the 'sortby' param
   # so that self_url() works right.
-
-  my @ufields;
-
-  for $field ('PR', @fields)
+  for ($fieldnames[0], @columns)
   {
-    my $ufield = param2field ($field);
-    if ($field ne 'PR')
-    {
-      push (@ufields, $ufield);
+    $q->param(-name=>'sortby', -value=>$_);
+    if ($_ eq $sortby) {
+      $sortbyfieldnum = $whichfield;
     }
-    $q->param(-name=>'sortby', -value=>$ufield);
+    $whichfield++;
 
     # strip empty params out of self_url().  in a gnats db with many
     # fields, the url query-string will become very long.  this is a
     # problem, since IE5 truncates query-strings at ~2048 characters.
     my ($query_string) = $q->self_url() =~ m/^[^?]*\?(.*)$/;
-    $query_string =~ s/\w+=;//g;
-    my $href = $script_name . '?' . $query_string;
+    $query_string =~ s/(\w|-)+=;//g;
 
-    $fields{$field}++;
-    if ($ufield eq $sortby)
-    {
-      $sortbyfieldnum = $whichfield;
-    }
-    $whichfield++;
-    if ($ufield eq 'PR') {
-      $ufield='Number';
-    }
-    print "\n<th><a href=\"$href\">$ufield</a></th>\n";
-    $nooffields = @ufields;
+    my $href = $script_name . '?' . $query_string;
+    print "\n<th><a href=\"$href\">$_</a></th>\n";
   }
   # finished the header row
   print "</tr>\n";
@@ -2485,8 +2368,7 @@ sub display_query_results
   my(@presplit_prs) = map { [ (split /\037/) ] } @query_results;
   my(@sorted_prs);
   my $sortby_fieldtype = fieldinfo ($sortby, 'fieldtype') || '';
-  if ($sortby_fieldtype eq 'enum' || $sortby_fieldtype eq 'integer'
-      || $sortby eq 'PR') {
+  if ($sortby_fieldtype eq 'enum' || $sortby_fieldtype eq 'integer') {
     # sort numerically
     @sorted_prs = sort({$a->[$sortbyfieldnum] <=> $b->[$sortbyfieldnum]}
 		       @presplit_prs);
@@ -2499,7 +2381,7 @@ sub display_query_results
   @sorted_prs = reverse @sorted_prs if $reversesort;
 
   # Print the PR's.
-  my @fieldtypes = map { fieldinfo ($_, 'fieldtype') } @ufields;
+  my @fieldtypes = map { fieldinfo ($_, 'fieldtype') } @columns;
   foreach (@sorted_prs)
   {
     print "<tr valign=top>\n";
@@ -2520,13 +2402,13 @@ sub display_query_results
       # map them back into strings.
       if ($fieldtypes[$whichfield] eq 'enum')
       {
-        my $enumvals = fieldinfo($ufields[$whichfield], 'values');
+        my $enumvals = fieldinfo($columns[$whichfield], 'values');
         $fieldcontents = $$enumvals[$fieldcontents - 1] || 'invalid';
       }
       $fieldcontents = $q->escapeHTML($fieldcontents);
       $fieldcontents = nonempty($fieldcontents);
 
-      if ($ufields[$whichfield] =~ /responsible/i) {
+      if ($columns[$whichfield] =~ /responsible/i) {
 	  $fieldcontents = make_mailto($fieldcontents);
       } else {
 	  # make urls and email addresses into live hrefs
@@ -2538,7 +2420,7 @@ sub display_query_results
     }
     # Pad the remaining, empty columns with &nbsp;'s
     my $n = @{$_};
-    while ($nooffields - $n > 0)
+    while ($noofcolumns - $n > 0)
     {
       print "<td>&nbsp;</td>";
       $n++;
@@ -2553,7 +2435,7 @@ sub display_query_results
   # strip empty params out of $url.  in a gnats db with many
   # fields, the url query-string will become very long.  this is a
   # problem, since IE5 truncates query-strings at ~2048 characters.
-  $url =~ s/\w+=;//g;
+  $url =~ s/(\w|-)+=;//g;
   print $q->p(qq{<a href="$url">View for bookmarking</a>\n});
 
   # Allow the user to store this query.  Need to repeat params as hidden
