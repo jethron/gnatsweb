@@ -1,5 +1,7 @@
 2001-09-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: Change $VERSION to 2.9.0.
+
 	* gnats.pm (get_reply): Make the error text for CODE_GNATS_LOCKED
 	  more understandable.
 

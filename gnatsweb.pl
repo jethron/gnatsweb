@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.6 2001/09/08 15:08:15 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.7 2001/09/08 15:18:56 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -25,7 +25,7 @@ $site_gnats_port = 1529;
 $site_release_based = 0;
 
 # Name you want in the page banner and banner color.
-$site_banner_text = 'GNU gnatsweb';
+$site_banner_text = 'gnatsweb';
 $site_banner_background = '#000000';
 $site_banner_foreground = '#ffffff';
 $site_button_foreground = '#ffffff';
@@ -107,8 +107,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.8.2';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.6 $ '))[1];
+$VERSION = '2.9.0';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.7 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
