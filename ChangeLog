@@ -1,3 +1,19 @@
+2002-08-10  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+
+	* gnatsweb.pl (server_reply): Use <br /> instead of <br> for
+	future XHTML compliance.
+	(read_server): Ditto.
+	(client_cmd): Ditto.
+	(print_attachments): Ditto.
+	(sendpr): Ditto.
+	(view): Ditto.
+	(edit): Ditto.
+	(advanced_query_page): Ditto.
+	(initialize): Ditto.
+	(change_database): Ditto.
+	(cmd_logout): Ditto.
+	(cmd_login): Ditto.
+
 2002-08-10  Anders Johnson <anders@wischip.com>
 
 	* gnatsweb.pl (server_reply): Print actual reply from server.
