@@ -9,6 +9,8 @@
 	* gnatsweb.pl (page_start_html): Do not mix classic HTML color
 	tags (BGCOLOR) and CSS.
 
+==========  Gnatsweb 4.0 beta 3 released ===============================
+	
 2001-12-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Set VERSION to 3.99.3.  This is beta 3.
