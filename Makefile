@@ -1,6 +1,6 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.7 2001/09/11 00:06:55 yngves Exp $
+# $Id: Makefile,v 1.8 2001/10/12 21:14:27 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site.pl gnatsweb.html
@@ -20,6 +20,7 @@ default:
 	@false
 
 test:
+	@set -e; \
 	$(PERL) test.pl
 
 install:

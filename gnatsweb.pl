@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.63 2001/10/11 22:50:17 yngves Exp $
+# $Id: gnatsweb.pl,v 1.64 2001/10/12 21:14:27 yngves Exp $
 #
 use strict;
 
@@ -68,10 +68,11 @@ my $gnatsweb_site_file = './gnatsweb-site.pl';
 
 # Site-specific customization -
 #
-#     WE STRONGLY SUGGEST you don't edit these variables here, but instead
-#     put them in a file called 'gnatsweb-site.pl' in the same directory.
-#     That way, when a new version of gnatsweb is released, you won't
-#     need to edit them again.
+#     DO NOT EDIT THESE VARIABLES HERE!
+#
+#     Instead, put them in a file called 'gnatsweb-site.pl' in the
+#     same directory.  That way, when a new version of gnatsweb is
+#     released, you won't need to edit them again.
 #
 
 # Info about your gnats host.
@@ -204,7 +205,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.63 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.64 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

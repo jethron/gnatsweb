@@ -3,7 +3,7 @@
 # gnats-test.pl -
 #      Test code for gnats-lib.pl
 #
-# $Id: test.pl,v 1.5 2001/09/02 17:05:31 yngves Exp $
+# $Id: test.pl,v 1.6 2001/10/12 21:14:27 yngves Exp $
 
 #-----------------------------------------------------------------------------
 # test harness setup
@@ -44,6 +44,21 @@ sub sum {
     else {
         $errors++;
         print "FAIL\n";
+        if ($test eq 'connect')
+        {
+            print <<EOF;
+
+Gnatsweb was unable to connect to the GNATS server.
+
+There are several possible reasons for this.  Start off by checking
+that the USERNAME, PASSWORD and DATABASE parameters you supplied are
+valid.  If they are, there may be a problem in the configuration of
+your GNATS server.  Check your GNATS installation, particularly the
+host access files (remember that the web server needs access to the
+GNATS server), then run the tests again.
+
+EOF
+        }
     }
 }
 
@@ -60,14 +75,14 @@ END {
 # connect -
 #
 #     Connect to gnatsd and initialize.
-
 $test = 'connect';
+local $SIG{__WARN__} = END;
+local $SIG{__DIE__} = END;
+open(STDERR, "/dev/null");
 initialize('regression_testing');
 sum($test, $access_level);
-
 # can't do anything if this test fails
 exit $errors if $errors;
-
 #-----------------------------------------------------------------------------
 # query -
 #

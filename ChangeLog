@@ -1,3 +1,14 @@
+2001-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* Makefile: Silence the test target a bit.
+
+	* test.pl: Get rid of noise generated when the test script is
+	  unable to connect to the GNATS database.  Add a note on how to
+	  troubleshoot connection problems.
+
+	* gnatsweb.pl: Strengthen warning about setting config variables
+	  in the site file, not in the main script.
+
 2001-10-11  Yngve Svendsen  <yngves@gnu.org>
 
         * gnatsweb.pl (split_csl): New subroutine. Splits comma-separated
