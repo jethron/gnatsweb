@@ -1,4 +1,9 @@
-2002-10-27  Yngve Svendsen  <yngves@yngve.com>
+2002-10-29  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.html: Mention that required fields on the Create PR
+	page are emphasized in red, by default.
+
+2002-10-27  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* CUSTOMIZE.vars: Document $site_required_field_color.
 
