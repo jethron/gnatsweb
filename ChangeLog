@@ -1,5 +1,11 @@
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (display_query_results): Add a link at the bottom of
+	  the Query Results page which allows the user to reverse the sort
+	  order of the currently displayed results.  Based on a patch by
+	  Lars Henriksen.
+	- gnatsweb.html: Mention the Reverse sort order link.
+
 	* gnatsweb.html: Change the description of the Query Page to match
 	  the new layout and describe a few previously left-out fields.
 

@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.104 2002/10/12 11:10:31 yngves Exp $
+# $Id: gnatsweb.pl,v 1.105 2002/10/12 11:46:57 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.104 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.105 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2449,7 +2449,17 @@ sub display_query_results
   # fields, the url query-string will become very long.  this is a
   # problem, since IE5 truncates query-strings at ~2048 characters.
   $url =~ s/(\w|-)+=;//g;
-  print $q->p(qq{<a href="$url">View for bookmarking</a>\n});
+
+  print "\n<p>",
+        qq{<a href="$url">View for bookmarking</a>},
+        "<br />";
+  if ($reversesort) {
+    $url =~ s/[&;]reversesort=[^&;]*//;
+  } else {
+    $url .= $q->escapeHTML(";reversesort=Descending Order");
+  }
+  print qq{<a href="$url">Reverse sort order</a>},
+        "</p>";
 
   # Allow the user to store this query.  Need to repeat params as hidden
   # fields so they are available to the 'store query' handler.
