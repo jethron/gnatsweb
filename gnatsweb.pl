@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.64 2001/10/12 21:14:27 yngves Exp $
+# $Id: gnatsweb.pl,v 1.65 2001/10/17 18:27:35 krid Exp $
 #
 use strict;
 
@@ -205,7 +205,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.64 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.65 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3805,6 +3805,10 @@ sub init_prefs
   }
   elsif (defined($cvals{'columns'})) {
     $global_prefs{'columns'} = $cvals{'columns'};
+  }
+
+  if (!$cvals{'email_addr'}) {
+      $global_prefs{'email_addr'} = $q->param('email') || '';
   }
 
   # DB prefs.
