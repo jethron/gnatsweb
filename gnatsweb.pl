@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.62 2001/10/11 21:51:59 yngves Exp $
+# $Id: gnatsweb.pl,v 1.63 2001/10/11 22:50:17 yngves Exp $
 #
 use strict;
 
@@ -204,7 +204,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.62 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.63 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3196,7 +3196,7 @@ sub trim_responsible
 sub fix_email_addrs
 {
   my $addrs = shift;
-  my @addrs = split(/,/, $addrs);
+  my @addrs = split_csl ($addrs);
   my @trimmed_addrs;
   my $addr;
   foreach $addr (@addrs)
@@ -3435,21 +3435,6 @@ sub interested_parties
   my $person;
   my $list;
 
-# dtb - gnats 4.0a does not have an MLPR command.  maybe this should
-# be removed?
-  # Gnats 3.110 has some problems in MLPR --
-  # * it includes the category's responsible person (even if that person
-  #   is not responsible for this PR)
-  # * it does not include the PR's responsible person
-  # * it does not include the Reply-To or From
-  #
-  # So for now, don't use it.  However, for versions after 3.110 my
-  # patch to the MLPR command should be there and this can be fixed.
-  ## Get list from MLPR command.
-  #@people = client_cmd("mlpr $pr");
-  # Ignore intro message
-  #@people = grep(!/Addresses to notify/, @people);
-
   # Get list of people by constructing it ourselves.
   @people = ();
   foreach $list ($fields{'Reply-To'},
@@ -3460,8 +3445,9 @@ sub interested_parties
                  $submitter_notify{$fields{$SUBMITTER_ID_FIELD}})
   {
     if (defined($list)) {
-      foreach $person (split(/,/, $list)) {
-        push(@people, $person) if $person;
+      foreach $person (split_csl ($list))
+      {
+	push(@people, $person) if $person;
       }
     }
   }
@@ -3475,6 +3461,31 @@ sub interested_parties
     $addrs{$addr} = 1;
   }
   return wantarray ? %addrs : join(', ', keys(%addrs));
+}
+
+# Split comma-separated list.
+# Commas in quotes are not separators!
+sub split_csl
+{
+  my ($list) = @_;
+  
+  # Substitute commas in quotes with \002.
+  while ($list =~ m~"([^"]*)"~g)
+  {
+    my $pos = pos($list);
+    my $str = $1;
+    $str =~ s~,~\002~g;
+    $list =~ s~"[^"]*"~"$str"~;
+		 pos($list) = $pos;
+  }
+
+  my @res;
+  foreach my $person (split(/\s*,\s*/, $list))
+  {
+    $person =~ s/\002/,/g;
+    push(@res, $person) if $person;
+  }
+  return @res;
 }
 
 # praddr -

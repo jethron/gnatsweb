@@ -1,5 +1,11 @@
 2001-10-11  Yngve Svendsen  <yngves@gnu.org>
 
+        * gnatsweb.pl (split_csl): New subroutine. Splits comma-separated
+	  e-mail addresses in such a way that commas in quotes aren't
+	  considered separators.  Thanks to Arno Unkrig.
+          (fix_email_addrs): Use it.
+          (interested_parties): Likewise.
+
 	* gnatsweb.html: Document the Display Current Date checkbox in the
 	  query pages.
 
