@@ -1,5 +1,7 @@
 2001-08-23  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl ($VERSION): Change to 3.98.
+
 	* gnatsweb.pl (submitedit): Corrected a typo that prevented
 	  free-text search against specific fields from working.  Thanks
 	  to Paul-Andre Panon for spotting this.
