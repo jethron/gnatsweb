@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.17 2001/10/11 13:42:49 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.18 2001/10/20 22:09:27 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.17 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.18 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -713,7 +713,8 @@ sub get_editpr_url
 #
 sub get_viewpr_url
 {
-  return get_pr_url('view', @_);
+  my $viewcmd = $include_audit_trail ? 'view%20audit-trail' : 'view';
+  return get_pr_url($viewcmd, @_);
 }
 
 # Same as script_name(), but includes 'database=xxx' param.

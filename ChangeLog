@@ -1,3 +1,9 @@
+2001-10-21  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (get_viewpr_url): Use the $audit_trail_variable to
+	  choose view command for the PR number links in query results.
+	  This was mistakenly left out in 2.9.1.
+
 ==========  Gnatsweb 2.9.1 released ====================================
 
 2001-10-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
@@ -18,8 +24,8 @@
 
 2001-10-08  Yngve Svendsen  <yngves@gnu.org>
 
-    * gnatsweb.html: Document the Display Current Date checkbox in the
-    query pages.
+        * gnatsweb.html: Document the Display Current Date checkbox in the
+	  query pages.
 	
 2001-10-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
