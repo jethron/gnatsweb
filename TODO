@@ -20,6 +20,3 @@ non     o  The notify list in the Create form is too restrictive. It
 
         Rick Macdonald <rickm@vsl.com>, "Kenneth H. Cox"
         <kenstir@senteinc.com>
-
-non     o  Since the form is quite long, it should have a second set of
-           Submit/Reset buttons at the top.
