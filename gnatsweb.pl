@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.65 2001/10/17 18:27:35 krid Exp $
+# $Id: gnatsweb.pl,v 1.66 2001/10/17 18:34:27 krid Exp $
 #
 use strict;
 
@@ -41,8 +41,9 @@ use vars qw($suppress_main);
 # in fact, this code should be set up so that gnatsweb under mod_perl
 # could cache all this hooey...
 use vars qw(%category_notify @submitter_id %submitter_contact
-%submitter_notify @responsible %responsible_address %category_desc
-%responsible_complete %fielddata @fieldnames %responsible_fullname);
+%submitter_complete %submitter_notify @responsible
+%responsible_address %category_desc %responsible_complete %fielddata
+@fieldnames %responsible_fullname);
 
 # the information from the user cookies.
 # db_prefs just has username & password
@@ -205,7 +206,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.65 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.66 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -485,17 +486,17 @@ sub popup_or_scrolling_menu
       $size = 5;
   }
 
-  # put human readable values in the category popup.
-  # the description values from the categories file in gnats-adm
-  # will be used.
-  # (it might be possible to do this for the submitter
-  # and responsible fields...)
+  # put human readable values in the popup lists for common
+  # gnats fields
   my $labels;
   if ($_[0] eq "Category") {
       $labels = \%category_desc;
   }
   elsif ($_[0] eq "Responsible") {
     $labels = \%responsible_complete;
+  }
+  elsif ($_[0] eq "Submitter-Id") {
+    $labels = \%submitter_complete;
   }
 
   if ($#{$_[1]} >= $popup_menu_becomes_obnoxious)
@@ -3056,14 +3057,16 @@ sub parse_submitters
   my(@lines) = @_;
 
   @submitter_id = ();
+  %submitter_complete = ();
   %submitter_contact = ();
   %submitter_notify = ();
 
   foreach $_ (sort @lines)
   {
-    my($submitter, $full_name, $type, $response_time, $contact, $notify)
+    my($submitter, $fullname, $type, $response_time, $contact, $notify)
           = split(/:/);
     push(@submitter_id, $submitter);
+    $submitter_complete{$submitter} = $submitter .' - ' . $fullname;
     $submitter_contact{$submitter} = $contact;
     $submitter_notify{$submitter} = $notify;
   }
