@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.108 2002/10/12 12:36:38 yngves Exp $
+# $Id: gnatsweb.pl,v 1.109 2002/10/12 13:51:07 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.108 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.109 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1239,6 +1239,11 @@ EOT
     page_end_html($page);
     return;
   }
+
+  # Check PR text before submitting
+  client_cmd ("chek initial");
+  client_cmd("$text.");
+  return if ($client_would_have_exited);
 
   client_cmd ("subm");
   client_cmd("$text.");

@@ -1,5 +1,13 @@
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitnewpr): Check PR text before submitting new
+	  PR.  Previously, it did not check contents, which implied that
+	  in a GNATS database where text fields were defined in dbconfig
+	  with the `matching' keyword, you could create a PR that would be
+	  rejected with a "Field x with contents `y' didn't match any of
+	  the required regexps" the first time you edit it, even though
+	  you didn't change the text field at all.
+
 	* gnatsweb.pl (login_page): Add missing </td> after "User Name:".
 	  Fixes PR 398.
 
