@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.124 2003/04/29 22:03:54 yngves Exp $
+# $Id: gnatsweb.pl,v 1.124.2.1 2003/05/06 20:46:25 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.4';
-my $REVISION = (split(/ /, '$Revision: 1.124 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.124.2.1 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1581,19 +1581,19 @@ sub edit
     if (fieldinfo ($_, 'fieldtype') eq 'enum')
     {
       my $default = $fields{$_};
-	  my $found = 0;
+      my $found = 0;
+      my $nopush = 0;
       # Check whether field value is a known enumeration value.
-	  foreach(@$values)
-	  {
-		next if ($_ ne $default);
-	    $found = 1;
-		last;
-	  }
-	  unless ($found)
-	  {
-		push(@$values, 'unknown');
-		$default = 'unknown';
-	  }
+      foreach(@$values)
+      {
+        $found = 1 if $_ eq $default;
+        $nopush = 1 if $_ eq 'unknown';
+      }
+      unless ($found)
+      {
+        push(@$values, 'unknown') unless $nopush;
+        $default = 'unknown';
+      }
       print popup_or_scrolling_menu($_, $values, $default),
             "</td>\n</tr>\n";
     }

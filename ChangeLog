@@ -1,3 +1,9 @@
+2003-05-06  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl (edit): Change check for whether field value is a
+	known enumeration value to take into account that 'unknown' may be
+	an already existing, legitimate field value.
+
 2003-04-29  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl (sendpr): Set default Submitter-Id field to the
