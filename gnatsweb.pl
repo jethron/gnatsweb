@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.14 2001/10/06 19:06:25 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.15 2001/10/06 20:37:50 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -113,7 +113,7 @@ use gnats qw/client_init client_exit client_cmd/;
 
 # Version number + RCS revision number
 $VERSION = '2.9.1-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.14 $ '))[1];
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.15 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -3092,14 +3092,23 @@ setCookie("gnatsweb-test-cookie", "whatever", exp);
 val = getCookie("gnatsweb-test-cookie");
 delCookie("gnatsweb-test-cookie");
 if (val == null) {
-    document.write("<h2>Warning: your browser is not accepting cookies!</h2>"
-        + "Gnatsweb requires cookies to keep track of your login and other "
-        + "information.  Please enable cookies before pressing the "
-        + "<tt>login</tt> button.");
-}
+    document.write(
+         "<p><strong>Warning: your browser is not accepting cookies!</strong> "
+        +"Unfortunately, Gnatsweb requires cookies to keep track of your "
+        +"login and other information. "
+		   +"Please enable cookies before logging in.</p>");
+  }
 
 //-->
 </SCRIPT>
+<noscript>
+<p>(Due to the fact that your browser does not support Javascript,
+there is no way of telling whether it can accept cookies.)
+
+Unfortunately, Gnatsweb requires cookies to keep track of your
+login and other information.
+Please enable cookies before logging in.</p>
+</noscript>
   };
 }
 

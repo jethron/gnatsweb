@@ -1,8 +1,12 @@
 2001-10-06  Yngve Svendsen  <yngves@gnu.org>
 
+	* gnatsweb.pl (login_page_javascript): Add a message between
+	<noscript> tags, advising users with JavaScript turned off in
+	their browsers about the necessity of enabling cookies.
+
 	* gnatsweb.pl: New config variable $include_audit_trail which
-	  controls whether the Audit-Trail will be shown by default in the
-	  View PR screen.
+	controls whether the Audit-Trail will be shown by default in the
+	View PR screen.
 	(main_page): Use it.
 
 2001-10-06  Yngve Svendsen  <yngve.svendsen@clustra.com>
