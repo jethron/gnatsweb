@@ -1,3 +1,29 @@
+2002-10-27  Yngve Svendsen  <yngves@yngve.com>
+
+	* gnatsweb.pl (query_page): Add missing "print" statement in front
+	of some end table cell and row tags.
+
+	* gnatsweb.pl (display_query_results): Display `unknown' for
+	enumerated-field values that don't exist.
+	
+	* gnatsweb.pl (submitedit): Throw an error if Responsible,
+	Category or Submitter-Id are set to `unknown'.
+	- Remove check for empty username or empty Responsible field.
+	Noone quite understood why it was there.
+
+	* gnatsweb.pl (edit): Check whether the value set in an enumerated
+	field exists or has been removed from the administrative database
+	(file or dbconfig).  If the value has been removed, use the value
+	`unknown'.
+
+	* gnatsweb.pl (sendpr): Force users to set category to something
+	meaningful by setting default value to `unknown'.  Patch by Lars
+	Henriksen.
+
+	* gnatsweb.pl (sendpr, edit): The value being returned from
+	fieldinfo() is a hashref, not a hash.  Change @values to $values
+	in all applicable places.
+
 2002-10-25  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl (submitnewpr): Remove return statement -- the call

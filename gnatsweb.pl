@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.113 2002/10/25 08:17:20 yngves Exp $
+# $Id: gnatsweb.pl,v 1.114 2002/10/27 21:45:04 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.113 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.114 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1054,7 +1054,7 @@ sub sendpr
     # Get default value(s).
     my $default = fieldinfo($_, 'default');
 
-    my @values = fieldinfo($_, 'values');
+    my $values = fieldinfo($_, 'values');
 
     # The "intro" provides a way for the site callback to print something
     # at the top of a given field.
@@ -1066,13 +1066,19 @@ sub sendpr
 
     if (fieldinfo($_, 'fieldtype') eq "enum")
     {
-      print popup_or_scrolling_menu($_, @values, $default),
+      # Force user to choose a category.
+      if ($_ eq $CATEGORY_FIELD)
+      {
+        push(@$values, "unknown") if (!grep /^unknown$/, @$values);
+        $default = "unknown";
+      }
+      print popup_or_scrolling_menu($_, $values, $default),
             "</td>\n</tr>\n";
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
     {
       my $defaultsref = parse_multienum($default, $_);
-      print multiselect_menu($_, @values, $defaultsref),
+      print multiselect_menu($_, $values, $defaultsref),
             "</td>\n</tr>\n";
     }
     elsif (fieldinfo($_, 'fieldtype') eq "multitext")
@@ -1545,7 +1551,7 @@ sub edit
 
     $field_number++;
 
-    my @values = fieldinfo ($_, 'values');
+    my $values = fieldinfo($_, 'values');
 
     # The "intro" provides a way for the site callback to print something
     # at the top of a given field.
@@ -1556,13 +1562,20 @@ sub edit
 
     if (fieldinfo ($_, 'fieldtype') eq 'enum')
     {
-      print popup_or_scrolling_menu($_, @values, $fields{$_}),
+      my $default = $fields{$_};
+      # Check whether field value is a known enumeration value.
+      if (!(grep /^$default$/, @$values))
+      {
+	push(@$values, 'unknown') if (!grep /^unknown$/, @$values);
+	$default = 'unknown';
+      }
+      print popup_or_scrolling_menu($_, $values, $default),
             "</td>\n</tr>\n";
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multienum')
     {
       my $defaultsref = parse_multienum($fields{$_}, $_);
-      print multiselect_menu($_, @values, $defaultsref),
+      print multiselect_menu($_, $values, $defaultsref),
       "</td>\n</tr>\n";
     }
     elsif (fieldinfo ($_, 'fieldtype') eq 'multitext')
@@ -1718,11 +1731,24 @@ sub submitedit
       last LOCKED;
     }
 
-    if($db_prefs{'user'} eq "" || $fields{$RESPONSIBLE_FIELD} eq "")
+    my (@errors) = ();
+    if ($fields{$RESPONSIBLE_FIELD} eq "unknown")
     {
-# dtb this appears to make it impossible to edit a PR with a blank
-# Responsible field.  this might not be the right thing to do...
-      error_page("Responsible party is '$fields{$RESPONSIBLE_FIELD}', user is '$db_prefs{'user'}'");
+      push(@errors, "$RESPONSIBLE_FIELD is 'unknown'");
+    }
+    if ($fields{$CATEGORY_FIELD} eq "unknown")
+    {
+      push(@errors, "$CATEGORY_FIELD is 'unknown'.");
+    }
+    if($fields{$SUBMITTER_ID_FIELD} eq "unknown")
+    {
+      push(@errors, "$SUBMITTER_ID_FIELD is 'unknown'.");
+    }
+    if (@errors)
+    {
+      push(@errors,
+	 "Go back to the edit form, correct the errors and submit again.");
+      error_page("The PR has not been submitted.", \@errors);
       last LOCKED;
     }
 
@@ -1855,7 +1881,7 @@ sub query_page
                                  -values=>['Originated by You'],
                                  -defaults=>[]);
       }
-      "</td>\n</tr>\n";
+      print "</td>\n</tr>\n";
     }
   }
   
@@ -2426,7 +2452,8 @@ sub display_query_results
       if ($fieldtypes[$whichfield] eq 'enum')
       {
         my $enumvals = fieldinfo($columns[$whichfield], 'values');
-        $fieldcontents = $$enumvals[$fieldcontents - 1] || 'invalid';
+	# A zero means that the string is absent from the enumeration type.
+        $fieldcontents = $fieldcontents ? $$enumvals[$fieldcontents - 1] : 'unknown';
       }
       $fieldcontents = $q->escapeHTML($fieldcontents);
       $fieldcontents = nonempty($fieldcontents);
