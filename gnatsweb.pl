@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.90 2002/02/23 00:09:54 krid Exp $
+# $Id: gnatsweb.pl,v 1.91 2002/02/23 00:13:44 krid Exp $
 #
 
 use strict;
@@ -223,7 +223,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.90 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.91 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3976,6 +3976,12 @@ sub init_prefs
   my %cvals = $q->cookie('gnatsweb-global');
   if (! %cvals) {
     $global_no_cookies = 1;
+  }
+
+  # deal with legacy cookies, which used email_addr
+  if ($cvals{'email_addr'})
+  {
+      $cvals{'email'} = $cvals{'email_addr'};
   }
 
   %global_prefs = ();
