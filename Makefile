@@ -1,6 +1,6 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.5 2001/09/09 11:59:02 yngves Exp $
+# $Id: Makefile,v 1.6 2001/09/09 16:25:39 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site.pl
@@ -44,7 +44,7 @@ REMOVE_PRIVATE_STUFF = $(PERL) -p -i -e 'undef $$_ if /EXCLUDE THIS LINE/;'
 
 no-debug-statements:
 	if egrep -s '$$debug = 1' gnatsweb.pl; then \
-		echo '*** get rid of those debugging stmts, bonehead ***'; \
+		echo '**** Left-over debug statements detected. Please fix ****'; \
 		exit 1; \
 	else :; \
 	fi
@@ -87,6 +87,3 @@ link:
 .PHONY: t
 t:
 	$(MAKE) test USERNAME=$(LOGNAME) DATABASE=test
-
-
-
