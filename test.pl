@@ -3,7 +3,7 @@
 # gnats-test.pl -
 #      Test code for gnats-lib.pl
 #
-# $Id: test.pl,v 1.4 2001/08/16 22:19:00 yngves Exp $
+# $Id: test.pl,v 1.5 2001/09/02 17:05:31 yngves Exp $
 
 #-----------------------------------------------------------------------------
 # test harness setup
@@ -77,59 +77,6 @@ $test = 'query';
 client_cmd("qfmt sql2");
 @query_results = client_cmd("quer");
 sum($test, $#query_results + 1);
-
-#-----------------------------------------------------------------------------
-# parse_pr, unparse_pr -
-#
-#     loop over first PRs found (max 50) and make sure
-#     that parsing and then unparsing them does not change the PR.
-
-# trim @query_results to be PR numbers only
-map { $_ = (split/\|/, $_)[0] } @query_results;
-
-# sort it by PR number
-@query_results = sort { $a <=> $b } @query_results;
-
-# trim it to 50 PR's max
-if ($ENV{'LOGNAME'} ne 'kenstir') {
-    splice(@query_results, 49);
-} else {
-    # kenstir-special test.
-    #splice(@query_results, 49);
-    #@query_results = (42,43,44);
-}
-
-foreach my $mypr (@query_results) {
-    $test = "parsepr/unparsepr $mypr";
-    print LOG "test: $test\n";
-    my %fields = readpr($mypr);
-    my $reconstructed_pr = unparsepr('test', %fields);
-    client_cmd("qfmt full");    
-    my @pr_lines = client_cmd("quer $mypr");
-    my $orig_pr = join("\n", @pr_lines);
-    my $ok = 1;
-    if ($orig_pr ne $reconstructed_pr) {
-        # print PRs into two files and use diff for ease of debugging
-        my $origfile = POSIX::tmpnam();
-        open(ORIG, ">$origfile") || die;
-        print ORIG $orig_pr;
-        close(ORIG) || die;
-
-        my $newfile = POSIX::tmpnam();
-        open(NEW, ">$newfile") || die;
-        print NEW $reconstructed_pr;
-        close(NEW) || die;
-
-        my $cmd = "diff $origfile $newfile";
-        my $result = `$cmd`;
-        if ($?) {
-            print LOG "-"x50, " pr: $mypr\n$cmd\n", $result;
-            $ok = 0;
-        }
-        #unlink($origfile, $newfile);
-    }
-    sum($test, $ok);
-}
 
 #-----------------------------------------------------------------------------
 # address parsing -

@@ -1,6 +1,6 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.2 2001/07/01 21:11:27 yngves Exp $
+# $Id: Makefile,v 1.3 2001/09/02 17:05:31 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
 		gnatsweb-site-sente.pl
@@ -88,3 +88,6 @@ link:
 .PHONY: t
 t:
 	$(MAKE) test USERNAME=$(LOGNAME) DATABASE=test
+
+
+
