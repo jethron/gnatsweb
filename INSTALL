@@ -86,3 +86,10 @@ Quick start for the impatient
    is to type (as root if the perl installation is owned by root):
 
      perl -MCPAN -e 'install MIME::Base64'
+
+
+How to proceed
+==============
+
+You should now have a basic, working Gnatsweb installation.  To tailor
+it further to your site's needs, go on to read the CUSTOMIZE document.
