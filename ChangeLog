@@ -1,5 +1,8 @@
 2002-09-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (login_page): Add missing comma to print statement.
+	  Fix by Robert Lupton the Good.
+
 	* gnatsweb.pl (query_page, advanced_query_page): Add `sort by'
 	  functionality, based on patch by Robert Lupton the Good.
 	- Move `Originated by You' checkbox so it appears just beneath

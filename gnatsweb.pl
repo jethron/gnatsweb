@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.97 2002/09/17 13:20:42 yngves Exp $
+# $Id: gnatsweb.pl,v 1.98 2002/09/17 16:02:06 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.97 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.98 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -3952,7 +3952,7 @@ sub login_page
       } else {
 	    print "<tr>\n<td>Password:</td>\n<td>",
 	    $q->password_field(-name=>'password',
-			       -value=>$db_prefs{'password'}
+			       -value=>$db_prefs{'password'},
 			       -size=>20),
             "</td>\n</tr>\n";
       }
