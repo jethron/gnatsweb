@@ -1,3 +1,8 @@
+2001-12-18  Gerald Pfeifer  <pfeifer@dbai.tuwien.ac.at>
+
+	* gnatsweb.pl (page_start_html): Do not mix classic HTML color
+	tags (BGCOLOR) and CSS.
+
 2001-12-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl: Set VERSION to 3.99.3.  This is beta 3.
