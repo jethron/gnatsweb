@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.94 2002/06/04 22:24:24 krid Exp $
+# $Id: gnatsweb.pl,v 1.95 2002/08/10 17:19:06 gerald Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.94 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.95 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -366,7 +366,7 @@ sub server_reply
 {
   my($state, $text, $type);
   my $raw_reply = <SOCK>;
-  print "<tt>server_reply: $_</tt><br>\n" if defined($reply_debug);
+  print "<tt>server_reply: $raw_reply</tt><br>\n" if defined($reply_debug);
   if($raw_reply =~ /(\d+)([- ]?)(.*$)/)
   {
     $state = $1;
