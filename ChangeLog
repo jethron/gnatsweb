@@ -1,5 +1,12 @@
 2001-09-11  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl: Change $VERSION to 3.99. We're in beta now.
+
+	* INSTALL: Include notes for upgraders.
+
+	* gnatsweb-site-example.pl: Fix problems with query results table
+	  header row when using the 'open' and 'not closed' buttons.
+
 	* gnatsweb.html: Fairly minor changes to reflect the way GNATS and
 	  Gnatsweb 4 work.
 

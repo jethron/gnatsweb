@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.52 2001/09/10 16:41:21 yngves Exp $
+# $Id: gnatsweb.pl,v 1.53 2001/09/11 12:32:38 yngves Exp $
 #
 use strict;
 
@@ -197,8 +197,8 @@ use Socket;
 use IO::Handle;
 
 # Version number + RCS revision number
-$VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.52 $ '))[1];
+$VERSION = '3.99';
+my $REVISION = (split(/ /, '$Revision: 1.53 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)

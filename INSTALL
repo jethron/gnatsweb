@@ -9,12 +9,20 @@
 Quick start for the impatient
 =============================
 
-0. The following procedure assumes that you have a working
+1. The following procedure assumes that you have a working
    installation of GNATS version 4.  If not, refer to the installation
-   instructions in Appendix A, `Installing GNATS' of the GNATS manual
+   instructions in Appendix A, `Installing GNATS' of the GNATS manual.
 
-1. Install gnatsd, the GNATS network server.  Gnatsweb doesn't run
-   without it.
+   PLEASE NOTE: Gnatsweb 4 does not work with GNATS 3.x servers.  It
+   only supports GNATS 4.0 or newer.
+
+   If you are upgrading from an old Gnatsweb 4 installation, see the
+   notice about upgrading under item 6 below.
+
+   If you are migrating to GNATS 4 from GNATS 3.x and are upgrading
+   from an old Gnatsweb 2.x installation, you should back up and
+   remove the Gnatsweb files in your cgi-bin directory before
+   proceeding.
 
 2. Since Gnatsweb runs on your web server, you need to grant the web
    server access to the GNATS database.  Here are two different ways
@@ -80,6 +88,17 @@ Quick start for the impatient
    installation:
 
      make install CGI_DIR=/usr/local/apache/cgi-bin
+
+   NOTICE TO UPGRADERS:
+
+   If your cgi-bin directory already contains the files gnatsweb.pl
+   and gnatsweb.html, these will be renamed to gnatsweb.pl.old and
+   gnatsweb-site.html.old before the new files are installed.  If you
+   already have a gnatsweb-site.pl file, this file will not be touched
+   during installation.  However, you should compare the
+   gnatsweb-site.pl in the distribution with the currently installed
+   file and make sure that there isn't any new stuff which you need to
+   copy into your installed configuration.
 
 7. Install the MIME::Base64 package, if you want to use file
    attachments in your PRs with Gnatsweb.  The easiest way to do this

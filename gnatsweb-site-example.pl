@@ -2,7 +2,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site-example.pl,v 1.2 2001/09/10 21:49:58 yngves Exp $
+# $Id: gnatsweb-site-example.pl,v 1.3 2001/09/11 12:32:38 yngves Exp $
 
 # GNATS host.
 $site_gnats_host = 'localhost';
@@ -92,7 +92,11 @@ sub site_callback {
             my $heading = 'Query Results';
             page_start_html($page);
             page_heading($page, $heading);
-
+            $q->param(-name=>'columns',-values=>["Category","Synopsis",
+                "Confidential","Severity","Priority","Responsible","State",
+                "Class","Submitter-Id","Arrival-Date","Originator","Release",
+                "Last-Modified","Closed-Date","Quarter","Keywords","Date-Required"
+                                                 ]);
             client_cmd("rset");
             client_cmd("qfmt sql2");
 			client_cmd("expr State~\"open\"");
@@ -114,7 +118,11 @@ sub site_callback {
 			my $heading = 'Query Results';
 			page_start_html($page);
 			page_heading($page, $heading);
-			
+            $q->param(-name=>'columns',-values=>["Category","Synopsis",
+                "Confidential","Severity","Priority","Responsible","State",
+                "Class","Submitter-Id","Arrival-Date","Originator","Release",
+                "Last-Modified","Closed-Date","Quarter","Keywords","Date-Required"
+                                                 ]);
 			client_cmd("rset");
 			client_cmd("qfmt sql2");
 			client_cmd("expr ((! builtinfield:State[type]=\"closed\"))");
