@@ -1,12 +1,16 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.1.1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: Makefile,v 1.1.1.1.2.1 2001/07/01 17:27:06 yngves Exp $
 
-INSTALL_CGI =	gnatsweb.pl \
-		gnatsweb-site-sente.pl
+INSTALL_CGI =	gnatsweb.pl gnats.pm \
+		gnatsweb.html \
+		gnatsweb-site-sente.pl \
+		gnats/*.pm \
+		charts/*.pl
+INSTALL_LOCAL = 
 OTHER_FILES =	ChangeLog INSTALL Makefile README TODO \
-		test.pl gnatsweb.html
-INSTALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
+		test.pl
+TARBALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
 PERL =		perl
 
 default:
@@ -28,7 +32,7 @@ install:
 		echo ''; \
 		exit 1; \
 	else \
-		tar -cf - $(INSTALL_CGI) \
+		tar -cf - $(INSTALL_CGI) $(INSTALL_LOCAL) \
 			| (cd $(CGI_DIR); tar xvf -); \
 	fi
 
@@ -51,7 +55,7 @@ no-debug-statements:
 tarball: no-debug-statements
 	rm -rf gnatsweb-$(VERSION)
 	mkdir gnatsweb-$(VERSION)
-	tar -cvf - $(INSTALL_CGI) $(OTHER_FILES) \
+	tar -cvf - $(TARBALL_ALL) \
 		| (cd gnatsweb-$(VERSION); tar xf -)
 	$(REMOVE_PRIVATE_STUFF) gnatsweb-$(VERSION)/gnatsweb-site-sente.pl
 	tar -czf $$HOME/gnatsweb-$(VERSION).tar.gz gnatsweb-$(VERSION)
@@ -64,27 +68,22 @@ tarball: no-debug-statements
 	@echo
 
 contrib: no-debug-statements test
-	tar -cvf - $(INSTALL_CGI) $(OTHER_FILES) \
+	tar -cvf - $(TARBALL_ALL) \
 		| (cd $$HOME/src/gnats/contrib/gnatsweb; tar xf -)
 	$(REMOVE_PRIVATE_STUFF) $$HOME/src/gnats/contrib/gnatsweb/gnatsweb-site-sente.pl
 
 TAGS: $(INSTALL_CGI)
 	etags $(INSTALL_CGI)
 
-install-snapshot: TAGS no-debug-statements test
+# i - install here
+i: TAGS no-debug-statements test
 	# save old tag so we know what last worked
-	cvs rcs -Npreviously_installed_at_sente:installed_at_sente .
-	$(MAKE) install CGI_DIR=..
+	#cvs rcs -Npreviously_installed_at_sente:installed_at_sente .
+	$(MAKE) install CGI_DIR=/home/httpd/cgi-bin \
+		INSTALL_LOCAL=sente-reports.html
 	# create new tag so we know what's installed locally
 	cvs tag -F installed_at_sente
 
-install-tarball: TAGS tarball
-	zcat gnatsweb-$(VERSION).tar.gz | (cd ..; tar xvf -)
-
-link:
-	rm -f gnatsweb-site.pl
-	ln -s gnatsweb-site-sente.pl gnatsweb-site.pl
-
 .PHONY: t
 t:
-	$(MAKE) test USERNAME=$(LOGNAME) DATABASE=test
+	$(MAKE) test USERNAME=$(LOGNAME) PASSWORD=$(LOGNAME) DATABASE=main

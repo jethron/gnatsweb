@@ -3,7 +3,7 @@
 # gnats-test.pl -
 #      Test code for gnats-lib.pl
 #
-# $Id: test.pl,v 1.1.1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: test.pl,v 1.1.1.1.2.1 2001/07/01 17:27:06 yngves Exp $
 
 #-----------------------------------------------------------------------------
 # test harness setup
@@ -90,13 +90,13 @@ map { $_ = (split/\|/, $_)[0] } @query_results;
 @query_results = sort { $a <=> $b } @query_results;
 
 # trim it to 50 PR's max
-if ($ENV{'LOGNAME'} ne 'kenstir') {
+#if ($ENV{'LOGNAME'} ne 'kenstir') {
     splice(@query_results, 49);
-} else {
-    # kenstir-special test.
-    #splice(@query_results, 49);
-    #@query_results = (42,43,44);
-}
+#} else {
+#    # kenstir-special test.
+#    #splice(@query_results, 49);
+#    #@query_results = (42,43,44);
+#}
 
 foreach my $mypr (@query_results) {
     $test = "parsepr/unparsepr $mypr";
@@ -118,7 +118,9 @@ foreach my $mypr (@query_results) {
         print NEW $reconstructed_pr;
         close(NEW) || die;
 
-        my $cmd = "diff -u $origfile $newfile";
+        # 12/18/99: Not everyone has gnu diff; don't use -u by default.
+        #my $cmd = "diff -u $origfile $newfile";
+        my $cmd = "diff $origfile $newfile";
         my $result = `$cmd`;
         if ($?) {
             print LOG "-"x50, " pr: $mypr\n$cmd\n", $result;

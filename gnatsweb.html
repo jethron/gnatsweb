@@ -5,18 +5,17 @@
 </head>
 
 <body>
-<h1>GnatsWeb User Guide</h1>
-<h3>Abstract:</h3>
-<blockquote>
-The <i>GnatsWeb</i> interface is a front-end to the <i>Gnats</i> problem
+<!-- <h1>Gnatsweb User Guide</h1> -->
+<h2>Introduction</h2>
+The <i>Gnatsweb</i> interface is a front-end to the <i>Gnats</i> problem
 tracking system used to create, view and modify <i>Gnats</i> problem
 reports (i.e. 'bugs').  It is used to track issues related to products
 that are supported (i.e. Software, Hardware, Documentation, etc...).
 Problem reports are used to notify <i>responsible</i> parties of
 problems.  When the problems are looked into, the problem reports can be
 edited and email gets sent to all interested parties.
-</blockquote>
-<h3>Sections:</h3>
+<p>
+The Gnatsweb help is divided into the following sections:
 <ul>
 <li><a href="#login">Login Page</a>
 <li><a href="#main">Main Page</a>
@@ -25,8 +24,13 @@ edited and email gets sent to all interested parties.
 <li><a href="#view">View Problem Report Page</a>
 <li><a href="#query">Query Problem Reports Page</a>
 <li><a href="#advquery">Advanced Query Page</a>
-<li><a href="#qmatches">Query Matches Page</a>
+<li><a href="#qmatches">Query Results Page</a>
 </ul>
+<p>
+For more information about Gnats, see the
+<a href="http://sourceware.cygnus.com/gnats/">Gnats home page</a>,
+and the <a href="http://sourceware.cygnus.com/gnats/gnats_toc.html">
+Gnats manual</a>.
 <hr>
 <a name="login">
 <h2>Login Page</h2>
@@ -225,7 +229,7 @@ it.  It has the same fields described in the
 </blockquote>
 </a>
 <hr>
-<a name="query">
+<a name="query"></a>
 <h2>Query Problem Reports Page</h2>
 The query problem reports page is useful for simple searches of problem
 reports.  It displays the <a href="#qmatches">Query Matches Page</a>.  The
@@ -262,13 +266,12 @@ are several selections that can be done:
     on the web browser machine so the next time a query is requested, the
     fields from before are already selected.
 <dt><b>Submit query</b> (button)
-<dd>This submits the query and the <a href="#qmatches">Query Match Page</a>
+<dd>This submits the query and the <a href="#qmatches">Query Results Page</a>
     is displayed.
 </dl>
 </blockquote>
-</a>
 <hr>
-<a name="#advquery">
+<a name="advquery"></a>
 <h2>Advanced Query Problem Reports Page</h2>
 The advanced query problem reports page is not for the faint at heart.  This
 is a very complicated form and has many features.  There are three buttons and
@@ -345,8 +348,8 @@ columns in the <a href="#qmatches">Query Matches Page</a>.
 
 </a>
 <hr>
-<a name="#qmatches">
-<h2>Query Matches Page</h2>
+<a name="qmatches"></a>
+<h2>Query Results Page</h2>
 The problem report table displayed has the problem report numbers as links to
 the <a href="#view">View Problem Report Page</a> when they are clicked on.
 Also, the some titles of the columns are links to redisplay the page sorted by
@@ -357,6 +360,5 @@ selection.  This can then be selected from the
 <a href="#query">Query Problem Reports Page</a> or the
 <a href="#advquery">Advanced Query Problem Reports Page</a> without having to
 make all the selections again.
-</a>
 </body>
 </html>

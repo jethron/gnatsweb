@@ -2,10 +2,11 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site-sente.pl,v 1.1.1.1 2001/07/01 17:10:57 yngves Exp $
+# $Id: gnatsweb-site-sente.pl,v 1.1.1.1.2.1 2001/07/01 17:27:06 yngves Exp $
 
 # Gnats host.
 $site_gnats_host = 'gnats.senteinc.com';
+$site_gnats_port = 1529;
 
 # Name you want in the page banner.
 $site_banner_text = 'Sente gnatsweb';
@@ -47,14 +48,43 @@ sub site_callback {
     if ($reason eq 'main_page_top_buttons')
     {
         # Add buttons to the top of the main page.
+        # A support issue is different from a regular PR in that the
+        # responsible person is the submitter and the class is 'support'.
+        # See also PR 1309.
         my $form = one_line_form('Open Support Issue:',
-                             submit('cmd', 'create'),
-                             hidden('Class', 'support'),
-                             hidden('Submitter-Id', 'sente'));
+                                 one_line_submit('cmd', 'support call'),
+                                 hidden('Class', 'support'),
+                                 hidden('Responsible', $ENV{'REMOTE_USER'}),
+                                 hidden('Submitter-Id', 'sente'));
         return $form;
     }
-    #elsif ($reason eq 'main_page_bottom_buttons')
-    #{}
+    elsif ($reason eq 'main_page_bottom_buttons')
+    {
+        # Add report buttons to the bottom of the main page.
+        my $form = one_line_form('Reports and Charts:',
+                                 one_line_submit('cmd', 'reports'));
+        return $form;
+    }
+    elsif ($reason eq 'cmd')
+    {
+        # Handle site-specific values for 'cmd' param.
+        my $cmd = shift(@args);
+        if ($cmd eq 'reports') {
+            my $page = 'Reports and Charts';
+            print $q->header();
+            page_start_html($page);
+            page_heading("Sente $page", $page);
+            send_html('sente-reports.html');
+            page_footer($page);
+            page_end_html($page);
+            return 1;
+        }
+        elsif ($cmd eq 'support call') {
+            initialize();
+            sendpr();
+            return 1;
+        }
+    }
     elsif ($reason eq 'get_default_value')
     {
         my $default_what = shift(@args);
@@ -79,6 +109,10 @@ sub site_callback {
     {
         # Include changes to the Fix field in the Audit-Trail.
         $fieldnames{'Fix'} |= $AUDITINCLUDE;
+        # Allow assigning user upon PR submission.  See also PR 1309.
+        $fieldnames{'Responsible'} &= ~$SENDEXCLUDE;
+        # Allow assigning state upon PR submission.  See also PR 1308.
+        $fieldnames{'State'} &= ~$SENDEXCLUDE;
     }
     elsif ($reason eq 'page_footer')
     {
@@ -113,6 +147,42 @@ sub site_callback {
     undef;
 }
 
+# sente_one_click_edit_form -
+#
+#     Helper function to sente_view_postlude
+#
+sub sente_one_click_edit_form
+{
+    my($short_desc, $button_name, $reason, @form_elems) = @_;
+    my $disclaimer = "[standard one-click response]\n";
+
+    # This bit of HTML is common to all one-click edit actions.
+    my $html = '<tr align=left valign=top><td>'
+        . $q->start_form()
+        . $q->hidden(-name=>'Editor', -value=>$db_prefs{'user'}, -override=>1)
+        . $q->hidden(-name=>'Last-Modified',
+                     -value=>$fields{'Last-Modified'},
+                     -override=>1)
+        . $q->hidden(-name=>'pr', -value=>$pr, -override=>1)
+        . $q->hidden(-name=>'cmd',
+                     -value=>'submit edit',
+                     -override=>1);
+
+    # Add the button and the other form elements.
+    $html .= $q->submit(-name=>'unused', -value=>$button_name)
+        . "@form_elems";
+
+    $html .= $q->end_form()
+        . '</td>'
+        . '<td>&nbsp;&nbsp;&nbsp;</td>'
+        . "<td><strong>$short_desc</strong></td>"
+        . '<td>&nbsp;&nbsp;&nbsp;</td>'
+        . "<td><pre><small>$disclaimer$reason</small></pre></td>"
+        . '</tr>';
+
+    $html;
+}
+
 # sente_view_postlude -
 #
 #     Print forms which perform one-click actions.
@@ -124,53 +194,26 @@ sub sente_view_postlude
 
     # Canned reasons to submit as "-Why" fields during one-click actions.
     my(%reason) =
-        ('mine',     "[This is a standard response.]\n" .
-                     "This issue is mine.",
-         'analyzed', "[This is a standard response.]\n" .
-                     "I understand the problem.",
-         );
+        ('mine' =>     "This issue is mine.",
+         'analyzed' => "I understand the problem.");
 
-    # This bit of HTML is common to all one-click actions.
-    my $common_html = $q->start_form();
-    $common_html .= $q->hidden(-name=>'Editor', -value=>$user, -override=>1);
-    $common_html .= $q->hidden(-name=>'Last-Modified',
-                               -value=>$fields{'Last-Modified'},
-                               -override=>1);
-    $common_html .= $q->hidden(-name=>'pr', -value=>$pr, -override=>1);
-    $common_html .= $q->hidden(-name=>'cmd',
-                               -value=>'submit edit',
-                               -override=>1);
-
-    my $html = "<table cellpadding=0 cellspacing=0 border=0>\n";
-    $html .= '<tr align=left valign=top><td>'
-        . $common_html
-        . $q->hidden(-name=>'Responsible', -value=>$user, -override=>1)
-        . $q->hidden(-name=>'Responsible-Why',
-                     -value=>$reason{'mine'},
-                     -override=>1)
-        . $q->submit(-name=>'unused', -value=>'mine')
-        . $q->end_form()
-        . '</td>'
-        . '<td>&nbsp;'
-        . '<td><strong>Responsible = me</strong></td>'
-        . '<td>&nbsp;'
-        . "<td><pre><small>$reason{'mine'}</small></pre></td>"
-        . '</tr>';
-    $html .= '<tr align=left valign=top><td>'
-        . $common_html
-        . $q->hidden(-name=>'State', -value=>'analyzed', -override=>1)
-        . $q->hidden(-name=>'State-Why',
-                     -value=>$reason{'analyzed'},
-                     -override=>1)
-        . $q->submit(-name=>'unused', -value=>'analyzed')
-        . $q->end_form()
-        . '</td>'
-        . '<td>&nbsp;'
-        . '<td><strong>State = analyzed</strong></td>'
-        . '<td>&nbsp;'
-        . "<td><pre><small>$reason{'analyzed'}</small></pre></td>"
-        . '</tr>';
+    my $html = "<table cellspacing=0 cellpadding=0 border=0>\n";
+    $html .= sente_one_click_edit_form('Responsible = me',
+                                       'mine',
+                                       $reason{'mine'},
+         $q->hidden(-name=>'Responsible',
+                    -value=>$db_prefs{'user'}, -override=>1),
+         $q->hidden(-name=>'Responsible-Why',
+                    -value=>$reason{'mine'}, -override=>1));
+    $html .= sente_one_click_edit_form('State = analyzed',
+                                       'analyzed',
+                                       $reason{'analyzed'},
+         $q->hidden(-name=>'State', -value=>'analyzed', -override=>1),
+         $q->hidden(-name=>'State-Why',
+                    -value=>$reason{'analyzed'}, -override=>1));
     $html .= '</table>';
     #warn "---html---\n$html\n---\n";
     $html;
 }
+
+1;

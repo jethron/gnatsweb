@@ -1,4 +1,111 @@
 
+==========  gnatsweb 2.7 beta ===================================
+
+2000-01-15  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Bug fix: Gnatsweb will no longer allow you to store a query if
+	this would result in more than 20 cookies.  Otherwise random
+	cookies get dropped and things start acting weird.  20 is a
+	magical number as defined in
+	http://home.netscape.com/newsref/std/cookie_spec.html.
+
+	* Enhancement: Added a 'View for bookmarking' link, which reloads
+	the same query so that you can bookmark it in your browser.
+
+2000-01-14  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Bug fix: Modifying the CC list (X-GNATS-Notify header) was not
+	working if X-GNATS-Notify existed but was empty.
+
+2000-01-13  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Enhancement: Main page has been shrunk vertically so that all
+	buttons fit on one page.
+
+2000-01-12  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Enhancement: If there's a query name, show it on the Query
+	Results page.
+
+2000-01-11  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Enhancement: Allow sorting of query results by Arrival-Date,
+	Last-Modified, and Closed-Date.
+
+2000-01-09  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Usability enhancement: If a PR edit succeeds, you are returned
+	(refreshed) to the page you were looking at before you edited the
+	PR.  It behaves similarly for viewing a PR.  So, if you query,
+	then view, then edit, after submitting the edit you will see
+	"edit succeeded" briefly, then your query will be reexecuted.
+
+	* Experiment: Use CGI::Pretty instead of CGI so that output HTML
+	is more readable.  As if you care.  Nah..that screws up the
+	user/access/date heading.
+
+	* Experiment: Use <table cols=N> to see whether cols= speeds up
+	large table displays.  The cols= is a Netscape extension.
+	Nah...didn't make any difference.
+
+	* New feature: Now the site_callback can 
+	- add buttons to the bottom of the main page
+	  (args: 'main_page_bottom_buttons)
+	- handle new commands (param 'cmd') added by those buttons
+	  (args: 'cmd', $cmd)
+
+2000-01-08  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Bug fix: If you don't have MIME::Base64 and you don't want to
+	use file attachments, you should no longer get the annoying errors
+	in the error_log.
+
+	* New feature: The more comprehensive help text that Matt wrote is
+	now available via the Help button.
+
+	* New feature: New module chart.pm thanks to the generous
+	contributions of Mike Sutton <suttonm@saic.com>.
+	
+2000-01-05  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Reorganization: The code which talks to gnatsd is separated out
+	into a new module called gnats.pm.  This module will make it
+	easier for people to write small scripts to perform
+	special-purpose queries.  I intend to use it to implement a few
+	graphs.
+
+1999-12-24  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* New feature: If you enable setting the Responsible person on the
+	Create Problem Report page (by turning off the $SENDEXCLUDE flag),
+	then the default value of Responsible is '<default>' which gets
+	removed when the PR is sent.
+
+1999-12-18  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Bug fix: Don't use 'diff -u' during 'make test'; not everyone
+	has gnu diff.
+
+	* New features: Now the site_callback can
+	- filter the available list of databases
+	  (args: 'list_databases')
+	- supply the list of valid values for an enum field
+	  (args: 'edit_pr', category, fieldname)
+	- provide a site-specific PR sort routine
+	  (args: 'sort_query', 'custom', 'checking_if_custom_sort_exists')
+	  (args: 'sort_query', sort_name, @pr_array)
+	Patch by Robert Lupton the Good <rhl@astro.princeton.edu>.
+
+	* New feature: Query results now prints the date at the top of the
+	page.
+	Patch by Robert Lupton the Good <rhl@astro.princeton.edu>.
+
+1999-12-03  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
+
+	* Bug fix: $GNATS_ADDR should not have been copied on email sent
+	after an edit.  Now $GNATS_ADDR is only copied on email sent using
+	the "send email" link.
+
 ==========  gnatsweb 2.6 released ===================================
 
 1999-11-30  Kenneth H. Cox  <kenstir@abraham.senteinc.com>
