@@ -1,3 +1,7 @@
+2001-09-24  Franz Sirl  <Franz.Sirl-kernel@lauterbach.com>
+	
+	* gnatsweb.pl: Spaces in HREFs must be encoded.
+
 ==========  gnatsweb 2.9.0 released ====================================
 
 2001-09-10  Yngve Svendsen  <yngve.svendsen@clustra.com>
