@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.109 2002/10/12 13:51:07 yngves Exp $
+# $Id: gnatsweb.pl,v 1.110 2002/10/14 23:02:31 yngves Exp $
 #
 
 use strict;
@@ -236,7 +236,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.3';
-my $REVISION = (split(/ /, '$Revision: 1.109 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.110 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -4111,9 +4111,9 @@ sub main
   init_prefs();
 
   if(!$global_prefs{'database'}
-        || !$db_prefs{'user'} || !$db_prefs{'password'})
+        || !$db_prefs{'user'})
   {
-    # We don't have username/password/database; give login page then
+    # We don't have username/database; give login page then
     # redirect to the url they really want (self_url).
     print_header();
     login_page($q->self_url());

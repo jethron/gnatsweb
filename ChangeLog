@@ -1,3 +1,9 @@
+2002-10-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (main): Allow passwordless logins in order to
+	  support revised authentication mechanism in latest revision of
+	  GNATS 4.  Change due to Pankaj K. Garg.
+
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (submitnewpr): Check PR text before submitting new
