@@ -1,3 +1,12 @@
+2001-10-30  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (get_mailto_link): Remove special handling of
+	  Internet Explorer browser -- not all MSIE users use Outlook.
+	  Furthermore, newer versions of Outlook do not need the special
+	  quoting.
+	- (get_mailto_link): Put Synopsis, as well as category and PR
+	  number in the Subject field of the mailto link.
+
 ==========  Gnatsweb 2.9.2 released ====================================
 
 2001-10-23  Yngve Svendsen  <yngve.svendsen@clustra.com>

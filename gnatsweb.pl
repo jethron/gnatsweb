@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.21 2001/10/23 11:16:16 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.22 2001/10/30 12:39:07 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -112,8 +112,8 @@ use gnats qw/client_init client_exit client_cmd/;
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.9.2';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.21 $ '))[1];
+$VERSION = '2.9.3-dev';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.22 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -795,19 +795,8 @@ sub get_mailto_link
 {
   my($pr,%fields) = @_;
   my $mailto  = $q->escape(scalar(interested_parties($pr, 1, %fields)));
-  my $subject = $q->escape("Re: $fields{'Category'}/$pr");
+  my $subject = $q->escape("Re: $fields{'Category'}/$pr: $fields{'Synopsis'}");
   my $body    = $q->escape(get_viewpr_url($pr));
-
-  # MSIE users fork Outlook and Outlook Express,
-  # they need semicolons and the &'s used to view-pr need more quoting
-  if ($ENV{'HTTP_USER_AGENT'} =~ /MSIE/)
-  {
-    my $ecomma     = $q->escape(",");
-    my $esemicolon = $q->escape(";");
-    my $ampsand    = $q->escape("&");
-    $mailto =~ s/$ecomma/$esemicolon/g ;
-    $body =~ s/$ampsand/%2526/g ;
-  }
 
   return "<a href=\"mailto:$mailto?Subject=$subject&Body=$body\">"
         . "send email to interested parties</a>\n";
