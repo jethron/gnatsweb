@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.47 2001/09/08 20:13:33 yngves Exp $
+# $Id: gnatsweb.pl,v 1.48 2001/09/08 23:54:16 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 my $VERSION = '3.98';
-my $REVISION = (split(/ /, '$Revision: 1.47 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.48 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -564,8 +564,12 @@ sub init_fieldinfo
 sub client_init
 {
   my($iaddr, $paddr, $proto, $line, $length);
-
-  $iaddr = inet_aton($site_gnats_host);
+  if(!($iaddr = inet_aton($site_gnats_host)))
+  {
+    error_page("Unknown GNATS host '$site_gnats_host'",
+               "Check your Gnatsweb configuration.");
+    exit();
+  }
   $paddr = sockaddr_in($site_gnats_port, $iaddr);
 
   $proto = getprotobyname('tcp');

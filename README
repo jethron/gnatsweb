@@ -1,39 +1,27 @@
 
-                   Gnatsweb - web front-end to gnats
+                  Gnatsweb - web interface to GNATS
 
-                            Matt Gerassimoff
-                              Kenneth Cox
+                            Dirk Bergstrom
+                             Kenneth Cox
+                           Matt Gerassimoff
+                            Yngve Svendsen
 
 
 What is Gnatsweb?
 =================
 
-    Gnatsweb is a web front-end to gnats, the GNU Problem Report
-    Management System.  It is a CGI script which runs on your web server.
-
-
-How does Gnatsweb differ from...
-================================
-
-    * wwwgnats?  Gnatsweb was inspired by wwwgnats.  Gnatsweb uses
-      gnatsd, so your web server and gnats server don't have to be on
-      the same machine or have access to your network.  Gnatsweb has
-      better queries, and you can store them.
-
-    * CERN-wwwgnats?  Gnatsweb does not reqiure any patches to gnats.
-      Gnatsweb is simple to install.
-
-    * juniper-web-reports?  I don't really know.  Gnatsweb talks to
-      gnatsd directly, it doesn't use nquery-pr.
+    Gnatsweb is a web interface to GNATS, the GNU Problem Report
+    Management System.  It is a Perl CGI script which runs on your web
+    server.
 
 
 System Requirements
 ===================
 
-    Gnatsweb requires that you have the following:
+    Gnatsweb 4 requires that you have the following:
 
     * The 'gnatsd' network daemon installed and configured, version
-      3.108 or greater.
+      4.0 or greater.
 
     * Write access to a CGI-enabled directory on your web server.
 
@@ -45,11 +33,13 @@ System Requirements
 Where do I get it?
 ==================
 
-    ftp://ftp.senteinc.com/gnatsweb/
+    ftp://ftp.gnu.org/pub/gnu/gnatsweb/
 
     It's also available in the contrib/gnatsweb directory of the
-    gnats distribution.
+    GNATS distribution.
 
+    Note that versions of Gnatsweb numbered 2.x only work with 3.x
+    versions of GNATS.
 
 How do I install it?
 ====================
@@ -60,8 +50,9 @@ How do I install it?
 Who wrote it?
 =============
 
-    Gnatsweb was written by Matt Gerassimoff <mg@digalogsys.com> and
-    Kenneth H. Cox <kenstir@senteinc.com>.
+    Gnatsweb was originally written by Matt Gerassimoff and Kenneth
+    H. Cox.  It is currently being maintained by Yngve Svendsen
+    <yngve.svendsen@clustra.com>.
 
     Grateful acknowledgement is given to the authors of wwwgnats, a
     precursor to gnatsweb in spirit if not in code base:

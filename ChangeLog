@@ -1,3 +1,13 @@
+2001-09-09  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (client_init): Trap attempts to use a nonexisting
+	$site_gnats_host.
+
+	* README, TODO: Update for Gnatsweb 4.
+	- INSTALL: Largely rewritten for Gnatsweb 4
+	- gnatsweb-site.pl: Minimal local configuration file.
+	- Makefile: Install gnatsweb-site.pl, not gnatsweb-site-sente.pl
+
 2001-09-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (page_start_html): Reenable the button bar on the

@@ -3,8 +3,7 @@ Things that would be nice to do...
 ser     Implement fixed reports ala wwwgnats/CERN wwwgnats
 
 ser     Are large tables too slow?
-        Break into 100 row tables ala wwwgnats,
-        or give netscape a hint with <table cols=XXX> ?
+        Break into 100 row tables ala wwwgnats.
 
 non     Automatically figure out if gnatsd is "release based":
         > On Mon, 17 May 1999, Rick Macdonald wrote:
@@ -35,10 +34,6 @@ non     Some new PR field values should be sticky via cookie, e.g.
         Category, Release.
         Workaround easy: use Back button between sending reports.
 
-non     Support gnats-3.106 and 3.107
-        read gnats vers from gnatsd response
-        handle unlocking diffs in &submitedit
-
 non     o  The notify list in the Create form is too restrictive. It
         only allows
         simple addresses "aaa@bbb.ccc" separated with commas and no spaces.
@@ -48,14 +43,5 @@ non     o  The notify list in the Create form is too restrictive. It
         Rick Macdonald <rickm@vsl.com>, "Kenneth H. Cox"
         <kenstir@senteinc.com>
 
-non     o  The "Reporter's email" seems too restrictive. It insists on
-           aaa@bbb.ccc but on a local site, just the userid "aaa" should be
-           acceptable.
-
 non     o  Since the form is quite long, it should have a second set of
            Submit/Reset buttons at the top.
-
-# local variables:
-# mode:auto-fill
-# fill-prefix:"        "
-# end:

@@ -1,11 +1,11 @@
 # Makefile for gnatsweb
 #
-# $Id: Makefile,v 1.3 2001/09/02 17:05:31 yngves Exp $
+# $Id: Makefile,v 1.4 2001/09/08 23:54:16 yngves Exp $
 
 INSTALL_CGI =	gnatsweb.pl \
-		gnatsweb-site-sente.pl
+		gnatsweb-site.pl
 OTHER_FILES =	ChangeLog INSTALL Makefile README TODO \
-		test.pl gnatsweb.html
+		test.pl gnatsweb.html gnatsweb-site-sente.pl
 INSTALL_ALL =	$(INSTALL_CGI) $(OTHER_FILES)
 PERL =		perl
 
