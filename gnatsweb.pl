@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox
 #
-# $Id: gnatsweb.pl,v 1.1.1.1.2.28 2001/11/20 22:15:35 yngves Exp $
+# $Id: gnatsweb.pl,v 1.1.1.1.2.29 2001/11/21 12:12:44 yngves Exp $
 #
 
 #-----------------------------------------------------------------------------
@@ -107,13 +107,14 @@ use CGI::Carp qw/fatalsToBrowser/;
 # 9/19/99 kenstir: CGI.pm-2.55's file upload is broken.
 use CGI 2.56 qw(-oldstyle_urls :all);
 use gnats qw/client_init client_exit client_cmd/;
+use Text::Tabs;
 
 # Debugging fresh code.
 #$gnats::DEBUG_LEVEL = 2;
 
 # Version number + RCS revision number
-$VERSION = '2.9.3-dev';
-$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.28 $ '))[1];
+$VERSION = '2.9.3';
+$REVISION = (split(/ /, '$Revision: 1.1.1.1.2.29 $ '))[1];
 
 # width of text fields
 $textwidth = 60;
@@ -901,8 +902,11 @@ sub view
     if ($fieldnames{$_} & $MULTILINE)
     {
       $valign = 'valign=top';
+      $val = expand($val);
       $val =~ s/$/<br>/gm;
       $val =~ s/<br>$//; # previous substitution added one too many <br>'s
+      $val =~ s/  /&nbsp; /g;
+      $val =~ s/&nbsp;  /&nbsp; &nbsp;/g;
       $val = mark_urls($val);
     }
     print "<tr><td $valign nowrap><b>$_:</b></td>\n<td>",
