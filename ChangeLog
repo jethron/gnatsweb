@@ -1,3 +1,8 @@
+2001-10-08  Yngve Svendsen  <yngves@gnu.org>
+
+	* gnatsweb.html: Document the Display Current Date checkbox in the
+	query pages.
+
 2001-10-08  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* gnatsweb.pl (query_page, advanced_query_page): Add checkbox
