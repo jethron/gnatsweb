@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.70 2001/10/17 21:28:17 yngves Exp $
+# $Id: gnatsweb.pl,v 1.71 2001/10/20 09:23:25 yngves Exp $
 #
 
 use strict;
@@ -222,7 +222,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99.2';
-my $REVISION = (split(/ /, '$Revision: 1.70 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.71 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1236,7 +1236,7 @@ sub get_editpr_url
 #
 sub get_viewpr_url
 {
-  my $viewcmd = $include_audit_trail ? 'view audit-trail' : 'view';
+  my $viewcmd = $include_audit_trail ? 'view%20audit-trail' : 'view';
   return get_pr_url($viewcmd, @_);
 }
 

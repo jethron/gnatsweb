@@ -1,3 +1,8 @@
+2001-10-20  Yngve Svendsen  <yngve.svendsen@clustra.com>
+
+	* gnatsweb.pl (get_viewpr_url): Properly escape the 'view
+	  audit-trail' command.
+
 ==========  Gnatsweb 4.0 beta 2 released ===============================
 
 2001-10-17  Yngve Svendsen  <yngve.svendsen@clustra.com>
