@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.17 2001/07/16 00:15:59 yngves Exp $
+# $Id: gnatsweb.pl,v 1.18 2001/07/16 13:56:56 yngves Exp $
 #
 use strict;
 
@@ -174,7 +174,7 @@ use IO::Handle;
  
 # Version number + RCS revision number
 my $VERSION = '3.96';
-my $REVISION = (split(/ /, '$Revision: 1.17 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.18 $ '))[1];
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
 my $SENDINCLUDE  = 1;   # whether the send command should include the field
@@ -436,7 +436,7 @@ sub print_stacktrace {
 sub popup_or_scrolling_menu
 {
   my $size=$_[3];
-  if ($size == "")
+  if (defined $size)
   {
     $size = $scrolling_menu_default_size;
    }
@@ -1474,24 +1474,10 @@ sub submitedit
   my $debug = 0;
   my $lock_end_reached;
 
-  # Local sub to report errors while editing.
-  # This allows us to postpone calling print_header().
-  my $err_sub = sub {
-    my($err_heading, $err_text) = @_;
-    print_header();
-    page_start_html($page);
-    page_heading($page, 'Error');
-    print "<h3>$err_heading</h3>";
-    print "<p>$err_text</p>" if $err_text;
-    page_footer($page);
-    page_end_html($page);
-    return;
-  };
-
   my($pr) = $q->param('pr');
   if(!$pr)
   {
-    &$err_sub("You must specify a problem report number");
+    error_page("You must specify a problem report number");
     return;
   }
 
@@ -1539,7 +1525,7 @@ sub submitedit
 
     if($fields{$LAST_MODIFIED_FIELD} ne $oldfields{$LAST_MODIFIED_FIELD})
     {
-      &$err_sub("Sorry, PR $pr has been modified since you started editing it.",
+      error_page("Sorry, PR $pr has been modified since you started editing it.",
                 "Please return to the edit form, press the Reload button, " .
                 "then make your edits again.\n" .
                 "<pre>Last-Modified was    '$fields{$LAST_MODIFIED_FIELD}'\n" .
@@ -1551,7 +1537,7 @@ sub submitedit
     {
 # dtb this appears to make it impossible to edit a PR with a blank
 # Responsible field.  this might not be the right thing to do...
-      &$err_sub("Responsible party is '$fields{$RESPONSIBLE_FIELD}', user is '$db_prefs{'user'}'");
+      error_page("Responsible party is '$fields{$RESPONSIBLE_FIELD}', user is '$db_prefs{'user'}'");
       last LOCKED;
     }
 
@@ -1582,7 +1568,7 @@ sub submitedit
       {
         if($fields{$fieldname."-Changed-Why"} =~ /^\s*$/)
         {
-          &$err_sub("Field '$fieldname' must have a reason for change",
+          error_page("Field '$fieldname' must have a reason for change",
                     "Please press the 'Back' button of you browser, correct the problem and resubmit.");
           last LOCKED;
         }
@@ -2551,6 +2537,19 @@ sub send_html
   print $html;
 }
 
+sub error_page
+{
+  my($err_heading, $err_text) = @_;
+  my $page = 'Error';
+  print_header();
+  page_start_html($page);
+  page_heading($page, 'Error');
+  print $q->h3($err_heading);
+  print $q->p($err_text) if $err_text;
+  page_footer($page);
+  page_end_html($page);
+}
+
 sub help_page
 {
   my $html_file = $help_page_path;
@@ -2860,10 +2859,10 @@ sub page_heading
     $rightcol = '&nbsp;';
   }
 
-  print $q->table({-width=>'100%'}, $q->Tr($q->td({-nowrap}, $q->h1({-style=>'font-weight: normal'}, $leftcol)),
+  print $q->table({-width=>'100%'}, $q->Tr($q->td({-nowrap=>'1'}, $q->h1({-style=>'font-weight: normal'}, $leftcol)),
                          # this column serves as empty expandable filler
                          $q->td({-width=>'100%'}, '&nbsp;'),
-                         $q->td({-nowrap}, $rightcol)));
+                         $q->td({-nowrap=>'1'}, $rightcol)));
 }
 
 # page_footer -

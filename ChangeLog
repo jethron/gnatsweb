@@ -1,5 +1,16 @@
 2001-07-16  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (page_heading): Use -nowrap=>'1' instead of plain
+	  nowrap to avoid silly CGI.pm messages in the error_log.
+
+	* gnatsweb.pl (error_page): New subroutine which replaces the
+	local err_sub routine used in submitedit. We want all error
+	reporting to be done through this subroutine, since it gives us
+	a consistent look.
+
+	* gnatsweb.pl (popup_or_scrolling_menu): Check if $string is
+	defined by using 'if defined' instead of a numeric comparison.
+
 	* gnatsweb.pl (advanced_query_page): Add a line below 'Closed
 	After' and 'Closed Before' reminding users to uncheck 'Ignore
 	Closed'. Added a little bit of vertical	space between tables.
