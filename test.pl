@@ -3,7 +3,7 @@
 # gnats-test.pl -
 #      Test code for gnats-lib.pl
 #
-# $Id: test.pl,v 1.2 2001/07/01 21:11:27 yngves Exp $
+# $Id: test.pl,v 1.3 2001/07/15 20:08:49 yngves Exp $
 
 #-----------------------------------------------------------------------------
 # test harness setup
@@ -118,7 +118,7 @@ foreach my $mypr (@query_results) {
         print NEW $reconstructed_pr;
         close(NEW) || die;
 
-        my $cmd = "diff -u $origfile $newfile";
+        my $cmd = "diff $origfile $newfile";
         my $result = `$cmd`;
         if ($?) {
             print LOG "-"x50, " pr: $mypr\n$cmd\n", $result;

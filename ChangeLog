@@ -1,5 +1,8 @@
 2001-07-15  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* test.pl: Don't use 'diff -u' during 'make test'; not everyone
+	  has GNU diff. Ported from 2.7beta.
+
         * gnatsweb.pl (decode_attachment): Fix a problem where attachments
 	  containing a double newline in the body would be truncated
 	  during decoding. Fix due to Omar Rashad.
