@@ -1,3 +1,7 @@
+2001-10-15  Yngve Svendsen  <yngves@gnu.org>
+
+	* CUSTOMIZE.vars: Document the $include_audit_trail variable.
+
 2001-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
 	* Makefile: Silence the test target a bit.
