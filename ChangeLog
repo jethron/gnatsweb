@@ -1,5 +1,8 @@
 2002-10-12  Yngve Svendsen  <yngve.svendsen@clustra.com>
 
+	* gnatsweb.pl (submitnewpr): Remove extra newline after PR text.
+	  Patch due to Lars Henriksen.
+
 	* gnatsweb.pl (server_reply, read_server, client_cmd): Print
 	  proper headers when needed.  Patch by Robert Lupton the Good.
 
