@@ -5,7 +5,7 @@
 # Copyright 1998-1999 - Matt Gerassimoff
 # and Ken Cox <kenstir@senteinc.com>
 #
-# $Id: gnatsweb.pl,v 1.56 2001/09/12 11:43:50 yngves Exp $
+# $Id: gnatsweb.pl,v 1.57 2001/09/12 11:47:56 yngves Exp $
 #
 use strict;
 
@@ -198,7 +198,7 @@ use IO::Handle;
 
 # Version number + RCS revision number
 $VERSION = '3.99';
-my $REVISION = (split(/ /, '$Revision: 1.56 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.57 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1645,7 +1645,7 @@ sub submitedit
     # params are separated by semicolons...
     $return_url =~ s/\;/&/g;
 
-    my $refresh = 5;
+    my $refresh = 2;
     print_header(-Refresh => "$refresh; URL=$return_url");
     print "<HTML><HEAD><TITLE>$page</TITLE>"
           , "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"$refresh; URL=$return_url\"></HEAD>";
