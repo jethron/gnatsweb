@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.122 2003/04/29 21:03:21 yngves Exp $
+# $Id: gnatsweb.pl,v 1.123 2003/04/29 21:24:37 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '3.99.4';
-my $REVISION = (split(/ /, '$Revision: 1.122 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.123 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2710,7 +2710,7 @@ sub submit_stored_query
     # 9/10/99 kenstir: Must use full (not relative) URL in redirect.
     # Patch by Elgin Lee <ehl@terisa.com>.
     my $query_url = $q->url() . '?cmd=' . $q->escape('submit query')
-          . '&' . $query_string;
+          . ';' . $query_string;
     if ($debug)
     {
       print_header(),

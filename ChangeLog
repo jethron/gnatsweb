@@ -1,5 +1,9 @@
 2003-04-29  Yngve Svendsen  <yngve.svendsen@sun.com>
 
+	* gnatsweb.pl (submit_stored_query): Separate "submit query"
+	command and query string with ';', not '&'. Fixes PR 469.  Fix
+	thanks to Alexey Roytman.
+
 	* gnatsweb.pl (fix_multiline_val): Prevent whitespace-only values
 	from being entered in multiline fields.
 
