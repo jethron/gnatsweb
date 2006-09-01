@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.128 2006/09/01 21:44:19 yngves Exp $
+# $Id: gnatsweb.pl,v 1.129 2006/09/01 23:00:09 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.128 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.129 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1240,6 +1240,9 @@ sub submitnewpr
   # Handle the attached_file, if any.
   add_encoded_attachment_to_pr(\%fields, encode_attachment('attached_file'));
 
+  # Ensure that the pseudo-fields are initialized to avoid perl warnings.
+  $fields{'X-GNATS-Notify'} ||= '';
+
   # Compose the PR.
   my $text = unparsepr('send', %fields);
   $text = <<EOT . $text;
@@ -1319,7 +1322,8 @@ in $refresh seconds...</p>";
 sub get_pr_url
 {
   my($cmd, $pr, $include_return_url) = @_;
-  my $url = $q->url() . "?cmd=$cmd&database=$global_prefs{'database'}";
+  my $url = $q->url() || '';
+  $url .= "?cmd=$cmd&database=$global_prefs{'database'}";
   $url .= "&pr=$pr" if $pr;
   $url .= "&return_url=" . $q->escape($q->self_url())
         if $include_return_url;
@@ -2153,10 +2157,15 @@ sub advanced_query_page
 # if it's not a full address, $site_mail_domain is appended first
 sub make_mailto {
     my $string = shift;
-    if ($string !~ /@/) {
-	$string = qq*<a href="mailto:${string}${site_mail_domain}">$string</a>*;
+    my $addr = exists($responsible_address{$string}) ?
+		  $responsible_address{$string} : $string;
+    my $fullname = exists($responsible_fullname{$string}) ?
+		  $responsible_fullname{$string} : $string;
+	if ($addr !~ /@/)
+	{
+	  $string = qq*<a href="mailto:${addr}${site_mail_domain}">$fullname</a>*; 
     } else {
-	$string = qq*<a href="mailto:$string">$string</a>*;
+	  $string = qq*<a href="mailto:$addr">$fullname</a>*;
     }
     return $string;
 }
@@ -3595,7 +3604,7 @@ sub unparsepr
     {
       # Lines which begin with a '.' need to be escaped by another '.'
       # if we're feeding it to gnatsd.
-      $tmp = $fields{$_};
+      $tmp = $fields{$_} || '';
       $tmp =~ s/^[.]/../gm
             if ($purpose ne 'test');
       $text .= sprintf(">$_:\n%s", $tmp);

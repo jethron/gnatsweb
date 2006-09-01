@@ -1,8 +1,21 @@
+2006-09-02  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl: Fix some more potentially uninitialized
+	variables. Thanks to Allen Briggs.
+
 2006-09-01  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl (make_mail_to): Gnatsweb was ignoring the email
+	address of the person set as Responsible, as given in the
+	gnats-adm responsible file; instead assuming that the e-mail
+	address would always be gnatsusername@site_mail_domain.  We now
+	use the proper e-mail address in the mailto link, with the link
+	text now consisting of the full name of the responsible person, as
+	given in the responsible file.  Patch by Nadim Shaikli.
 
 	* gnatsweb.pl: Add ACCESS_LISTB and ditto to %LEVEL_TO_CODE. Make
 	sure Reporter's email address gets set in global_prefs on PR
-	submission. Make sure some potentially uninitialized variables get
+	submission.  Make sure some potentially uninitialized variables get
 	initialized properly. Patches due to unknown submitter on
 	Savannah.
 
