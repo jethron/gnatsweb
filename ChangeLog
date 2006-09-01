@@ -1,7 +1,15 @@
+2006-09-01  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl: Add ACCESS_LISTB and ditto to %LEVEL_TO_CODE. Make
+	sure Reporter's email address gets set in global_prefs on PR
+	submission. Make sure some potentially uninitialized variables get
+	initialized properly. Patches due to unknown submitter on
+	Savannah.
+
 2004-09-10  Yngve Svendsen  <yngve.svendsen@sun.com>
 
-	* gnatsweb.pl: Rewrite body encoding exception handling for mailto links.  We now treat thos
-	
+	* gnatsweb.pl: Rewrite body encoding exception handling for mailto
+	links.
 
 	* gnatsweb.pl: Set version to 4.0-dev.  We're post 4.0 now.
 

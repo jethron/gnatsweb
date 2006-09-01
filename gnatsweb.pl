@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.127 2004/09/20 20:02:51 yngves Exp $
+# $Id: gnatsweb.pl,v 1.128 2006/09/01 21:44:19 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.127 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.128 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -280,18 +280,20 @@ my $RELEASE_FIELD = 'Release';
 #define ACCESS_UNKNOWN  0x00
 #define ACCESS_DENY     0x01
 #define ACCESS_NONE     0x02
-#define ACCESS_SUBMIT   0x03
-#define ACCESS_VIEW     0x04
-#define ACCESS_VIEWCONF 0x05
-#define ACCESS_EDIT     0x06
-#define ACCESS_ADMIN    0x07
+#define ACCESS_LISTDB   0x03
+#define ACCESS_SUBMIT   0x04
+#define ACCESS_VIEW     0x05
+#define ACCESS_VIEWCONF 0x06
+#define ACCESS_EDIT     0x07
+#define ACCESS_ADMIN    0x08
 my %LEVEL_TO_CODE = ('deny' => 1,
 		     'none' => 2,
-		     'submit' => 3,
-		     'view' => 4,
-		     'viewconf' => 5,
-		     'edit' => 6,
-		     'admin' => 7);
+		     'listdb' => 3,
+		     'submit' => 4,
+		     'view' => 5,
+		     'viewconf' => 6,
+		     'edit' => 7,
+		     'admin' => 8);
 
 
 my $CODE_GREETING = 200;
@@ -1250,6 +1252,12 @@ X-Send-Pr-Version: gnatsweb-$VERSION ($REVISION)
 X-GNATS-Notify: $fields{'X-GNATS-Notify'}
 
 EOT
+
+  # If the Reporter's email address isn't set, set it.
+  if (!defined($global_prefs{'email'}))
+  {
+	$global_prefs{'email'} = $fields{'email'};
+  }
 
   # Allow debugging
   if($debug)
@@ -3848,7 +3856,7 @@ sub cmd_login {
                                -value => 'does not matter',
                                #-path was not used for gnatsweb 2.5 cookies
                                -expires => '-1d');
-    my $url = $q->param('return_url');
+    my $url = $q->param('return_url') || '';
     # the refresh header chokes on the query-string if the
     # params are separated by semicolons...
     $url =~ s/\;/&/g;
