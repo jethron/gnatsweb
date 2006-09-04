@@ -1,3 +1,9 @@
+2006-09-04  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl (submitnewpr): On PR submission, get and display the
+	number of the new PR as a clickable link before redirection
+	occurs.  Patch thanks to Tim Buck.
+
 2006-09-02  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl: Fix some more potentially uninitialized

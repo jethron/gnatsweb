@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.129 2006/09/01 23:00:09 yngves Exp $
+# $Id: gnatsweb.pl,v 1.130 2006/09/04 12:18:39 yngves Exp $
 #
 
 use strict;
@@ -241,7 +241,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.129 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.130 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1281,7 +1281,13 @@ EOT
   client_cmd("$text.");
 
   client_cmd ("subm");
-  client_cmd("$text.");
+
+  # Get new PR number returned from gnatsd on submission
+  my $new_prnum = join(" ",client_cmd("$text.")) || '';
+  # Strip off extra space at the end
+  $new_prnum =~ s/([0-9]+).*/$1/;
+  # How about a URL pointing us to it?
+  my $new_pr_url = get_viewpr_url($new_prnum);
 
   my $return_url = $q->param('return_url') || get_script_name();
   my $refresh = 5;
@@ -1297,11 +1303,14 @@ EOT
 
   # Give feedback for success
   page_heading($page, 'Problem Report Sent');
-  print "<p>Thank you for your report.  It will take a short while for
-your report to be processed.  When it is, you will receive
-an automated message about it, containing the Problem Report
-number, and the developer who has been assigned to
-investigate the problem.</p>";
+
+  print "<p>Thank you for your report.  It has been added to our
+system as <a href=\"$new_pr_url\">Problem Report #$new_prnum</a>. It
+will take a short while for your report to be processed.  When it is,
+you will receive an automated message about it, containing the Problem
+Report number, and the person who has been assigned to investigate the
+problem.</p>";
+
   print "<p>You will be returned to <a href=\"$return_url\">your previous page</a>
 in $refresh seconds...</p>";
 
