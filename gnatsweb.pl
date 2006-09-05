@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.130 2006/09/04 12:18:39 yngves Exp $
+# $Id: gnatsweb.pl,v 1.131 2006/09/05 09:27:15 yngves Exp $
 #
 
 use strict;
@@ -39,6 +39,9 @@ $site_required_field_color $use_temp_db_prefs_cookie
 $global_cookie_expires $global_cookie_path $textwidth
 $site_allow_remote_debug $attachment_delimiter %mark_urls
 $gnats_info_top %site_pr_submission_address $VERSION);
+
+# config variables for localization.
+use vars qw($site_html_language $site_html_charset);
 
 # dynamic configuration switches, set during initial gnatsd
 # communication and general setup
@@ -96,6 +99,12 @@ my $gnatsweb_site_file = './gnatsweb-site.pl';
 # Info about your gnats host.
 $site_gnats_host = 'localhost';
 $site_gnats_port = 1529;
+
+# language and character set output by Gnatsweb.  language is added to
+# the html tag of all pages, charset is added both to the http headers
+# and the html head of each page, as recommended by w3c.
+$site_html_language = 'en-US';
+$site_html_charset = 'iso-8859-1';
 
 # is your installation of gnatsweb set up with server authentication?
 # if you want to set up a more tightly secured installation, you can
@@ -241,7 +250,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.130 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.131 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -986,7 +995,7 @@ sub download_attachment
   # in the expected way. It needs a content-disposition of "file".
   ($ENV{'HTTP_USER_AGENT'} =~ "MSIE 5.5") ? ($disp = 'file') : ($disp = 'attachment');
   # Now serve the attachment, with the appropriate headers.
-  print_header(-type => 'application/octet-stream',
+  print_generic_header(-type => 'application/octet-stream',
                -content_disposition => "$disp; filename=\"$$hash_ref{'filename'}\"");
   print $$hash_ref{'data'};
 }
@@ -3029,16 +3038,31 @@ sub cb
   $val;
 }
 
-# print_header -
-#     Print HTTP header unless it's been printed already.
+# print_generic_header -
+#    Print generic HTTP header unless it's been printed already.  No
+#    charset statement is added to the headers.  Used only directly
+#    when serving "exceptional pages" such as attachments.
 #
-sub print_header
+sub print_generic_header
 {
   # Protect against multiple calls.
   return if $print_header_done;
   $print_header_done = 1;
 
   print $q->header(@_);
+}
+
+# print_header -
+#     Print HTTP header for HTML pages.  Charset is added to the
+#     headers.  Used for regular HTML content pages.
+#
+sub print_header
+{
+  my @header_opts = @_;
+  push(@header_opts, -charset => $site_html_charset)
+	if (defined $site_html_charset);
+  
+  print_generic_header(@header_opts);
 }
 
 # page_start_html -
@@ -3076,6 +3100,14 @@ sub page_start_html
 
   # Call start_html, with -bgcolor if we need to override that.
   my @args = (-title=>"$title - $site_banner_text");
+
+  # We add charset to html head even though it is already included in
+  # the http headers.  Practice recommended by w3c.
+  push(@args, -encoding=>$site_html_charset)
+		if defined($site_html_charset);
+
+  push(@args, -lang=>$site_html_language)
+		if defined($site_html_language);
   push(@args, -bgcolor=>$site_background)
         if defined($site_background);
   push(@args, -style=>{-src=>$site_stylesheet})
