@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.132 2006/09/05 16:42:09 yngves Exp $
+# $Id: gnatsweb.pl,v 1.133 2006/09/05 17:32:56 yngves Exp $
 #
 
 use strict;
@@ -250,7 +250,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.132 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.133 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -2628,7 +2628,7 @@ sub store_query
   # strip empty params out of $query_string.  in a gnats db with many
   # fields, the query-string will become very long, and may exceed the
   # 4K limit for cookies.
-  $query_string =~ s/\w+=;//g;
+  $query_string =~ s/(\w|-)+=;//g;
 
   if (length($query_string . $global_cookie_path . "gnatsweb-query-$queryname") > 4050) {
     # this cookie is going to be longer than 4K, so we'll have to punt
@@ -3338,7 +3338,8 @@ sub parse_submitters
     my($submitter, $fullname, $type, $response_time, $contact, $notify)
           = split(/:/);
     push(@submitter_id, $submitter);
-    $submitter_complete{$submitter} = $submitter .' - ' . $fullname;
+    $submitter_complete{$submitter} = $submitter;
+	$submitter_complete{$submitter} .= ' - ' . $fullname if $fullname;
     $submitter_contact{$submitter} = $contact;
     $submitter_notify{$submitter} = $notify;
   }
@@ -3358,8 +3359,9 @@ sub parse_responsible
   {
     my($person, $fullname, $address) = split(/:/);
     push(@responsible, $person);
-    $responsible_fullname{$person} = $fullname;
-    $responsible_complete{$person} = $person . ' - ' . $fullname;
+	$responsible_fullname{$person} = $fullname || $person;
+	$responsible_complete{$person} = $person;
+	$responsible_complete{$person} .= ' - ' . $fullname if $fullname;
     $responsible_address{$person} = $address || $person;
   }
 }
