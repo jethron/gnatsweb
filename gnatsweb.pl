@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.131 2006/09/05 09:27:15 yngves Exp $
+# $Id: gnatsweb.pl,v 1.132 2006/09/05 16:42:09 yngves Exp $
 #
 
 use strict;
@@ -250,7 +250,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.131 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.132 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1343,8 +1343,14 @@ sub get_pr_url
   my $url = $q->url() || '';
   $url .= "?cmd=$cmd&database=$global_prefs{'database'}";
   $url .= "&pr=$pr" if $pr;
-  $url .= "&return_url=" . $q->escape($q->self_url())
-        if $include_return_url;
+  if ($include_return_url)
+  {
+     my ($query_string) = $q->self_url();
+     # Remove empty fields
+	 $query_string =~ s/(\w|-)+=;//g;
+	 $url .= "&return_url=" . $q->escape($query_string);
+   }
+
   return $url;
 }
 

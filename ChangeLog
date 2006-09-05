@@ -1,5 +1,10 @@
 2006-09-05  Yngve Svendsen  <yngve.svendsen@sun.com>
 
+	* gnatsweb.pl (get_pr_url): Strip empty parameters from
+	return_url. Patch thanks to William M. Miller.  BTW: this is
+	hopefully a stop-gap fix; we need to do something serious about
+	the return_url system.
+
 	* gnatsweb.pl: New variables $site_html_language and
 	$site_html_charset for i18n support.  Standard values set to the
 	rather Western-centric values of en_US and ISO-8859-1.  Change sub
