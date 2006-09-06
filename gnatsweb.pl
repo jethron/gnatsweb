@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.133 2006/09/05 17:32:56 yngves Exp $
+# $Id: gnatsweb.pl,v 1.134 2006/09/06 21:14:15 yngves Exp $
 #
 
 use strict;
@@ -250,7 +250,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.133 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.134 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1226,7 +1226,7 @@ sub submitnewpr
   if (@errors)
   {
     print_header(-cookie => create_global_cookie());
-    page_start_html($page);
+    page_start_html($page, 1);
     page_heading($page, 'Error');
     print "<h3>Your problem report has not been sent.</h3>\n",
           "<p>Fix the following problems, then submit the problem report again:</p>",
@@ -1275,7 +1275,7 @@ EOT
   if($debug)
   {
     print_header(-cookie => create_global_cookie());
-    page_start_html($page);
+    page_start_html($page, 1);
     print "<h3>debugging -- PR NOT SENT</h3>",
           $q->pre($q->escapeHTML($text)),
           "<hr />";
@@ -1308,7 +1308,7 @@ EOT
   my @extra_head_args = (-head => $q->meta({-http_equiv=>'Refresh',
                                   -content=>"$refresh; URL=$return_url"}));
 
-  page_start_html($page, 0, \@extra_head_args);
+  page_start_html($page, 1, \@extra_head_args);
 
   # Give feedback for success
   page_heading($page, 'Problem Report Sent');
@@ -1887,7 +1887,7 @@ sub submitedit
     my @extra_head_args = (-head => $q->meta({-http_equiv=>'Refresh',
                                     -content=>"$refresh; URL=$return_url"}));
 
-    page_start_html($page, 0, \@extra_head_args);
+    page_start_html($page, 1, \@extra_head_args);
     page_heading($page, 'Edit successful');
     print <<EOM;
 <p>You will be returned to <a href="$return_url">your previous page</a>
@@ -2861,7 +2861,7 @@ sub error_page
   my($err_heading, $err_text) = @_;
   my $page = 'Error';
   print_header();
-  page_start_html($page);
+  page_start_html($page, 1);
   page_heading($page, 'Error');
   print $q->h3($err_heading);
   print $q->p($err_text) if $err_text;
@@ -3084,6 +3084,8 @@ sub print_header
 #
 # arguments:
 #     $title - title of page
+#     $no_button_bar - no button bar on this page
+#     @extra_head_args - extra arguments for inclusion in the html head
 #
 sub page_start_html
 {

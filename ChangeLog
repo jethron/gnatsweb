@@ -1,3 +1,15 @@
+2006-09-06  Yngve Svendsen  <yngve.svendsen@sun.com>
+
+	* gnatsweb.pl (page_start_html): Document extra args
+	$no_button_bar and @extra_head_args.
+	- (submitedit, submitnewpr): Call page_start_html with
+	$no_button_bar = 1 in order to avoid serious confusion related to
+	the return_url when a user clicks edit or create in the button bar
+	before being redirected according to return_url.  Unwanted effects
+	included duplicate submission of PRs.
+	- (error_page): Call page_start_html with $no_button_bar = 1.
+	Avoids similar problem to the one above, related to return_url.
+
 2006-09-05  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl (store_query): Fix URL argument stripping to
