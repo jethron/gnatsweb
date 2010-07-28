@@ -3,12 +3,12 @@
 # test.pl -
 #      Test code for GNU Gnatsweb
 #
-# Copyright 1998, 1999, 2001, 2003
+# Copyright 1998, 1999, 2001, 2003, 2010
 # - The Free Software Foundation Inc.
 #
 # GNU Gnatsweb is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # GNU Gnatsweb is distributed in the hope that it will be useful, but
@@ -21,7 +21,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: test.pl,v 1.9 2004/09/10 21:37:11 yngves Exp $
+# $Id: test.pl,v 1.10 2010/07/28 07:21:32 joeljose Exp $
 #
 
 #-----------------------------------------------------------------------------

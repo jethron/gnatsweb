@@ -1,3 +1,7 @@
+2010-07-28  Joel Jose  <joeljose@gnu.org>
+
+        * Updated License to GNU GENERAL PUBLIC LICENSE Version 3
+
 2006-09-06  Yngve Svendsen  <yngve.svendsen@sun.com>
 
 	* gnatsweb.pl (page_start_html): Document extra args
