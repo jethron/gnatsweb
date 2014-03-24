@@ -20,10 +20,12 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.1 2014/03/24 09:49:57 relberger Exp $
+# $Id: gnatsweb.pl,v 1.2 2014/03/24 10:21:38 relberger Exp $
 #
 
 use strict;
+use warnings;
+use Scalar::Util qw(looks_like_number);
 
 # static global configuration switches and values.  set at the top of
 # this program, but overridable in gnatsweb-site.pl
@@ -250,7 +252,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = (split(/ /, '$Revision: 1.1 $ '))[1];
+my $REVISION = (split(/ /, '$Revision: 1.2 $ '))[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1757,12 +1759,15 @@ sub submitedit
          || ($ftype eq 'multitext'))
       {
         $val = fix_multiline_val($val);
-      }
-      elsif($ftype eq 'multienum')
-      {
+      } elsif ( $ftype eq 'multienum' ) {
         my @val = $q->param($key);
         $val = unparse_multienum(\@val, $key);
-      }
+      } elsif ( $ftype eq 'integer' && ! looks_like_number( $q->param($key) ) ) {
+        print '<h3>Field validation for '
+              . $key
+              . 'failed.</h3><font size=1><table>';
+        last LOCKED;
+      } 
       $fields{$key} = $val;
     }
 
