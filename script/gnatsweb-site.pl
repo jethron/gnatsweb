@@ -2,7 +2,7 @@
 # gnatsweb-site.pl -
 #     Gnatsweb site-specific variables and subroutines.
 #
-# $Id: gnatsweb-site.pl,v 1.3 2001/10/17 21:25:38 yngves Exp $
+# $Id: gnatsweb-site.pl,v 1.1 2014/03/24 09:49:57 relberger Exp $
 #
 
 # GNATS host.
