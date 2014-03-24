@@ -1,0 +1,4 @@
+script/gnatsweb.pl
+script/gnatsweb-site.pl
+script/gnatsweb-site-example.pl
+public/gnatsweb.html
