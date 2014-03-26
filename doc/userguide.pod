@@ -10,63 +10,45 @@ server.
 
 Gnatsweb 4 requires that you have the following:
 
-    * The 'gnatsd' network daemon installed and configured, version
-      4.0 beta 2 or greater.
+=over 2
 
-      IMPORTANT: Gnatsweb 4.x will NOT work with GNATS 3.x
+=item * GNATS 4.0 beta 2 or greater. The 'gnatsd' network daemon
+installed, configured, and running.
 
-    * Write access to a CGI-enabled directory on your web server.
+=item * Write access to a CGI-enabled directory on your web server.
 
-    * Perl 5, with the fine CGI.pm module, version 2.56 or newer.
-      Note that the unofficial 3.x versions of CGI.pm have been
-      reported not to work. There has been trouble reported with a
-      version of perl prior to 5.004_04.
+=item * Perl 5.16 and CGI.pm version 2.56 or newer. Note that the
+unofficial 3.x versions of CGI.pm have been reported not to
+work. There has been trouble reported with a version of perl prior to
+5.004_04.
+
+=back
 
 =head2 Where do I get it?
 
-    ftp://ftp.gnu.org/pub/gnu/gnatsweb/
+ftp://ftp.gnu.org/pub/gnu/gnatsweb/
 
-    It's also available in the contrib/gnatsweb directory of the GNATS
-    distribution, but since GNATS and Gnatsweb releases aren't
-    necessarily synchronized, this version will often be outdated.
+It's also available in the contrib/gnatsweb directory of the GNATS
+distribution, but since GNATS and Gnatsweb releases aren't necessarily
+synchronized, this version will often be outdated.
 
-    Note that versions of Gnatsweb numbered 4.x only work with 4.x
-    versions of GNATS.
+Note that versions of Gnatsweb numbered 4.x only work with 4.x versions of GNATS.
 
-=head2 How do I install it?
+=head2 How do I install and customize it?
 
-    Read the INSTALL file.  For postinstall customization, read
-    CUSTOMIZE, then CUSTOMIZE.vars and CUSTOMIZE.cb.
+The INSTALLATION section describes in detail how to install Gnatsweb.
+
+The CUSTOMIZATION section describes the Gnatsweb customization capabilities.
 
 =head2 Who wrote it?
 
-    Gnatsweb was originally written by Matt Gerassimoff and Kenneth
-    H. Cox.  It is currently being maintained by Joel Jose.  Dirk
-    Bergstrom made very significant contributions.
+Gnatsweb was originally written by Matt Gerassimoff and Kenneth
+H. Cox.  It is currently being maintained by Joel Jose.  Dirk
+Bergstrom made very significant contributions.
 
-    Grateful acknowledgement is given to the previous maintainer Yngve Svendsen, authors of wwwgnats, a
-    precursor to gnatsweb in spirit if not in code base: Dan Kegel and
-    Huy Le, Brian Behlendorf and Ken Coar.
-
-=head2 Licensing
-
-    GNU Gnatsweb is free software; you can redistribute it and/or
-    modify it under the terms of the GNU General Public License as
-    published by the Free Software Foundation; either version 3, or
-    (at your option) any later version.
-
-    GNU Gnatsweb is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-    General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with Gnatsweb; see the file COPYING. If not, write to the
-    Free Software Foundation, Inc., 59 Temple Place - Suite 330,
-    Boston, MA 02111-1307, USA.
-
-    Copyright 1998, 1999, 2001, 2003, 2010, 2013
-    - The Free Software Foundation Inc.
+Grateful acknowledgement is given to the previous maintainer Yngve
+Svendsen, authors of wwwgnats, a precursor to gnatsweb in spirit if
+not in code base: Dan Kegel and Huy Le, Brian Behlendorf and Ken Coar.
 
 =head1 INSTALLATION
 
@@ -94,86 +76,85 @@ to accomplish this:
 
 =over 2
 
-=item a. Grant 'edit' access to the web server in the
-      gnatsd.host_access file.  This file is located in
-      /usr/local/etc/gnats by default, but this may have been
-      overridden when GNATS was installed.  Typically, the web server
-      is running on the same machine as the GNATS server, so that the
-      following line needs to be added to gnatsd.host_access:
+=item a.  Grant 'edit' access to the web server in the
+gnatsd.host_access file.  This file is located in /usr/local/etc/gnats
+by default, but this may have been overridden when GNATS was
+installed.  Typically, the web server is running on the same machine
+as the GNATS server, so that the following line needs to be added to
+gnatsd.host_access:
 
-      localhost:edit:
 
-      Do note that this disables all security -- anyone with access to
-      the Gnatsweb script on the web server gets edit access to your
-      GNATS databases.  Gnatsweb will still prompt for a username at
-      login, but this username will only be used for generating
-      Audit-Trail entries to track PR edits.  This means that you
-      don't need to maintain a GNATS user database since any login
-      name is accepted.
+localhost:edit:
+
+Do note that this disables all security -- anyone with access to the
+Gnatsweb script on the web server gets edit access to your GNATS
+databases.  Gnatsweb will still prompt for a username at login, but
+this username will only be used for generating Audit-Trail entries to
+track PR edits.  This means that you don't need to maintain a GNATS
+user database since any login name is accepted.
 
 =item b. Grant restricted access only to the web server in the
-      gnatsd.host_access file.  Grant higher access to individual
-      users by adding username/password entries in the
-      gnats-adm/gnatsd.access file or the global gnatsd.access file by
-      default located in /usr/local/etc/gnats.  The web server must
-      have at least 'listdb' access.  If the web server is running on
-      the same machine as the GNATS server, the following line needs
-      to be added to gnatsd.host_access:
+gnatsd.host_access file.  Grant higher access to individual users by
+adding username/password entries in the gnats-adm/gnatsd.access file
+or the global gnatsd.access file by default located in
+/usr/local/etc/gnats.  The web server must have at least 'listdb'
+access.  If the web server is running on the same machine as the GNATS
+server, the following line needs to be added to gnatsd.host_access:
 
-        localhost:listdb:
+localhost:listdb:
 
-      If you want more restrictions than provided by those solutions,
-      consider restricting access to your web server, or the
-      particular CGI directory where you plan to install gnatsweb.
+If you want more restrictions than provided by those solutions,
+consider restricting access to your web server, or the particular CGI
+directory where you plan to install gnatsweb.
 
-      For more information about GNATS access control, see Appendix C,
-      `Controlling access to databases' of the GNATS 4 manual.
+For more information about GNATS access control, see Appendix C,
+`Controlling access to databases' of the GNATS 4 manual.
 
 =back
 
-=item 3. If your GNATS server is on the same host as your web server, skip
-   this step for now.  If not, edit 'gnatsweb-site.pl', the site
-   configuration file.  You need to set the variables $site_gnats_host
-   and $site_gnats_port to point to your GNATS server.
+=item 3. If your GNATS server is on the same host as your web server,
+skip this step for now.  If not, edit 'gnatsweb-site.pl', the site
+configuration file.  You need to set the variables $site_gnats_host
+and $site_gnats_port to point to your GNATS server.
 
-   Default installations of GNATS run on port 1529, so if you have a
-   default GNATS installation running on the host `gnats.example.com',
-   you would set $site_gnats_host to 'gnats.example.com' and
-   $site_gnats_port to '1529'.
+Default installations of GNATS run on port 1529, so if you have a
+default GNATS installation running on the host `gnats.example.com',
+you would set $site_gnats_host to 'gnats.example.com' and
+$site_gnats_port to '1529'.
 
-=item 4. In order for Gnatsweb to work properly, you need to install two
-   Perl modules on your system.  Some systems may already have them
-   installed, but the following procedure ensures that you have the
-   correct versions of them on your system:
+=item 4. In order for Gnatsweb to work properly, you need to install
+two Perl modules on your system.  Some systems may already have them
+installed, but the following procedure ensures that you have the
+correct versions of them on your system:
 
-   CGI.pm v2.56 or newer (the unofficial version 3.x of CGI.pm will
-   not work): Gnatsweb will not work at all without this module.  On
-   most systems, the following command (run as root) installs the
-   correct version:
+CGI.pm v2.56 or newer (the unofficial version 3.x of CGI.pm will not
+work): Gnatsweb will not work at all without this module.  On most
+systems, the following command (run as root) installs the correct
+version:
 
-     perl -MCPAN -e 'install CGI'
+ perl -MCPAN -e 'install CGI'
 
-   MIME::BASE64 (Gnatsweb will run without it, but attachment handling
-   will be disabled).  Most systems get the right version when the
-   following command is run (as root):
+MIME::BASE64 (Gnatsweb will run without it, but attachment handling
+will be disabled).  Most systems get the right version when the
+following command is run (as root):
 
-     perl -MCPAN -e 'install MIME::Base64'
+ perl -MCPAN -e 'install MIME::Base64'
 
 =item 5. Change line 1 of gnatsweb.pl to point to the location of your
-   'perl' executable.  Perl must be version 5.
+'perl' executable.  Perl must be version 5.
 
 =item 6. Run the tests to make sure the setup is OK.  Specify a
-   username/password/database_name on the command line like so:
+username/password/database_name on the command line like so:
 
-     make test USERNAME=user PASSWORD=password DATABASE=database
+ make test USERNAME=user PASSWORD=password DATABASE=database
 
-   where 'user' is the name of a user defined in your GNATS server's
-   gnatsd.access files, 'password' is the user's password and
-   'database' is the name of one of the databases on your server.
+where 'user' is the name of a user defined in your GNATS server's
+gnatsd.access files, 'password' is the user's password and 'database'
+is the name of one of the databases on your server.
 
-   If you don't see the message "All tests passed", investigate.  The
-   TROUBLESHOOTING document distributed with Gnatsweb contains some
-   useful advice.  See also the end of this document.
+If you don't see the message "All tests passed", investigate.  The
+TROUBLESHOOTING section contains some useful advice.  See also the end
+of this section.
 
 =item 7. Install gnatsweb.pl and gnatsweb-site.pl into a CGI-enabled
 directory on your web server.  For a typical Apache web server
@@ -184,13 +165,13 @@ installation:
 NOTICE TO UPGRADERS:
 
 If your cgi-bin directory already contains the files gnatsweb.pl and
-   gnatsweb.html, these will be renamed to gnatsweb.pl.old and
-   gnatsweb-site.html.old before the new files are installed.  If you
-   already have a gnatsweb-site.pl file, this file will not be touched
-   during installation.  However, you should compare the
-   gnatsweb-site.pl in the distribution with the currently installed
-   file and make sure that there isn't any new stuff which you need to
-   copy into your installed configuration.
+gnatsweb.html, these will be renamed to gnatsweb.pl.old and
+gnatsweb-site.html.old before the new files are installed.  If you
+already have a gnatsweb-site.pl file, this file will not be touched
+during installation.  However, you should compare the gnatsweb-site.pl
+in the distribution with the currently installed file and make sure
+that there isn't any new stuff which you need to copy into your
+installed configuration.
 
 =back
 
@@ -198,7 +179,6 @@ If your cgi-bin directory already contains the files gnatsweb.pl and
 
 You should now have a basic, working Gnatsweb installation.  To tailor
 it further to your site's needs, go on to read the CUSTOMIZE document.
-
 
 =head2 What to do if you have problems
 
@@ -209,12 +189,532 @@ it further to your site's needs, go on to read the CUSTOMIZE document.
 =item * Try sifting through the GNATS-related mailing list archives at
   http://savannah.gnu.org/mail/?group_id=65
 
-=item * If you still have problems, try posting to the help-gnats mailing
-  list.  Subscribe from http://savannah.gnu.org/mail/?group_id=65
-  Please avoid posting until you are completely certain that there is
-  nothing relevant in the mailinglist archives.
+=item * If you still have problems, try posting to the help-gnats
+mailing list.  Subscribe from
+http://savannah.gnu.org/mail/?group_id=65 Please avoid posting until
+you are completely certain that there is nothing relevant in the
+mailinglist archives.
 
 =back
+
+=head1 USER GUIDE
+
+=head2 Introduction
+
+The Gnatsweb interface is a front-end to the GNATS problem tracking
+system used to create, view and modify GNATS problem reports. Support
+organizations can use it for tracking of issues related to products
+that are supported (i.e. software, hardware, documentation, etc.)
+Problem reports are used to notify responsible parties of
+problems. When the problems are looked into, the problem reports can
+be edited and email gets sent to all interested parties.
+
+The Gnatsweb help is divided into the following sections:
+
+Login Page
+Main Page
+Create Problem Report Page
+Edit Problem Report Page
+View Problem Report Page
+Query Problem Reports Page
+Advanced Query Page
+Query Results Page
+
+For more information about GNATS, see the GNATS home page.
+
+Please note that newer versions of GNATS allows a great degree of customization, such as addition of custom fields, etc. This help file describes default installations of Gnatsweb and for customized installtions, it may not be accurate.
+
+=head2 Login Page
+
+The login page is used to login to the GNATS system. The first time
+Gnatsweb is used, this page is presented. After the first time, the
+main page is displayed because the settings are stored in cookies on
+the machine that has the web browser running. There is a button on the
+main page that takes the user to the Login Page. This button is used
+to log out and clear all credentials stored on the user's machine. It
+is also used to select a new database if desired. There are several
+controls on the screen:
+
+User Name: (textbox)
+This is the GNATS user name to login as.
+
+Password: (textbox)
+This is the GNATS password for the user name. For installations that have been modified not to require passwords, this textbox will be absent.
+
+Database: (combobox)
+This selects the database to login to. The dropdown menu lists all the available databases.
+
+Login (button)
+This logs into the selected GNATS database.
+
+If the user name and password are correct, the main page will be shown.
+
+=head2 Main Page
+
+The main page is used to select the various operations within the
+GNATS database. There are seven operations available from this page:
+
+Create Problem Report: (button)
+
+This button displays the Create Problem Report Page. It is used to
+create a new problem report. If the user has an access level which is
+too low to create problem reports, this button will be absent.
+
+Edit Problem Report: (button and textbox)
+
+This is used to edit an existing problem report. The Problem Report
+Number is entered into the text box and either the ENTER key is
+pressed or the Edit button is pressed. This button will only be
+present if the user has sufficiently high access level.
+
+View Problem Report: (button and textbox)
+
+This is used to view an existing problem report. The Problem Report
+Number is entered into the text box and either the ENTER key is
+pressed or the Edit button is pressed.
+
+Query Problem Reports:
+
+This button displays the Query Problem Reports Page. Used for querying
+of existing problem reports.
+
+Advanced Query:
+
+This button displays the Advanced Query Page. Used for complex
+querying of existing problem reports.
+
+Log Out:
+
+This button displays the Login Page. Used for logging out and clearing
+all login information stored in the user's browser and for selecting a
+different GNATS database.
+
+Help:
+
+Displays the Gnatsweb User Guide.
+
+Create Problem Report Page
+
+The Create Problem Report page is used to create a new problem
+report. Depending on how the GNATS database is set up, the fields and
+controls on this page may vary. In the following we describe the
+fields that are present in a standard installation. Fields that are
+required to be nonempty are emphasized with a different color, by
+default red.
+
+Reporter's email: (textbox)
+
+This is the person filing the new problem report. This is necessary
+because someone without access to the GNATS database may be the
+Originator (described below).
+
+CC: (textbox)
+
+Carbon copy the problem report to this email address. This is useful
+for sending a new problem report to interested parties. Future changes
+to the problem report are not emailed to this address.
+
+Category: (combobox)
+
+This combobox allows the selection of a category which the problem
+report should be filed under. Category names might for instance
+correspond to product names.
+
+Synopsis: (textbox)
+
+This is a short description of a problem. This is used in the Query
+Page and the Advanced Query Page.
+
+Confidential: (combobox)
+
+This combobox selects whether or not the problem report is
+confidential. This is useful since in-house problem reports don't
+necessarily need to be seen by the public.
+
+Severity: (combobox)
+
+This has three options: critical, serious, non-critical. This is a
+best guess (i.e. if the hardware catches fire, it should probably be
+critical). When creating a problem report, the severity level is often
+merely an educated guess. It will often be changed later on, based on
+the assessment of the GNATS administrator or the person responsible
+for the problem category.
+
+Priority: (combobox)
+
+Like severity, this is merely a guess at the priority level of the
+problem.
+
+Quarter: (textbox)
+
+What quarter the PR falls into.
+
+Class: (combobox)
+
+The class (type) of the problem. This is also a guess.
+
+Submitter-Id: (combobox)
+
+The valid submitter identification. If this is unknown, leave the
+default setting. Otherwise select the one desired.
+
+Originator: (textbox)
+
+An email address of the person reporting the problem. This is often
+the same as the Reporter's email address.
+
+Release: (textbox)
+
+This should include the installed version of the product which the
+problem report applies to, together with identification of applied
+patches, updates, fixes etc. Accurate information in this field is
+often critical for tracking and diagnosing the problem.
+
+Environment: (textbox)
+
+A description of the environment where the problem occurred. Important
+information might include hardware make and model, operating system
+name and version, system patchlevels etc. In general: the more, the
+better.
+
+Description: (multi-line textbox)
+
+A full description of the problem. Good descriptions become good
+solutions. Bad descriptions make problems hard to solve.
+
+File Attachments: (textbox and button)
+
+Used for uploading a file to the GNATS database together with the
+PR. Text files, pictures, anything that is relevant for the problem.
+
+How-To-Repeat: (multi-line textbox)
+
+This is a description of the steps necessary to recreate the problem.
+
+Fix: (multi-line textbox)
+
+If a workaround or fix has been determined, this is the place to put that information.
+
+Submit (button)
+
+This submits the problem report to the GNATS database. Email will be
+sent to several recipients, depending on how GNATS is configured. By
+default mail goes to the Reporter's email and Originator's email
+addresses, and all other parties listed in the CC: field. The
+responsible person and the people on the GNATS category notify list
+also get copies.
+
+Reset (button)
+
+Reset all fields to defaults. Most the textboxes are cleared and the
+comboboxes are set to their defaults.
+
+Edit Problem Report Page
+
+The Edit page is used to modify a problem report when a solution or
+fix has been found, or when any other change to the problem report is
+required. Many of the fields parallel the Create Problem Report Page
+(consult that section for a description of the other fields), but
+others are specific to the edit page.
+
+Some fields have a textbox labeled Reason Changed just below them. If
+the field above has been modified, the Reason Changed field must be
+filled in. This is used for tracking the changes to various fields
+deemed important enough to require an explicit reason for change.
+
+Here are the fields on the edit page that come in addition to those on
+the Create Problem Report page:
+
+Responsible: (combobox)
+
+This is the identity of the individual who is responsible for handling
+the problem report.
+
+State: (combobox)
+
+The current state of the problem report. Usually this field is changed
+by the Responsible person as the handling of the problem report
+progresses.
+
+Class: (combobox)
+
+The class (type) of the problem report.
+
+Release-Note: (multi-line textbox)
+
+This field is usually used when a problem report has been closed and
+incorporated into a new release of a product. The release notes are
+then usually collected for use in an update report to be distributed
+with the released software.
+
+Submit Edit (button)
+
+This submits the changes to the GNATS database. Another page is
+displayed with the results. If fields are missing or incorrectly
+filled out, the changes necessary to fix the problem are displayed. By
+using the 'back' button in the web browser, the user can go back to
+the problem report, correct the errors and resubmit.
+
+Audit-Trail: (multi-line text display)
+
+This is a cumulative description of all the changes made to this
+problem report.
+
+=head2 View Problem Report Page
+
+The View page is used to display a GNATS problem report without
+changing it. It has the same fields described in the Create Problem
+Report Page and the Edit Problem Report Page, together with two
+additional buttons and a link:
+
+Edit (button)
+
+This displays the edit page.
+
+View audit-trail (button)
+
+Because the Audit-Trail field can get quite long, it is only displayed
+when this button is clicked.
+
+send email to interested parties (link)
+
+This is for sending email to the parties interested in this problem
+report.
+
+=head2 Query Problem Reports Page
+
+The Query Problem Reports page is for simple searches of the problem
+report database. It displays the Query Results Page. The fields are
+"anded" together for the search, meaning that all the criteria
+selected must match each problem report searched in order for the
+report to be included in the results. There are several selections
+that can be made:
+
+Submit stored query (button and combobox)
+
+Often repeated queries can be stored from the Query Results Page. This
+selects a previously stored query. If no queries have been stored,
+this field is not displayed.
+
+Category: (combobox)
+
+This will select any or a specific category to search.
+
+Severity: (combobox)
+
+This will select any or a specific severity to search.
+
+Priority: (combobox)
+
+This will select any or a specific priority to search.
+
+Responsible: (combobox)
+
+This will select any or a specific responsible to search.
+
+State: (combobox)
+
+This will select any or a specific state to search.
+
+Ignore Closed (checkbox)
+
+This selects whether or not to ignore closed problem reports (ignore
+is on by default).
+
+Class: (combobox)
+
+This will select any or a specific class to search.
+
+Submitter-Id: (combobox)
+
+This will select any or a specific submitter-id to search.
+
+Originated by You (checkbox)
+
+Allows you to limit queries to reports originated by yourself. Note
+that Originator and Submitter-Id are different fields.
+
+Synopsis Search: (textbox)
+
+This will search the synopsis field for the text entered.
+
+Multi-line Text Search:
+
+This will search any the multi-line text fields for the text entered.
+
+Column Display: (multi-select listbox)
+
+This selects the columns to be displayed in the query results
+table. The selection is stored by the web browser, so the next time a
+query is requested, the columns selected for the previous query will
+be selected by default.
+
+Sort By: (combobox)
+
+Selects which field to sort search results by.
+
+Reverse Order: (checkbox)
+
+Allows you to reverse the sort order. Highest-numbered PRs first, for instance.
+
+Display: Current Date (checkbox)
+
+This selects whether or not to display the current date and time on
+the query results page. (This is on by default).
+
+Submit query (button)
+
+This submits the query and the Query Results Page is displayed.
+
+=head2 Advanced Query Problem Reports Page
+
+The Advanced Query Problem Reports page enables detailed query
+capability. At first, it may seem very complicated form but it has
+many features. There are three buttons and a combobox to start the
+search:
+
+Submit stored query (button and combobox)
+
+Often repeated queries can be stored from the Query Results Page. This
+selects a previously stored query. If no queries have been stored,
+``this field is not displayed.
+
+Submit query (button)
+
+Submit the advanced query, and display the Query Results Page.
+
+Reset (button)
+
+Reset the form.
+
+There are four sub-sections to this form:
+
+=over 2
+
+=item Search All Text
+
+=item Search By Date
+
+=item Search Individual Fields
+
+=item Display
+
+=back
+
+Any one of these sub-sections can be used separately or together for
+complex searches.
+
+=head3 Search All Text
+
+There are two types of searches on all text:
+
+=over 2
+
+=item Single-line text fields
+
+=item Multi-line text fields
+
+=item Regular expressions can be used in searches.
+
+=back
+
+=head3 Search By Date
+
+The Search By Date sub-section allows you to limit the range of
+problem reports according to various time parameters. There are six
+self explanatory fields available:
+
+=over 2
+
+=item Arrived After
+
+=item Arrived Before
+
+=item Modified After
+
+=item Modified Before
+
+=item Closed After
+
+=item Closed Before
+
+=back
+
+The dates are entered in a string like: 1999-04-01 05:00 GMT. Though
+the date matching scheme is pretty robust, it should accept quite a
+few formats.
+
+=head3 Search Individual Fields
+
+The Search Individual Fields sub-section is used for matching based on
+a specific field in the GNATS problem report. All the fields have a
+textbox for doing regular expression searches. Where applicable,
+fields have a multi-select listbox that can be used. When nothing is
+entered for the textbox or selected in the listbox, those fields are
+not used in the match.
+
+The available fields may differ depending on the way GNATS is set up,
+but here are the valid matchable fields in a default installation:
+
+=over 2
+
+=item Category
+
+=item Synopsis
+
+=item Confidential
+
+=item Severity
+
+=item Priority
+
+=item Responsible
+
+=item State
+
+=item Class
+
+=item Submitter-Id
+
+=item Originator
+
+=item Release
+
+=back
+
+Each field is described in the Create Problem Report Page or the Edit
+Problem Report Page sections of this user guide. The 'state' field
+also has an 'Ignore Closed' checkbox to ignore all closed problem
+reports.
+
+=head3 Display
+
+This sub-section is a multi-select listbox that is used to set the
+displayable columns in the Query Results Page.
+
+Below this is a row entitled "Display". The checkbox "Current Date" in
+this row controls whether or not the current date will be displayed on
+the query results page. (This is on by default).
+
+=head2 Query Results Page
+
+The problem report table displayed shows the problem report numbers as
+links to the View Problem Report Page. In order to sort the table by
+the contents of a specific column, click the column heading.
+
+Near the bottom of the page is a link marked "View for
+bookmarking". Normally, specific Gnatsweb pages can't be bookmarked,
+but by clicking on this link and using the bookmark function of your
+browser, you can get a bookmark for this particular page.
+
+Below this again is the "Reverse sort order" link which allows you to
+reverse the sort order of the currently displayed query results.
+
+Below the bookmarking link is a text entry field and a button to store
+a query selection. Stored queries are accessible from the Query
+Problem Reports Page or the Advanced Query Problem Reports Page. This
+provides for a quick way to repeat often-made searches without having
+to make all the selections again.
 
 =head1 CUSTOMIZATION
 
@@ -733,3 +1233,24 @@ mailinglist archives.
 =back
 
 =back
+
+=head1 LICENSING
+
+GNU Gnatsweb is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3, or (at your option)
+any later version.
+
+GNU Gnatsweb is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Gnatsweb; see the file COPYING. If not, write to the Free
+Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
+02111-1307, USA.
+
+Copyright 1998, 1999, 2001, 2003, 2010, 2013
+
+- The Free Software Foundation Inc.

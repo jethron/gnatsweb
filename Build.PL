@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: Build.PL,v 1.1 2014/03/24 09:49:52 relberger Exp $
+# $Id: Build.PL,v 1.2 2014/03/26 21:24:20 relberger Exp $
 #
 
 use strict;
@@ -29,6 +29,10 @@ use Module::Build;
 use File::Basename 'dirname';
 use Cwd 'abs_path';
 use Env;
+use Pod::LaTeX;
+#use Pod::DocBook;
+use Pod::Html;
+use Pod::Text;
 
 my $dist = abs_path( dirname( __FILE__ ) . '/dist' );
 
@@ -42,7 +46,8 @@ my $build = Module::Build->new(
     install_base  => $dist,
     install_path  => { script => "$dist/app",
                        public => "$dist/app",
-                       app    => "$dist/app"
+                       app    => "$dist/app",
+                       doc    => "$dist/doc"
     },
     script_files  => { 'script/gnatsweb.pl'   =>
                            'app/gnatsweb.pl',
@@ -53,6 +58,10 @@ my $build = Module::Build->new(
     },
     public_files  => { 'public/gnatsweb.html' => 'app/gnatsweb.html'
     },
+    doc_files => { 'doc/userguide.pod'  => 'doc/userguide.pod',
+                   'doc/userguide.txt'  => 'doc/userguide.txt',
+                   'doc/userguide.html' => 'app/userguide.html',
+    },
 
 # may need this later
 #    etc_files     => { 'etc/gnatsweb.conf'        => 'etc/gnatsweb.conf'
@@ -62,4 +71,19 @@ my $build = Module::Build->new(
 # may need this later
 #$build->add_build_element('etc');
 $build->add_build_element('public');
+$build->add_build_element('doc');
 $build->create_build_script();
+
+# Make Text documentation
+Pod::Text->new( sentence => 0, width => 78 )
+    ->parse_from_file( dirname(__FILE__) . '/doc/userguide.pod',
+                       dirname(__FILE__) . '/doc/userguide.txt');
+
+# Make HTML documentation
+Pod::Html::pod2html( "--infile="  . dirname(__FILE__) . '/doc/userguide.pod',
+                     "--outfile=" . dirname(__FILE__) . '/doc/userguide.html' );
+
+# Make LaTeX documentation
+Pod::LaTeX->new()->parse_from_file( dirname(__FILE__) . '/doc/userguide.pod',
+                                    dirname(__FILE__) . '/doc/userguide.tex');
+
