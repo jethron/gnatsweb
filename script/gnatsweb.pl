@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.4 2014/04/14 08:12:22 relberger Exp $
+# $Id: gnatsweb.pl,v 1.5 2014/04/14 09:04:28 relberger Exp $
 #
 
 use strict;
@@ -253,7 +253,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = ( split( / /, '$Revision: 1.4 $ ' ) )[1];
+my $REVISION = ( split( / /, '$Revision: 1.5 $ ' ) )[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1298,10 +1298,8 @@ EOT
   # Strip off extra space at the end
   $new_prnum =~ s/([0-9]+).*/$1/;
 
-  # How about a URL pointing us to it?
-  my $new_pr_url = get_viewpr_url($new_prnum);
+  my $return_url = get_pr_url('view', $new_prnum, 0);
 
-  my $return_url = $q->param('return_url') || get_script_name();
   my $refresh = 5;
 
   print_header(
@@ -1324,15 +1322,10 @@ EOT
   # Give feedback for success
   page_heading( $page, 'Problem Report Sent' );
 
-  print "<p>Thank you for your report.  It has been added to our
-system as <a href=\"$new_pr_url\">Problem Report #$new_prnum</a>. It
-will take a short while for your report to be processed.  When it is,
-you will receive an automated message about it, containing the Problem
-Report number, and the person who has been assigned to investigate the
-problem.</p>";
+  print "<p>Thank you for your report.</p>";
 
   print
-    "<p>You will be returned to <a href=\"$return_url\">your previous page</a>
+    "<p>You will be returned to <a href=\"$return_url\">your submitted PR</a>
 in $refresh seconds...</p>";
 
   page_footer($page);
@@ -1884,15 +1877,21 @@ LOCKED:
 
   if ( ( !$client_would_have_exited ) && $lock_end_reached ) {
 
-# We print out the "Edit successful" message after unlocking the PR. If the user hits
-# the Stop button of the browser while submitting, the web server won't terminate the
-# script until the next time the server attempts to output something to the browser.
-# Since this is the first output after the PR was locked, we print it after the unlocking.
-# Let user know the edit was successful. After a 2s delay, refresh back
-# to where the user was before the edit. Internet Explorer does not honor the
-# HTTP Refresh header, so we have to complement the "clean" CGI.pm method
-# with the ugly hack below, with a HTTP-EQUIV in the HEAD to make things work.
-    my $return_url = $q->param('return_url') || get_script_name();
+# We print out the "Edit successful" message after unlocking the
+# PR. If the user hits the Stop button of the browser while
+# submitting, the web server won't terminate the script until the next
+# time the server attempts to output something to the browser.
+
+# Since this is the first output after the PR was locked, we print it
+# after the unlocking.
+
+# Let user know the edit was successful. After a 2s delay, refresh
+# back to where the user was before the edit. Internet Explorer does
+# not honor the HTTP Refresh header, so we have to complement the
+# "clean" CGI.pm method with the ugly hack below, with a HTTP-EQUIV in
+# the HEAD to make things work.
+
+    my $return_url =   my $return_url = get_pr_url('view', $pr, 0);
 
     # the refresh header chokes on the query-string if the
     # params are separated by semicolons...
