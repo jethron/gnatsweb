@@ -20,7 +20,7 @@
 # Software Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 # 02111-1307, USA.
 #
-# $Id: gnatsweb.pl,v 1.3 2014/04/05 01:06:55 relberger Exp $
+# $Id: gnatsweb.pl,v 1.4 2014/04/14 08:12:22 relberger Exp $
 #
 
 use strict;
@@ -253,7 +253,7 @@ use Text::Tabs;
 
 # Version number + RCS revision number
 $VERSION = '4.0-dev';
-my $REVISION = ( split( / /, '$Revision: 1.3 $ ' ) )[1];
+my $REVISION = ( split( / /, '$Revision: 1.4 $ ' ) )[1];
 my $GNATS_VERS = '0.0';
 
 # bits in fieldinfo(field, flags) has (set=yes not-set=no)
@@ -1568,8 +1568,14 @@ sub edit {
 
   my (%fields) = readpr($pr);
 
-  page_heading( $page, "Edit Problem Report: $pr" );
-
+  # task #13163 add link from edit page to view PR
+  page_heading( $page, "Edit Problem Report: " 
+                . '<a href="'
+                . get_pr_url('view', $pr, 0)
+                . '" target="_none">'
+                . $pr
+                . '</a>');
+  
   # Trim Responsible for compatibility. XXX ??? !!! FIXME
   $fields{$RESPONSIBLE_FIELD} = trim_responsible( $fields{$RESPONSIBLE_FIELD} );
 
